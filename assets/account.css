@@ -35,3 +35,7 @@
 .events summary{cursor:pointer;font-weight:700}.events p{padding:7px 0;color:var(--muted);border-bottom:1px solid var(--line)}
 .google span{flex:0 0 auto;width:auto}
 #identityForm{margin-top:14px}.or+#identityForm{margin-top:14px}
+/* قبل الدخول: صفحة دخول وحدها، بلا قوائم ولا تذييل */
+.account:not(.in) :is([data-header],[data-footer],.bot-fab){display:none}.account:not(.in) .entry{min-height:100dvh}
+.entry-brand{display:inline-flex;align-items:center;gap:12px;margin-bottom:26px;text-decoration:none;color:var(--ink)}.entry-brand b{font:700 28px var(--display)}
+@media(max-width:860px){.account:not(.in) .entry{grid-template-rows:auto 1fr}.account:not(.in) .entry-form{align-items:start}}

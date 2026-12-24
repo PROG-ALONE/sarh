@@ -7,11 +7,11 @@
   const labels = { lifetime: t("ترخيص دائم", "Lifetime licence"), trial_not_started: t("غير مفعّل بعد", "Not activated"), trial_active: t("تجربة فعالة", "Trial active"), trial_expired: t("انتهت التجربة، وبياناتك محفوظة", "Trial ended, your data is kept"), revoked: t("الترخيص مسحوب", "Licence revoked") };
   const actions = { redeem: t("محاولة تفعيل", "Activation attempt"), account_linked: t("ربط حساب", "Account linked"), redeem_throttled: t("توقف مؤقت بعد محاولات كثيرة", "Paused after many attempts"), refund_revocation: t("سحب بعد استرجاع", "Revoked after refund"), gift_redeemed: t("تفعيل هدية", "Gift activated"), paid_redeemed: t("تفعيل شراء", "Purchase activated") };
   const results = { granted: t("نجح", "succeeded"), rejected: t("لم يُقبل", "rejected"), linked: t("تم", "done"), revoked: t("تم", "done") };
-  let userId = null, generation = 0, linkAttempt = null, linkTimer = null, trialTimer = null;
+  let owned = new Set(), userId = null, generation = 0, linkAttempt = null, linkTimer = null, trialTimer = null;
   const request = (action, payload) => window.SarhStore.licenseRequest(action, payload);
   const status = (message, error = false) => { byId("centralLicenseStatus").textContent = message; byId("centralLicenseStatus").dataset.state = error ? "error" : message ? "success" : ""; };
   const text = (parent, tag, value) => { const node = document.createElement(tag); node.textContent = value; parent.append(node); return node; };
-  const when = (value) => new Date(value).toLocaleString(en() ? "en-GB" : "ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+  const when = (value) => new Date(value).toLocaleString(en() ? "en-GB" : "ar-IQ-u-nu-latn", { dateStyle: "medium", timeStyle: "short" });
 
   function clearLink() { if (linkTimer) clearInterval(linkTimer); linkTimer = null; linkAttempt?.popup?.close(); linkAttempt = null; }
   function reset() {
@@ -47,6 +47,7 @@
     const rank = { lifetime: 0, trial_active: 1 };
     const products = [...account.products].sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2));
     byId("centralLicenses").replaceChildren(...products.map(card));
+    owned = new Set(products.filter((p) => p.status === "lifetime").map((p) => p.product_slug));
     const events = byId("centralLicenseEvents"); events.replaceChildren();
     if (!account.events.length) text(events, "p", t("لا توجد عمليات بعد.", "Nothing yet."));
     for (const event of account.events) {
@@ -75,9 +76,10 @@
       const result = await request("redeem", { code });
       if (version !== generation) return;
       if (!result.valid) throw new Error(result.message || t("الكود غير صحيح.", "This code is not valid."));
+      const granted = result.granted || [result.product_slug], had = granted.length > 0 && granted.every((slug) => owned.has(slug));
       input.value = ""; await load(owner);
-      const names = (result.granted || [result.product_slug]).map((slug) => window.SarhCatalog?.get(slug)?.name || slug).filter(Boolean).join(" و");
-      if (version === generation) status(t(`تم التفعيل: ${names}. تجده في مكتبتك.`, `Activated: ${names}. It is in your library.`));
+      const names = granted.map((slug) => window.SarhCatalog?.get(slug)?.name || slug).filter(Boolean).join(" و");
+      if (version === generation) status(had ? t(`${names}: مفعّل في حسابك من قبل، ولا تحتاج كوداً آخر.`, `${names} is already active in your account.`) : t(`تم التفعيل: ${names}. تجده في مكتبتك.`, `Activated: ${names}. It is in your library.`));
     });
   });
 

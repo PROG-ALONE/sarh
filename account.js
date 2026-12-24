@@ -25,7 +25,7 @@
     document.querySelectorAll("[data-auth-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.authView === next)));
     $("nameField").hidden = next !== "register"; $("passwordField").hidden = !usePassword; $("passwordToggle").hidden = next === "register";
     if (!emailCode) { // البريد لا يرسل رموزاً بعد: Google، أو كلمة مرور لمن لديه واحدة
-      document.querySelector(".seg").hidden = true; document.querySelector(".or").hidden = !usePassword;
+      document.querySelector(".or").hidden = !usePassword;
       $("nameField").hidden = true; $("passwordToggle").hidden = false; identity.closest(".field").hidden = !usePassword; $("identityBtn").hidden = !usePassword;
     }
     $("passwordToggle").textContent = !emailCode && usePassword ? t("إخفاء", "Hide") : usePassword ? t("أرسل لي رمزاً بدلاً منها", "Email me a code instead") : t("لديّ كلمة مرور", "Use a password instead");
@@ -93,7 +93,7 @@
   /* ---- الحساب بعد الدخول ---- */
   const STATUS = { pending: t("بانتظار الدفع", "Awaiting payment"), paid: t("مدفوع", "Paid"), partially_refunded: t("استُرجع جزء منه", "Partly refunded"), cancelled: t("ملغي", "Cancelled"), failed: t("لم يكتمل الدفع", "Payment failed"), refunded: t("مسترجع", "Refunded") };
   const REFUND = { submitted: t("بانتظار المراجعة", "Under review"), approved: t("معتمد، قيد التنفيذ", "Approved, in progress"), rejected: t("مرفوض", "Rejected"), completed: t("اكتمل", "Completed") };
-  const day = (value) => new Date(value).toLocaleDateString(lang === "en" ? "en-GB" : "ar-IQ", { dateStyle: "medium" });
+  const day = (value) => new Date(value).toLocaleDateString(lang === "en" ? "en-GB" : "ar-IQ-u-nu-latn", { dateStyle: "medium" });
 
   function licence(l) {
     const copy = el("button", { class: "link", type: "button", text: t("نسخ", "Copy"), onclick: async () => { try { await navigator.clipboard.writeText(l.activation_code); copy.textContent = t("نُسخ", "Copied"); } catch { copy.textContent = t("حدده وانسخه يدوياً", "Copy it manually"); } } });

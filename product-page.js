@@ -28,6 +28,17 @@
     return box;
   }
 
+  /* شاشة هاتف حقيقية تعمل، وبجانبها ما يظهر فيها الآن */
+  function reel(item) {
+    const v = item.video, video = el("video", { src: src(v.src), poster: src(v.poster), preload: "none", playsInline: true, muted: true, loop: true, "aria-label": `${nameOf(item)}: ${t("تسجيل من الهاتف", "phone recording")}` });
+    const play = el("button", { class: "play", type: "button", "aria-label": t("تشغيل الفيديو", "Play video"), onclick: () => video.play().catch(() => {}) }, el("span", {}, icon("play")));
+    const marks = v.chapters.map(([at, title, text]) => el("li", {}, el("button", { type: "button", onclick: () => { video.currentTime = at + 0.05; video.play().catch(() => {}); } }, el("b", { text: title }), el("span", { text }))));
+    const mark = () => { const now = video.currentTime, i = v.chapters.findLastIndex(([at]) => at <= now + 0.05); marks.forEach((m, k) => m.firstChild.setAttribute("aria-current", String(k === Math.max(0, i)))); };
+    video.addEventListener("timeupdate", mark); video.addEventListener("play", () => { play.hidden = true; }); video.addEventListener("pause", () => { play.hidden = false; }); video.addEventListener("click", () => video.pause()); mark();
+    if (!calm) new IntersectionObserver(([e]) => { if (e.isIntersecting) video.play().catch(() => {}); else video.pause(); }, { threshold: 0.45 }).observe(video);
+    return el("div", { class: "reel" }, el("div", { class: "phone" }, video, play), el("ol", {}, marks));
+  }
+
   function render() {
     clearInterval(timer);
     const item = C.get(slug);
@@ -48,7 +59,7 @@
         el("div", { class: `portal${book ? " book" : ""}` }, phone(item, book || !item.shots.length ? cover : item.shots.slice(0, 1), false)))),
       ...(item.shots.length ? [section("", el("h2", { text: book ? t("من داخل الكتاب", "Inside the book") : t("شاشاته كما هي", "Its real screens") }), el("p", { class: "lead", text: book ? "" : t("لقطات حقيقية ببيانات تجريبية.", "Real captures with sample data.") }), tour(item))] : []),
       ...(item.features.length ? [section("sunk", el("h2", { text: book ? t("ما ستجده فيه", "What you will find") : t("ما يفعله لك", "What it does for you") }), el("div", { class: "feats" }, item.features.map((f) => el("article", {}, el("h3", { text: f.title }), el("p", { text: f.text })))))] : []),
-      ...(item.video ? [section("", el("h2", { text: t("شاهده يعمل", "See it work") }), film(item))] : []),
+      ...(item.video ? [section("", el("h2", { text: t("شاهده يعمل", "See it work") }), item.video.chapters ? reel(item) : film(item))] : []),
       ...(item.audience.length || item.steps?.length ? [section("", el("div", { class: "two" },
         item.audience.length ? el("div", {}, el("h2", { text: t("لمن هو", "Who it is for") }), el("ul", { class: "list", style: { "margin-top": "14px" } }, item.audience.map((a) => el("li", { text: a })))) : null,
         item.steps?.length ? el("div", {}, el("h2", { text: t("كيف تبدأ", "How to start") }), el("ol", { class: "list n", style: { "margin-top": "14px" } }, item.steps.map((s) => el("li", {}, el("span", { text: s }))))) : null))] : []),

@@ -13,7 +13,7 @@ module.exports = {
     ["email", "البريد", qa([["هل أدخل برمز على بريدي؟", "ليس الآن. الدخول بحساب Google، ونعلن هنا حين يتاح الدخول برمز البريد."], ["هل تطلبون كلمة مروري؟", "أبداً. لا نسأل عنها ولا عن أي رمز في رسالة أو اتصال."]])],
     ["support", "الدعم", p("اكتب لنا من <a class=\"link\" href=\"contact.html\">صفحة التواصل</a>، أو على Instagram: <a class=\"link\" dir=\"ltr\" href=\"https://www.instagram.com/sarh.1448/\" target=\"_blank\" rel=\"noopener noreferrer\">@sarh.1448</a>.")],
   ] },
-  "contact.html": { title: "تواصل معنا", en: "Contact us", lead: "رسالتك تصل إلى صاحب المنصة مباشرة.", contact: true, sections: [] },
+  "contact.html": { title: "تواصل معنا", en: "Contact us", lead: "اختر الطريقة الأسهل لك.", contact: true, sections: [] },
   "refund.html": { title: "الاسترجاع والإلغاء", en: "Refunds", lead: "كيف تطلب، وكم يعود إليك، ومتى.", sections: [
     ["how", "كيف تطلب", ul("ادخل إلى حسابك وافتح الطلب المدفوع.", "اضغط «طلب استرجاع» واكتب السبب.", "تتابع حالة الطلب من المكان نفسه.")],
     ["amount", "المبلغ", p("السقف 70% من المبلغ الذي دفعته فعلاً بعد الخصم. عند إتمام الاسترجاع بهذا السقف يُسحب ترخيص النظام.")],

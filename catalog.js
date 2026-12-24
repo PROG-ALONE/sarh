@@ -10,10 +10,10 @@
   const items = [
     {
       slug: "khizana", kind: "app", name: "خِزانة", en: "Khizana", enTagline: "Your money, circles, property and zakat in one place", category: "finance",
+      video: { src: "assets/video/khizana-phone.mp4", poster: "assets/video/khizana-phone.jpg", chapters: [[0.0, "كل مالك في نظرة", "الدخل والمصروف وما بقي لهذا الشهر"], [1.8, "سجّل بجملة", "اكتبها كما تقولها، ويفهم المبلغ والفئة"], [14.4, "المستقبل", "رصيدك المتوقع بعد سنة"], [22.4, "الجمعيات", "من دفع، ومن يستلم هذا الشهر"]] },
       tagline: "اعرف أين يذهب مالك",
       description: "محافظك ومصروفك وجمعياتك وعقاراتك وزكاتك في شاشة واحدة، بالدينار أو بعملة بلدك.",
       price: 45000, bundle: true, status: "published", accent: "#0f4a3a", glow: "#d9b45f", url: "https://khizana.vercel.app/",
-      video: { src: "assets/video/khizana.mp4", poster: "assets/video/khizana.jpg", title: "خِزانة في 34 ثانية" },
       shots: shot("khizana", [
         ["home", "الرئيسية", "مجموع أموالك ودخل الشهر ومصروفه، وتنبيه واحد هو الأهم الآن."],
         ["future", "المستقبل", "رصيدك المتوقع بعد سنة، وماذا يحدث لو زاد دخلك أو اشتريت."],
@@ -44,6 +44,7 @@
     },
     {
       slug: "dhura", kind: "app", name: "ذُرى", en: "Dhura", enTagline: "A guided path through Islamic learning", category: "learning",
+      video: { src: "assets/video/dhura-phone.mp4", poster: "assets/video/dhura-phone.jpg", chapters: [[0.0, "ورد اليوم", "التاريخ ووردك وخاطرة اليوم"], [3.6, "مساري", "كل مستوى يفتح الذي بعده"], [7.2, "المكتبة", "كتب مرتبة على المستويات"], [10.8, "اختباراتي", "أسئلة مما درسته فقط"]] },
       tagline: "تعلّم دينك بترتيب واضح",
       description: "مسار متدرج في العلوم الشرعية، مع المصحف ومكتبة كتب ومراجعة لما درسته.",
       price: 35000, bundle: true, status: "published", accent: "#1a2350", glow: "#e7c15c", url: "",
@@ -72,6 +73,7 @@
     },
     {
       slug: "mihwer", kind: "app", name: "مِحوَر", en: "Mihwer", enTagline: "Tasks, habits and focus on one calm screen", category: "planning",
+      video: { src: "assets/video/mihwer-phone.mp4", poster: "assets/video/mihwer-phone.jpg", chapters: [[0.0, "ملخص اليوم", "نسبة إنجازك ومهام يومك"], [3.6, "المهام", "ما بقي وما أُنجز، والأولويات أولاً"], [7.2, "العادات", "تسجّل العادة بلمسة"], [10.8, "التركيز", "مؤقت مرتبط بمهمة أو عادة"], [14.4, "تقدّمي", "وقتك وإنجازك حسب الفترة"]] },
       tagline: "يومك كله في شاشة هادئة",
       description: "مهامك وعاداتك وجلسات تركيزك ويومياتك في مكان واحد، من اليوم إلى السنة.",
       price: 17500, bundle: true, status: "published", accent: "#2b2350", glow: "#a78bfa", url: "https://mihwer-sarh.vercel.app/",
@@ -100,6 +102,7 @@
     {
       /* المعرّف التقني يبقى myschool لأن التطبيق يعرّف به نفسه لخادم التراخيص. */
       slug: "myschool", page: "kurras", kind: "app", name: "كُرّاس", en: "Kurras", enTagline: "One app for the teacher, the student and the guardian", category: "study",
+      video: { src: "assets/video/kurras-phone.mp4", poster: "assets/video/kurras-phone.jpg", chapters: [[0.0, "طريق المادة", "كل محطة تخضرّ حين تتقنها"], [11.3, "السبورة", "شرح خطوة بخطوة، تعيده كما تشاء"], [28.3, "رفّ الصفوف", "كل صف غلاف، تفتحه على طلابه"], [36.5, "الدرجات", "تُحفظ مباشرة، والمجموع يُحسب وحده"]] },
       tagline: "المعلم والطالب وولي الأمر في دفتر واحد",
       description: "للطالب منهجه مشروحاً على السبورة وأسئلته وخطة امتحانه. وللمعلم درجات صفوفه وحضورها وتقاريرها. ولولي الأمر صورة واضحة عن ابنه.",
       price: 65000, bundle: true, status: "published", accent: "#1a2550", glow: "#d3a94e", url: "",
@@ -137,6 +140,7 @@
     },
     {
       slug: "rukhba", kind: "app", name: "رُكبة", en: "Rukba", enTagline: "A seven-level patellar tendon programme", category: "health",
+      video: { src: "assets/video/rukhba-phone.mp4", poster: "assets/video/rukhba-phone.jpg", chapters: [[0.0, "جلسة اليوم", "تمارين مستواك جاهزة"], [5.1, "المسار", "سبعة مستويات، وشرط واضح للانتقال"], [15.0, "تقدّمي", "الألم والخطوات والوزن عبر الوقت"], [21.1, "المختبر", "المس أي جزء من الركبة لتعرف وظيفته"]] },
       tagline: "برنامج الوتر الرضفي",
       description: "سبعة مستويات متدرجة في البيت أو الجيم، ومجسّم ثلاثي الأبعاد يشرح كل تمرين، ومتابعة للألم والتقدم.",
       price: null, bundle: false, status: "soon", accent: "#2f5bff", glow: "#a9bcff", url: "https://rukhba.vercel.app/",

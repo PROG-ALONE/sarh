@@ -58,3 +58,7 @@ test("email codes stay hidden until the mail server is ready", () => {
   assert.match(read("account.js"), /if \(!emailCode\)/); assert.ok(read("account.html").includes('id="googleBtn"'));
   assert.ok(!/رمز يصلك على بريدك/.test(read("index.html"))); assert.ok(!/فيصلك رمز/.test(read("help.html") + read("assistant.js")));
 });
+
+test("a changed cart never reuses an older payment request", () => {
+  const cart = read("store-cart.js"); assert.match(cart, /saved\?\.cart === cart && saved\.key \? saved\.key : crypto\.randomUUID\(\)/);
+});

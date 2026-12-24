@@ -84,8 +84,11 @@
     if (!user) { location.assign(`${base}account.html?return=index.html`); return; }
     busy = true; render();
     try {
-      let key = sessionStorage.getItem("sarh-checkout-request");
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key || "")) { key = crypto.randomUUID(); sessionStorage.setItem("sarh-checkout-request", key); }
+      // مفتاح الطلب يخص هذه السلة وحدها: إن تغيّرت الأنظمة أو كود الخصم أو المجموع بدأ طلب جديد بمبلغه الصحيح.
+      const cart = [...q.payload].sort().join(",") + "|" + (applied?.code || "") + "|" + (applied ? applied.total_iqd : q.subtotal);
+      let saved = null; try { saved = JSON.parse(sessionStorage.getItem("sarh-checkout-request")); } catch { /* صيغة قديمة */ }
+      const key = saved?.cart === cart && saved.key ? saved.key : crypto.randomUUID();
+      sessionStorage.setItem("sarh-checkout-request", JSON.stringify({ cart, key }));
       const order = await window.SarhStore.createCheckout(q.payload, applied?.code || "", key);
       const url = new URL(order.checkoutUrl);
       if (url.protocol !== "https:" || url.hostname !== "checkout.thewayl.com") throw new Error(t("وصل رابط دفع غير موثوق فلم نفتحه.", "Received an untrusted payment link; it was not opened."));

@@ -57,7 +57,7 @@ for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[fi
   <link rel="stylesheet" href="assets/site.css">
   <script src="theme-mode.js"></script>
 </head>
-<body class="doc">
+<body class="doc" data-page="${file.replace(".html", "")}">
   <header data-header></header>
   <main>
     <section class="dochead"><div class="wrap"><h1 data-en="${d.en}">${d.title}</h1><p>${d.lead}</p>${d.tools ? `
@@ -65,7 +65,13 @@ for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[fi
     <div class="wrap docbody">${d.sections.length > 2 ? `
       <nav class="toc" aria-label="في هذه الصفحة">${d.sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}${d.tools ? '<a href="#apps">أسئلة كل نظام</a>' : ""}</nav>` : ""}
       <div class="doctext">${d.contact ? `
-        <div class="contact2"><div data-contact-form></div><aside><h2>أسرع طرق الوصول</h2><p><button class="link" type="button" data-bot-open>المساعد</button> يجيب فوراً عن الأنظمة والأسعار والتفعيل.</p><p>Instagram: <a class="link" dir="ltr" href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">@sarh.1448</a></p><p>لا ترسل كلمة مرور أو رمز دخول أو كود تفعيل كاملاً.</p></aside></div>` : d.sections.map(([id, t, html]) => `
+        <div class="talk">
+          <section class="box"><h2>رسالة إلى إدارة صَرح</h2><p>تصل إلى صندوق الرسائل في لوحة الإدارة، ونردّ عليك بالوسيلة التي تكتبها.</p><div data-contact-form></div></section>
+          <section class="box iga"><img src="assets/brand/arch.webp" alt=""><h2>صَرح على Instagram</h2><bdi dir="ltr">@sarh.1448</bdi><p>جديد الأنظمة وشروحها، وردّ على الرسائل.</p>
+            <a class="btn light" href="https://ig.me/m/sarh.1448" target="_blank" rel="noopener noreferrer">راسلنا على Instagram</a>
+            <a class="btn onnight" href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">افتح الصفحة</a>
+            <button class="link" type="button" data-copy="https://www.instagram.com/sarh.1448/">انسخ رابط الصفحة</button></section>
+        </div>` : d.sections.map(([id, t, html]) => `
         <section id="${id}"><h2>${t}</h2>${html}</section>`).join("")}${d.tools ? '\n        <section id="apps"><h2>أسئلة كل نظام</h2><div id="appFaq"></div></section>' : ""}
       </div>
     </div>

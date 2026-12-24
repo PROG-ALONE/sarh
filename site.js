@@ -22,7 +22,7 @@
   const ICONS = {
     cart: "M3 4h2l2.3 10.6a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 8H6.2M10 20.2h.01M17 20.2h.01", menu: "M4 7h16M4 12h16M4 17h16", close: "M6 6l12 12M18 6L6 18",
     sun: "M12 4V2m0 20v-2M4 12H2m20 0h-2M6.3 6.3 4.9 4.9m14.2 14.2-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
-    moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z", play: "M8 5.5v13l10.5-6.5z", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c.8-3.4 3.500-5 7-5s6.200 1.600 7 5", send: "M20 4 3.500 11l6.500 2.600L12.500 20z",
+    moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z", play: "M8 5.5v13l10.5-6.5z", user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20c.8-3.4 3.500-5 7-5s6.200 1.600 7 5", chat: "M4 5.500h16v11H11l-4.500 3.500v-3.500H4z", camera: "M7 3.500h10A3.500 3.500 0 0 1 20.500 7v10a3.500 3.500 0 0 1-3.500 3.500H7A3.500 3.500 0 0 1 3.500 17V7A3.500 3.500 0 0 1 7 3.500ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 7h.01", send: "M20 4 3.500 11l6.500 2.600L12.500 20z",
   };
   const icon = (name) => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -77,18 +77,24 @@
     stuck(); addEventListener("scroll", stuck, { passive: true });
   }
 
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-copy]"); if (!button) return;
+    try { await navigator.clipboard.writeText(button.dataset.copy); toast(t("نُسخ الرابط", "Link copied")); } catch { toast(button.dataset.copy); }
+  });
+
   /* التذييل */
   const footer = document.querySelector("[data-footer]");
   function renderFooter() {
     if (!footer) return;
     footer.className = "foot";
     const link = (href, text) => el("a", { href: /^https/.test(href) ? href : base + href, text, ...( /^https/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {}) });
+    const ig = "https://www.instagram.com/sarh.1448/";
     footer.replaceChildren(el("div", { class: "wrap" },
-      el("div", {}, el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { text: t("صَرح", "Sarh") })),
-        el("p", { text: t("أنظمة عربية، كل واحد منها يحل مشكلة واحدة جيداً.", "Arabic-first apps. Each solves one problem well."), style: { "margin-top": "12px", "max-width": "32ch" } })),
-      el("div", {}, el("h2", { text: t("الأنظمة", "Apps") }), C.items.slice(0, 8).map((item) => link(C.pageOf(item), nameOf(item)))),
-      el("div", {}, el("h2", { text: t("المساعدة", "Help") }), link("help.html", t("مركز المساعدة", "Help centre")), link("account.html", t("حسابي وأكوادي", "My account")), link("contact.html", t("تواصل معنا", "Contact us")), link("https://www.instagram.com/sarh.1448/", "Instagram")),
-      el("div", {}, el("h2", { text: t("السياسات", "Policies") }), link("terms.html", t("الشروط", "Terms")), link("privacy.html", t("الخصوصية", "Privacy")), link("refund.html", t("الاسترجاع", "Refunds")),
+      el("div", { class: "foot-top" },
+        el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { text: t("صَرح", "Sarh") })),
+        el("div", { class: "foot-talk" }, el("a", { href: `${base}contact.html` }, icon("chat"), el("span", { text: t("راسل الإدارة", "Message us") })), el("a", { href: ig, target: "_blank", rel: "noopener noreferrer" }, icon("camera"), el("span", { dir: "ltr", text: "@sarh.1448" })))),
+      el("nav", { class: "foot-apps", "aria-label": t("الأنظمة", "Apps") }, C.items.slice(0, 10).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, el("i", {}, el("img", { src: src(C.coverOf(item)), alt: "", loading: "lazy" })), el("span", { text: nameOf(item) })))),
+      el("div", { class: "foot-end" }, link("help.html", t("المساعدة", "Help")), link("terms.html", t("الشروط", "Terms")), link("privacy.html", t("الخصوصية", "Privacy")), link("refund.html", t("الاسترجاع", "Refunds")),
         el("a", { href: "#", text: t("English", "العربية"), onclick: (event) => { event.preventDefault(); window.SarhPrefs?.setLang(lang === "en" ? "ar" : "en"); } }))));
   }
   renderFooter();

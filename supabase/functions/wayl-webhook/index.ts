@@ -125,7 +125,7 @@ Deno.serve(async (request) => {
       .select("product_slug")
       .eq("order_id", order.id);
     if (itemsError || !items?.length) throw new Error("تعذّر تحميل منتجات الطلب.");
-    // الباقة تُفك إلى أنظمتها الخمسة، ويبقى أي منتج آخر في الطلب نفسه.
+    // الباقة تُفك إلى أنظمتها الأربعة، ويبقى أي منتج آخر في الطلب نفسه.
     const productSlugs = [...new Set(items.flatMap((item) =>
       item.product_slug === "bundle" ? BUNDLE_PRODUCTS : [item.product_slug]))];
     const entitlements = await Promise.all(productSlugs.map(async (productSlug) => {
