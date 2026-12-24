@@ -32,14 +32,14 @@
 
 **8. Git:** الفرع `redesign/platform-2026-12-24`، مدموج فيه `84e468a` (التراجع عن تعيين الإدارة بالبريد محترم). لا force push ولا تعديل تاريخ.
 
-**9. النشر:** نقطة التراجع: `dpl_HNeuZprSVCC8pqbTfedvwbWqd1YA` (الالتزام `0a93685`).
+**9. النشر:** PASS. الإنتاج `dpl_HnS6DMn7oqMqs73KeDkrbXbuoxMK` من الالتزام `ec28c4e`، وفُحص حياً على sarh-site.vercel.app. نقطة التراجع: `dpl_HNeuZprSVCC8pqbTfedvwbWqd1YA` (الالتزام `0a93685`).
 
 **10. القاعدة `skdnerwznbdvmzxofngv`:** لم تُغيّر. BLOCKED: الحساب المتصل لا يملك هذا المشروع. الهجرات حتى `202612150001` مطبقة، و`202612240002` غير مطبقة.
 
 **11. العوائق:** وصول Supabase، وتحقق Wayl، ونطاق خاص.
 
 **12. مطلوب من المالك**
-1. نسخة احتياطية للقاعدة، ثم تشغيل `supabase/migrations/202612240002_platform_growth.sql` كاملاً في SQL Editor. يعمل داخل معاملة واحدة إذا سبقه `begin;` وتلاه `commit;`.
+1. نسخة احتياطية للقاعدة، ثم تشغيل `supabase/migrations/202612240002_platform_growth.sql` كاملاً في SQL Editor. الملف معاملة واحدة، فإن فشل جزء منه لا يتغير شيء.
 2. نشر الوظيفتين: `supabase functions deploy sarh-licensing --project-ref skdnerwznbdvmzxofngv` و`supabase functions deploy wayl-webhook --project-ref skdnerwznbdvmzxofngv` بإعداد التحقق من JWT نفسه الموجود الآن.
 3. تأكيد سعر كُرّاس (65,000 اقتراح مؤقت: مجموع سعري درب ومدرستي).
 4. وضع سطر `sarh-track.js` في كل تطبيق ليبدأ العدّ، والسطر جاهز في صفحة كل نظام.
