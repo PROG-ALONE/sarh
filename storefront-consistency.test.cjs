@@ -69,3 +69,10 @@ test("function calls send only the headers the functions allow", () => {
   const sent = [...call.matchAll(/"?(Content-Type|apikey|Authorization)"?:/g)].map((m) => m[1].toLowerCase());
   assert.deepEqual(sent.sort(), ["apikey", "authorization", "content-type"]);
 });
+
+test("server functions are granted the tables they read, and nothing for visitors", () => {
+  const sql = read("supabase/migrations/202612250001_service_role_grants.sql"), dir = path.join(__dirname, "supabase/functions");
+  const files = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  for (const [, table] of files.matchAll(/\.from\("([a-z_]+)"\)/g)) assert.ok(sql.includes(`public.${table}`), `service_role needs ${table}`);
+  assert.ok(!/to (anon|authenticated|public)\b/.test(sql));
+});
