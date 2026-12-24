@@ -269,12 +269,12 @@
   dialog.addEventListener("click", (e) => { if (e.target === dialog && !dialog.querySelector("form")) dialog.close(); });
 
   (async () => {
-    const fail = (text) => { status.textContent = text; $("loginLink").hidden = false; side.hidden = true; document.body.style.gridTemplateColumns = "1fr"; };
+    const fail = (text) => { status.textContent = text; $("loginLink").hidden = !!document.querySelector("#gatekeeper .row"); side.hidden = true; document.body.style.gridTemplateColumns = "1fr"; };
     if (!S?.isConfigured()) return fail("إعداد القاعدة غير مكتمل.");
     try {
       const session = await S.currentUser(); if (!session?.user) return fail("ادخل بالحساب الذي يملك صلاحية الإدارة.");
       await loadCatalog();
-    } catch (error) { return fail(/غير مصرح/.test(error?.message) ? "هذا الحساب لا يملك صلاحية الإدارة." : /schema cache|does not exist|Could not find/i.test(error?.message) ? "تحديث قاعدة البيانات لم يُطبّق بعد، فاللوحة لا تعمل قبله." : say(error, "تعذّر فتح اللوحة. أعد المحاولة.")); }
+    } catch (error) { return fail(/غير مصرح/.test(error?.message) ? "هذا الحساب لا يملك صلاحية الإدارة." : /schema cache|does not exist|Could not find/i.test(error?.message) ? (status.after(el("div", { class: "row" }, el("a", { class: "btn", href: "admin-classic.html", text: "اللوحة السابقة: طلبات وخصومات" }), el("a", { class: "btn line", href: "platform-admin-classic.html", text: "اللوحة السابقة: أنظمة ومستخدمون" }))), "اللوحة الجديدة تنتظر تحديث قاعدة البيانات. استعمل اللوحة السابقة إلى ذلك الحين.") : say(error, "تعذّر فتح اللوحة. أعد المحاولة.")); }
     $("gatekeeper").hidden = true; view.hidden = false;
     document.body.append(el("button", { class: "ib menu-btn", type: "button", "aria-label": "القائمة", "aria-controls": "side", onclick: () => side.classList.toggle("open") }, icon("menu"))); await render();
   })();

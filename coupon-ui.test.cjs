@@ -67,3 +67,9 @@ test("demo data can never load on the production host", async () => {
   const run = (url) => { const { window: w } = new JSDOM("", { url, runScripts: "outside-only" }); w.structuredClone = structuredClone; w.eval(read("catalog.js")); w.eval(read("admin-demo.js")); return !!w.SarhDemoStore; };
   assert.equal(run("https://sarh-site.vercel.app/admin.html?demo=1"), false); assert.equal(run("https://sarh.com/admin.html?demo=1"), false); assert.equal(run("http://localhost/admin.html"), false); assert.equal(run("http://localhost/admin.html?demo=1"), true);
 });
+
+test("before the database update the owner is sent to the previous dashboards", async () => {
+  const { d } = await harness("overview", { adminCatalog: async () => { throw new Error("Could not find the function public.sarh_admin_catalog without parameters in the schema cache"); } });
+  assert.match(d.getElementById("status").textContent, /تنتظر تحديث قاعدة البيانات/); assert.equal(d.getElementById("view").hidden, true);
+  for (const f of ["admin-classic.html", "platform-admin-classic.html"]) { assert.ok(d.querySelector(`#gatekeeper a[href="${f}"]`), f); assert.ok(fs.existsSync(path.join(__dirname, f)), f); }
+});
