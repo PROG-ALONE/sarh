@@ -53,26 +53,35 @@
     <div id="accountDashboard" hidden>
       <section class="home" id="home">
         <div class="wrap">
-          <div class="home-top"><div><h1><span id="accountGreeting">أهلاً</span> <span id="accountDisplayName"></span></h1><p id="homeNext"></p></div>
+          <div class="home-top"><div><h1><span id="accountGreeting">أهلاً</span> <span id="accountDisplayName"></span></h1><p id="homeNext"></p><div class="resume" id="homeResume" hidden></div></div>
             <div class="row"><a class="btn light sm" id="accountAdminLink" href="admin.html" hidden data-en="Admin">لوحة الإدارة</a></div></div>
           <div class="street" id="licenses"><h2 class="sr" data-en="My library">مكتبتي</h2><div class="doors" id="centralLicenses"></div></div>
         </div>
       </section>
       <div class="wrap dash">
-        <section class="redeem">
-          <form id="centralRedeemForm"><label for="centralActivationCode"><b data-en="Have a code? Open its door">معك كود؟ افتح به بابه</b><span data-en="It starts with SARH. We find its app for you.">يبدأ بـ SARH، ونعرف نظامه وحدنا.</span></label>
-            <input class="inp" id="centralActivationCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" dir="ltr" placeholder="SARH-XXXX-XXXX-XXXX-XXXX" required><button class="btn light" type="submit" data-en="Activate">فعّل</button></form>
-          <p class="say" id="centralLicenseStatus" role="status" aria-live="polite"></p>
-        </section>
+        <div class="tally" id="homeTally"></div>
         <div class="two">
-          <section><div class="sec-head"><h2 data-en="My orders">طلباتي</h2><button class="link" type="button" id="refreshAccountBtn" data-en="Refresh">تحديث</button></div><div id="accountOrders" aria-live="polite"></div>
-            <details class="events"><summary data-en="Activation history">سجل التفعيل</summary><div id="centralLicenseEvents"></div></details></section>
-          <aside class="card-me">
-            <div class="me-top"><span class="face" id="accountFace" aria-hidden="true"></span><div><b id="cardName"></b><small id="accountIdentityDisplay" dir="ltr"></small></div></div>
-            <form id="nameForm" hidden><label class="field"><span data-en="Your name">اسمك</span><input id="accountUsername" autocomplete="name" minlength="2" maxlength="60" required></label><div class="row"><button class="btn sm" type="submit" id="saveNameBtn" data-en="Save">حفظ</button><button class="link" type="button" id="cancelName" data-en="Cancel">إلغاء</button></div></form>
-            <dl id="accountFacts"></dl>
-            <div class="me-links"><button class="link" type="button" id="editName" data-en="Edit my name">تعديل الاسم</button><button class="link" type="button" id="linkMihwarBtn" hidden data-en="Link my Mihwer account">ربط حساب مِحوَر</button><a class="link" href="contact.html" data-en="Message us">راسل الإدارة</a><a class="link" href="help.html" data-en="Help">المساعدة</a></div>
-            <button class="btn line wide" type="button" id="signOutBtn" data-en="Sign out">تسجيل الخروج</button>
+          <div class="col">
+            <section class="redeem">
+              <form id="centralRedeemForm"><label for="centralActivationCode"><b data-en="Have a code? Open its door">معك كود؟ افتح به بابه</b><span data-en="It starts with SARH. We find its app for you.">يبدأ بـ SARH، ونعرف نظامه وحدنا.</span></label>
+                <input class="inp" id="centralActivationCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" dir="ltr" placeholder="SARH-XXXX-XXXX-XXXX-XXXX" required><button class="btn light" type="submit" data-en="Activate">فعّل</button></form>
+              <p class="say" id="centralLicenseStatus" role="status" aria-live="polite"></p>
+            </section>
+            <section class="tip-day" id="homeTip"></section>
+            <section><div class="sec-head"><h2 data-en="My orders">طلباتي</h2><button class="link" type="button" id="refreshAccountBtn" data-en="Refresh">تحديث</button></div><div id="accountOrders" aria-live="polite"></div></section>
+            <section class="offer" id="homeBundle" hidden></section>
+            <section><h2 data-en="Your journey">رحلتك مع صَرح</h2><div id="homeJourney"></div><div id="centralLicenseEvents" hidden></div></section>
+          </div>
+          <aside class="col">
+            <section class="card-me">
+              <div class="me-top"><span class="face" id="accountFace" aria-hidden="true"></span><div><b id="cardName"></b><small id="accountIdentityDisplay" dir="ltr"></small></div></div>
+              <form id="nameForm" hidden><label class="field"><span data-en="Your name">اسمك</span><input id="accountUsername" autocomplete="name" minlength="2" maxlength="60" required></label><div class="row"><button class="btn sm" type="submit" id="saveNameBtn" data-en="Save">حفظ</button><button class="link" type="button" id="cancelName" data-en="Cancel">إلغاء</button></div></form>
+              <dl id="accountFacts"></dl>
+              <div class="me-links"><button class="link" type="button" id="editName" data-en="Edit my name">تعديل الاسم</button><button class="link" type="button" id="linkMihwarBtn" hidden data-en="Link my Mihwer account">ربط حساب مِحوَر</button><a class="link" href="contact.html" data-en="Message us">راسل الإدارة</a><a class="link" href="help.html" data-en="Help">المساعدة</a></div>
+              <button class="btn line wide" type="button" id="signOutBtn" data-en="Sign out">تسجيل الخروج</button>
+            </section>
+            <section class="card-me" id="homeWeek"></section>
+            <section class="card-me" id="homeSteps" hidden></section>
           </aside>
         </div>
       </div>
@@ -88,6 +97,7 @@
   <script src="store-cart.js" defer></script>
   <script src="assistant.js" defer></script>
   <script src="account-licensing.js" defer></script>
+  <script src="account-home.js" defer></script>
   <script src="account.js" defer></script>
 </body>
 </html>

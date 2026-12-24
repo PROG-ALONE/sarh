@@ -35,7 +35,8 @@
     const book = product.file_path && el("button", { class: "btn sm", type: "button", text: t("تنزيل الكتاب", "Download the book"), onclick: (event) => operate(event.currentTarget, async () => { window.SarhTrack?.(product.product_slug, "download"); location.assign(await window.SarhStore.bookLink(product.file_path)); }) });
     const enter = on && !product.file_path && url, page = item && window.SarhCatalog.pageOf(item);
     const arch = [el("span", { class: "arch" }, item && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" }), el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })];
-    const target = enter ? { href: url, target: "_blank", rel: "noopener noreferrer" } : page && { href: page };
+    const entered = () => window.dispatchEvent(new CustomEvent("sarh:app-entered", { detail: product.product_slug }));
+    const target = enter ? { href: url, target: "_blank", rel: "noopener noreferrer", onclick: entered } : page && { href: page };
     const node = el("article", { class: `own${on ? " on" : ""}`, style: item ? ui.vars(item) : {} }, el(target ? "a" : "span", { class: "door", ...target, "aria-label": enter ? t(`افتح ${name}`, `Open ${name}`) : name }, arch),
       el("b", { text: name }), el("small", { text: line }), book || (enter ? el("a", { class: "btn light sm", ...target, text: t("ادخل", "Enter") }) : page && el("a", { class: "link", href: page, text: on ? t("صفحته", "Its page") : t("تعرّف عليه", "Learn more") })));
     setTimeout(() => node.querySelector(".door").classList.add(on ? "open" : "ajar"), 350); // المفتوح لك، والموارب تراه من الشق
@@ -83,7 +84,7 @@
       if (version !== generation) return;
       if (!result.valid) throw new Error(result.message || t("الكود غير صحيح.", "This code is not valid."));
       const granted = result.granted || [result.product_slug], had = granted.length > 0 && granted.every((slug) => owned.has(slug));
-      input.value = ""; await load(owner);
+      input.value = ""; await load(owner); window.dispatchEvent(new Event("sarh:licence-changed"));
       const names = granted.map((slug) => window.SarhCatalog?.get(slug)?.name || slug).filter(Boolean).join(" و");
       if (version === generation) status(had ? t(`${names}: مفعّل في حسابك من قبل، ولا تحتاج كوداً آخر.`, `${names} is already active in your account.`) : t(`تم التفعيل: ${names}. تجده في مكتبتك.`, `Activated: ${names}. It is in your library.`));
     });

@@ -90,7 +90,7 @@
     if (!identity.value.trim() || !identity.checkValidity()) { say(t("اكتب بريداً صحيحاً، مثل name@example.com", "Enter a valid email, like name@example.com"), "error"); identity.focus(); return; }
     await busy($("identityBtn"), t("لحظة…", "One moment…"), async () => {
       try {
-        if (usePassword) { await signedIn(await store.signInWithPassword(identity.value, password.value, "email")); return; }
+        if (usePassword) { fresh.set(true); await signedIn(await store.signInWithPassword(identity.value, password.value, "email")); return; }
         await store.requestOtp(identity.value, "", "email"); showOtp();
       } catch (error) { console.error(error); say(human(error, t("تعذّر إرسال الرمز. أعد المحاولة بعد قليل.", "Could not send the code. Try again shortly.")), "error"); }
     });
@@ -99,7 +99,7 @@
     event.preventDefault(); clearTimeout(autoTimer); if ($("verifyOtpBtn").disabled) return;
     if (otp.value.length < 6) { say(t("الرمز ستة أرقام على الأقل.", "The code has at least six digits."), "error"); otp.focus(); return; }
     await busy($("verifyOtpBtn"), t("نتحقق…", "Checking…"), async () => {
-      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); door.classList.add("open"); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, 1500)); await signedIn(user); }
+      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); door.classList.add("open"); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, 1500)); fresh.set(true); await signedIn(user); }
       catch (error) { console.error(error); otp.value = ""; paint(); say(human(error, t("تعذّر تأكيد الرمز.", "Could not confirm the code.")), "error"); otp.focus(); }
     });
   });
@@ -109,7 +109,7 @@
   });
   $("googleBtn").addEventListener("click", async () => {
     $("googleBtn").disabled = true;
-    try { await store.signInWithGoogle(); } catch (error) { console.error(error); say(t("تعذّر فتح Google الآن. أعد المحاولة بعد قليل.", "Could not open Google. Try again shortly."), "error"); $("googleBtn").disabled = false; }
+    fresh.set(true); try { await store.signInWithGoogle(); } catch (error) { console.error(error); say(t("تعذّر فتح Google الآن. أعد المحاولة بعد قليل.", "Could not open Google. Try again shortly."), "error"); $("googleBtn").disabled = false; }
   });
 
   /* ---- الحساب بعد الدخول ---- */
@@ -143,29 +143,31 @@
   const nameNow = (saved) => { const meta = currentUser?.user_metadata || {}; return saved && saved !== "مستخدم" ? saved : meta.full_name || meta.name || String(currentUser?.email || "").split("@")[0]; };
   function showName(name) { $("accountDisplayName").textContent = name.split(/\s+/)[0]; $("cardName").textContent = name; $("accountFace").textContent = [...name.trim()][0] || "ص"; $("accountUsername").value = name; }
   function facts(account, licensing) {
-    const list = account.orders || [], paid = list.filter((o) => ["paid", "partially_refunded"].includes(o.status)), sum = (key) => paid.reduce((a, o) => a + Number(o[key] || 0), 0);
-    const mine = (licensing?.products || []).filter((p) => ["lifetime", "trial_active"].includes(p.status)), sold = window.SarhCatalog.items.filter((i) => i.buyable);
-    const provider = currentUser?.app_metadata?.provider === "google" ? "Google" : t("البريد", "Email");
-    const rows = [[t("أنظمة مفتوحة", "Open apps"), t(`${mine.length} من ${Math.max(sold.length, mine.length)}`, `${mine.length} of ${Math.max(sold.length, mine.length)}`)], [t("طلبات مدفوعة", "Paid orders"), String(paid.length)], paid.length && [t("مجموع مشترياتك", "Total spent"), money(sum("total_iqd"))], sum("discount_iqd") > 0 && [t("وفّرت بالخصم", "Saved"), money(sum("discount_iqd"))], [t("طريقة الدخول", "Sign-in"), provider], currentUser?.created_at && [t("عضو منذ", "Member since"), day(currentUser.created_at)]];
-    $("accountFacts").replaceChildren(...rows.filter(Boolean).flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
-    const waiting = list.flatMap((o) => o.entitlements || []).find((l) => l.status !== "activated"), pending = list.find((o) => o.status === "pending" && o.checkout_url);
-    $("homeNext").textContent = waiting ? t(`كود ${window.SarhCatalog.get(waiting.product_slug)?.name || ""} جاهز. انسخه من طلبك وفعّله.`, "You have a code ready. Copy it from your order and activate it.")
+    const list = account.orders || [], owned = new Set((licensing?.products || []).filter((p) => ["lifetime", "trial_active"].includes(p.status)).map((p) => p.product_slug)), sold = window.SarhCatalog.items.filter((i) => i.buyable);
+    const spent = list.filter((o) => ["paid", "partially_refunded"].includes(o.status)).reduce((a, o) => a + Number(o.total_iqd || 0), 0), code = list.flatMap((o) => o.entitlements || []).find((l) => l.status !== "activated" && !owned.has(l.product_slug)), pending = list.find((o) => o.status === "pending" && o.checkout_url);
+    const rows = [[t("الدخول", "Sign-in"), currentUser?.app_metadata?.provider === "google" ? "Google" : t("البريد", "Email")], [t("عضو منذ", "Member since"), day(currentUser?.created_at || Date.now())], [t("مجموع مشترياتك", "Total spent"), money(spent)]];
+    $("accountFacts").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+    const codeName = code && (window.SarhCatalog.get(code.product_slug)?.name || code.product_slug);
+    $("homeNext").textContent = code ? t(`كود ${codeName} جاهز في طلباتك. انسخه وافتح بابه.`, `Your ${codeName} code is ready in your orders.`)
       : pending ? t("لديك طلب ينتظر الدفع، تجده في طلباتك.", "An order is waiting for payment.")
-      : !mine.length ? t("أبوابك مغلقة الآن. يفتح كلَّ باب كودُه.", "Your doors are closed for now. Each opens with its code.")
-      : mine.length < sold.length ? t("أبوابك المفتوحة أولاً. اضغط على الباب وادخل.", "Your open doors come first. Tap one to enter.") : t("كل الأبواب مفتوحة لك.", "Every door is open to you.");
+      : !owned.size ? t("خمسة أبواب تنتظرك. انظر من شقّها، وافتح ما يناسبك.", "Five doors await. Peek inside and open what suits you.")
+      : owned.size < sold.length ? t("أبوابك المفتوحة أولاً. اضغط على الباب وادخل.", "Your open doors come first. Tap one to enter.") : t("كل الأبواب مفتوحة لك.", "Every door is open to you.");
   }
+  const fresh = { get: () => { try { return sessionStorage.getItem("sarh-fresh") === "1"; } catch { return false; } }, set: (on) => { try { on ? sessionStorage.setItem("sarh-fresh", "1") : sessionStorage.removeItem("sarh-fresh"); } catch { /* التخزين مغلق */ } } };
   async function load() {
     const user = currentUser?.id, mine = ++generation;
     const [account, licensing] = await Promise.all([store.getMyAccount(), window.SarhLicensingUI.load(user)]);
     if (currentUser?.id !== user || mine !== generation) return;
     showName(nameNow(account.profile?.username));
     $("accountAdminLink").hidden = !account.is_admin;
-    orders(account); facts(account, licensing); store.recordStoreVisit().catch(() => {});
+    const direct = fresh.get(); fresh.set(false);
+    if (account.is_admin && direct && !returnTo) { location.replace("admin.html"); return; } // المدير يصل إلى لوحته من أول دخول، ويعود إلى حسابه متى شاء
+    orders(account); facts(account, licensing); window.SarhHome.render({ user: currentUser, account, licensing, named: !!account.profile?.username && account.profile.username !== "مستخدم", edit: () => { editing(true); $("nameForm").scrollIntoView({ block: "center" }); } }); store.recordStoreVisit().catch(() => {});
   }
-  const editing = (on) => { $("nameForm").hidden = !on; $("editName").hidden = on; if (on) $("accountUsername").focus(); };
+  function editing(on) { $("nameForm").hidden = !on; $("editName").hidden = on; if (on) $("accountUsername").focus(); }
   $("editName").addEventListener("click", () => editing(true)); $("cancelName").addEventListener("click", () => editing(false));
   $("nameForm").addEventListener("submit", (event) => { event.preventDefault(); const name = $("accountUsername").value.trim(); if (name.length < 2) return $("accountUsername").focus();
-    busy($("saveNameBtn"), t("لحظة…", "One moment…"), async () => { try { await store.updateUsername(name); showName(name); editing(false); window.SarhUI.toast(t("حُفظ اسمك.", "Name saved.")); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الحفظ.", "Could not save."))); } }); });
+    busy($("saveNameBtn"), t("لحظة…", "One moment…"), async () => { try { await store.updateUsername(name); showName(name); editing(false); load().catch(() => {}); window.SarhUI.toast(t("حُفظ اسمك.", "Name saved.")); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الحفظ.", "Could not save."))); } }); });
   async function signedIn(user) {
     currentUser = user; stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in");
     $("accountIdentityDisplay").textContent = user.email || user.phone || ""; $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("جارٍ التحميل…", "Loading…") }));
@@ -173,12 +175,13 @@
     try { await load(); if (returnTo) location.replace(returnTo); }
     catch (error) { if (currentUser?.id !== user.id || mine !== generation) return; console.error(error); $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("تعذّر تحميل طلباتك الآن. اضغط «تحديث» بعد قليل.", "Could not load your orders. Press Refresh shortly.") })); }
   }
-  function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); door.classList.remove("open"); showIdentity(); say(message, state); }
+  function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); window.SarhHome.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); door.classList.remove("open"); showIdentity(); say(message, state); }
   $("signOutBtn").addEventListener("click", () => busy($("signOutBtn"), t("لحظة…", "One moment…"), async () => { try { await store.signOut(); signedOut(t("خرجت من حسابك.", "Signed out."), "success"); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الخروج.", "Could not sign out."))); } }));
   $("refreshAccountBtn").addEventListener("click", () => busy($("refreshAccountBtn"), t("لحظة…", "One moment…"), async () => { try { await load(); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر التحديث.", "Could not refresh."))); } }));
 
   document.querySelectorAll("[data-en-label]").forEach((n) => { if (lang === "en") n.setAttribute("aria-label", n.dataset.enLabel); });
   setup(); paint(); lobby();
+  addEventListener("sarh:licence-changed", () => { if (currentUser) load().catch((error) => console.error(error)); });
   if (!ready) { $("accountConfigNote").hidden = false; ["identityBtn", "googleBtn"].forEach((id) => { $(id).disabled = true; }); return; }
   addEventListener("sarh:session-expired", () => signedOut(t("انتهت جلستك. ادخل من جديد.", "Your session ended. Sign in again."), "error"));
   addEventListener("sarh:session-cleanup-failed", () => signedOut(t("أعد تحميل الصفحة ثم ادخل من جديد.", "Reload the page, then sign in again."), "error"));
