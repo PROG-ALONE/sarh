@@ -21,8 +21,16 @@
     const user = await window.SarhStore.currentUser();
     if (!user) {
       setStatus("سجّل الدخول بالحساب المضاف إلى صلاحيات الإدارة.", true);
+      document.getElementById("loginLink").hidden = false;
       return false;
     }
+    const out = document.getElementById("signOutBtn");
+    out.hidden = false;
+    out.onclick = async () => {
+      out.disabled = true;
+      try { await window.SarhStore.signOut(); window.location.replace("account.html"); }
+      catch (e) { out.disabled = false; setStatus(e.message || "تعذّر الخروج.", true); }
+    };
     return true;
   }
 

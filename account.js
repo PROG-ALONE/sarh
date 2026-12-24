@@ -318,6 +318,8 @@
     displayName.textContent = account.profile?.username || currentUser?.email || currentUser?.phone || t("account.yourAccount", "حسابك");
     identityDisplay.textContent = currentUser?.email || currentUser?.phone || "";
     accountAdminLink.hidden = !account.is_admin;
+    // حساب الإدارة يفتح لوحته، لا صفحة مشترٍ
+    if (account.is_admin) { window.location.replace("platform-admin.html"); return; }
     renderOrders(account);
     await window.SarhStore.recordStoreVisit();
   }
