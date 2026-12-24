@@ -6,11 +6,13 @@
   const entry = $("entry"), dash = $("accountDashboard"), status = $("accountStatus"), scene = $("scene"), door = scene.querySelector(".bigdoor"), stars = [...scene.querySelectorAll(".stars i")];
   const otp = $("accountOtp"), cells = document.querySelector(".cells"), identity = $("accountIdentity"), password = $("accountPassword"), username = $("accountUsername");
   const returnTo = new URLSearchParams(location.search).get("return") === "index.html" ? "index.html" : null;
+  const emailCode = window.SARH_CONFIG?.emailCodeReady === true;
   let view = "login", usePassword = false, currentUser = null, generation = 0, wait = 0, waitTimer = 0, autoTimer = 0;
 
   const say = (message, state = "") => { status.textContent = message; status.dataset.state = state; if (state === "error") { scene.classList.remove("bad"); void scene.offsetWidth; scene.classList.add("bad"); } };
   const human = (error, fallback) => {
     const m = String(error?.message || "");
+    if (/not authorized/i.test(m)) return t("الدخول بالبريد غير متاح الآن. ادخل بحساب Google.", "Email sign-in is unavailable. Use Google.");
     if (/rate limit|security purposes|too many/i.test(m)) return t("طلبت رموزاً كثيرة. انتظر دقيقة ثم أعد المحاولة.", "Too many requests. Wait a minute and try again.");
     if (/expired|invalid.*(token|otp)|otp/i.test(m)) return t("الرمز غير صحيح أو انتهت مدته. اطلب رمزاً جديداً.", "The code is wrong or expired. Request a new one.");
     if (/invalid login credentials/i.test(m)) return t("البريد أو كلمة المرور غير صحيحين. تستطيع الدخول برمز بدلاً منها.", "Wrong email or password. You can use a code instead.");
@@ -22,12 +24,16 @@
     view = next; if (next === "register") usePassword = false;
     document.querySelectorAll("[data-auth-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.authView === next)));
     $("nameField").hidden = next !== "register"; $("passwordField").hidden = !usePassword; $("passwordToggle").hidden = next === "register";
-    $("passwordToggle").textContent = usePassword ? t("أرسل لي رمزاً بدلاً منها", "Email me a code instead") : t("لديّ كلمة مرور", "Use a password instead");
+    if (!emailCode) { // البريد لا يرسل رموزاً بعد: Google، أو كلمة مرور لمن لديه واحدة
+      document.querySelector(".seg").hidden = true; document.querySelector(".or").hidden = !usePassword;
+      $("nameField").hidden = true; $("passwordToggle").hidden = false; identity.closest(".field").hidden = !usePassword; $("identityBtn").hidden = !usePassword;
+    }
+    $("passwordToggle").textContent = !emailCode && usePassword ? t("إخفاء", "Hide") : usePassword ? t("أرسل لي رمزاً بدلاً منها", "Email me a code instead") : t("لديّ كلمة مرور", "Use a password instead");
     $("identityBtn").textContent = usePassword ? t("دخول", "Sign in") : next === "register" ? t("أنشئ حسابي", "Create my account") : t("أرسل رمز الدخول", "Email me a code");
     say("");
   }
   document.querySelectorAll("[data-auth-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.authView)));
-  $("passwordToggle").addEventListener("click", () => { usePassword = !usePassword; setView("login"); (usePassword ? password : identity).focus(); });
+  $("passwordToggle").addEventListener("click", () => { usePassword = !usePassword; setView("login"); (usePassword && emailCode ? password : !emailCode && !usePassword ? $("googleBtn") : identity).focus(); });
 
   /* ست نجوم فوق الباب، تضيء كل واحدة مع رقم */
   function paint() {

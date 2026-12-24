@@ -34,3 +34,4 @@
 .lic{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;background:var(--sunk)}.lic code{font:700 16px ui-monospace,monospace;letter-spacing:.04em;direction:ltr;unicode-bidi:isolate}
 .events summary{cursor:pointer;font-weight:700}.events p{padding:7px 0;color:var(--muted);border-bottom:1px solid var(--line)}
 .google span{flex:0 0 auto;width:auto}
+#identityForm{margin-top:14px}.or+#identityForm{margin-top:14px}

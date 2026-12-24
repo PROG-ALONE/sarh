@@ -52,3 +52,9 @@ test("no unfinished placeholders or missing local files on public pages", () => 
     for (const [, ref] of html.matchAll(/(?:src|href|poster)="([^"#?]+)[^"]*"/g)) if (!ref.includes("//")) assert.ok(fs.existsSync(path.join(__dirname, path.dirname(page), ref)), `${page} -> ${ref}`); }
   for (const i of C.items) for (const s of i.shots || []) assert.ok(fs.existsSync(path.join(__dirname, s.src)), s.src);
 });
+
+test("email codes stay hidden until the mail server is ready", () => {
+  if (/emailCodeReady: true/.test(read("supabase-config.js"))) return;
+  assert.match(read("account.js"), /if \(!emailCode\)/); assert.ok(read("account.html").includes('id="googleBtn"'));
+  assert.ok(!/رمز يصلك على بريدك/.test(read("index.html"))); assert.ok(!/فيصلك رمز/.test(read("help.html") + read("assistant.js")));
+});
