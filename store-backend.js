@@ -409,8 +409,8 @@
 
   async function createCheckout(productSlugs, couponCode, idempotencyKey) {
     if (!isCheckoutEnabled()) throw new Error("الدفع غير مفعّل حتى اكتمال إعداد Wayl والتحقق منه.");
-    if (!Array.isArray(productSlugs) || productSlugs.length < 1 || productSlugs.length > 5) {
-      throw new Error("اختر من منتج إلى خمسة منتجات.");
+    if (!Array.isArray(productSlugs) || productSlugs.length < 1 || productSlugs.length > 20) {
+      throw new Error("اختر من منتج إلى 20 منتجاً.");
     }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey || "")) {
       throw new Error("تعذّر بدء جلسة الدفع؛ أعد المحاولة.");
@@ -552,6 +552,49 @@
     }, true);
   }
 
+  const getStoreCatalog = () => rpc("get_store_catalog", {});
+  const sendContactMessage = (m) => rpc("submit_contact_message", {
+    p_name: String(m?.name || ""), p_contact: String(m?.contact || ""), p_topic: String(m?.topic || "other"),
+    p_message: String(m?.message || ""), p_product: m?.product || null,
+  });
+  const logAssistantGap = (question) => rpc("log_assistant_gap", { p_question: String(question || "").slice(0, 200) });
+  const redeemCode = (code) => rpc("sarh_redeem_license", { p_code: String(code || ""), p_product: null }, true);
+  const adminOverview = (days) => rpc("sarh_admin_overview", { p_days: Number(days) || 30 }, true);
+  const adminAppStats = (slug, days) => rpc("sarh_admin_app_stats", { p_product: slug, p_days: Number(days) || 30 }, true);
+  const adminCatalog = () => rpc("sarh_admin_catalog", {}, true);
+  const adminSaveItem = (item) => rpc("sarh_admin_save_item", { p_item: item }, true);
+  const adminSaveSale = (sale) => rpc("sarh_admin_save_sale", {
+    p_product: sale.product, p_type: sale.type, p_value: Number(sale.value), p_label: sale.label || "",
+    p_starts: sale.starts || null, p_ends: sale.ends || null, p_active: sale.active !== false,
+  }, true);
+  const adminGenerateCodes = (c) => rpc("sarh_admin_generate_codes", {
+    p_product: c.product, p_count: Number(c.count) || 1, p_max_uses: Number(c.maxUses) || 1,
+    p_expires_at: c.expires || null, p_note: c.note || "", p_kind: c.kind || "gift",
+  }, true);
+  const adminCodes = (slug = null) => rpc("sarh_admin_codes", { p_product: slug, p_limit: 500 }, true);
+  const adminSetCode = (id, disabled) => rpc("sarh_admin_set_code", { p_id: id, p_disabled: disabled === true }, true);
+  const adminOrders = (slug = null) => rpc("sarh_admin_orders", { p_product: slug, p_limit: 200 }, true);
+  const adminMessages = (slug = null) => rpc("sarh_admin_messages", { p_status: null, p_product: slug }, true);
+  const adminUpdateMessage = (id, status, note = null) => rpc("sarh_admin_update_message", { p_id: id, p_status: status, p_note: note }, true);
+  const adminAssistantGaps = () => rpc("sarh_admin_assistant_gaps", {}, true);
+  const adminResolveGap = (question) => rpc("sarh_admin_resolve_gap", { p_question: question }, true);
+
+  /* الصور في حاوية عامة، وملفات الكتب في حاوية خاصة لا يقرؤها إلا صاحب ترخيص. */
+  async function adminUpload(slug, file, kind = "media") {
+    const bucket = kind === "file" ? "product-files" : "product-media";
+    const extension = (String(file.name).match(/\.([a-z0-9]{2,5})$/i)?.[1] || "bin").toLowerCase();
+    const path = `${slug}/${crypto.randomUUID()}.${extension}`;
+    const storage = client().storage.from(bucket);
+    const { error } = await storage.upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
+    if (error) throw error;
+    return kind === "file" ? path : storage.getPublicUrl(path).data.publicUrl;
+  }
+  async function bookLink(path) {
+    const { data, error } = await client().storage.from("product-files").createSignedUrl(path, 300, { download: true });
+    if (error) throw error;
+    return data.signedUrl;
+  }
+
   async function getPlatformProducts() {
     return rpc("get_platform_products", {}, false);
   }
@@ -669,6 +712,9 @@
     getRefundRequests,
     reviewRefundRequest,
     completeRefundRequest,
+    getStoreCatalog, sendContactMessage, logAssistantGap, redeemCode, bookLink,
+    adminOverview, adminAppStats, adminCatalog, adminSaveItem, adminSaveSale, adminGenerateCodes, adminCodes, adminSetCode,
+    adminOrders, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
     getPlatformProducts,
     getPlatformPageSections,
     listPlatformProducts,

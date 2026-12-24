@@ -8,7 +8,7 @@ class RequestError extends Error {
 
 const PRODUCT_AUTH: Record<string, { url: string; anon: string; label: string }> = {};
 function productAuthEnv(product: string) {
-  const key = product.toUpperCase();
+  const key = product.toUpperCase().replace(/-/g, "_");
   const url = env(`SARH_${key}_AUTH_URL`) || (product === "mihwer" ? env("SARH_MIHWAR_AUTH_URL") : "");
   const anon = env(`SARH_${key}_ANON_KEY`) || (product === "mihwer" ? env("SARH_MIHWAR_ANON_KEY") : "");
   return { url, anon };
@@ -16,7 +16,7 @@ function productAuthEnv(product: string) {
 function normalizeProduct(value: unknown): string {
   if (typeof value !== "string") return "mihwer";
   const p = value.trim().toLowerCase();
-  if (!["mihwer", "myschool", "darb", "khizana"].includes(p)) throw new RequestError("منتج غير مدعوم.", 400);
+  if (!/^[a-z][a-z0-9_-]{1,31}$/.test(p) || p === "bundle") throw new RequestError("منتج غير مدعوم.", 400);
   return p;
 }
 async function productUser(token: unknown, product: string = "mihwer") {
@@ -29,7 +29,7 @@ async function productUser(token: unknown, product: string = "mihwer") {
   const local = url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname);
   if ((!local && (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname))) ||
       url.pathname !== "/" || url.search || url.hash || url.username || url.password) {
-    throw new RequestError("ربط مِحوَر غير مهيّأ.", 503);
+    throw new RequestError("ربط " + product + " غير مهيّأ.", 503);
   }
   const api = createClient(url.origin, anon, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -81,7 +81,7 @@ export async function handler(request: Request): Promise<Response> {
       if (action === "product-access") {
         const product = normalizeProduct(body.product);
         const subject = await productUser(token, product);
-        const { data, error } = await serviceClient().rpc("sarh_product_access", { p_subject: subject.id });
+        const { data, error } = await serviceClient().rpc("sarh_product_access", { p_subject: subject.id, p_product: product });
         if (error) throw error;
         return jsonResponse(request, data);
       }
@@ -97,7 +97,7 @@ export async function handler(request: Request): Promise<Response> {
       }
       stage = "link";
       const { data, error } = await serviceClient().rpc("sarh_link_verified_account", {
-        p_user: identity.user.id, p_subject: product.id, p_nonce: body.nonce,
+        p_user: identity.user.id, p_subject: product.id, p_nonce: body.nonce, p_product: linkProduct,
       });
       if (error?.code === "23505") throw new RequestError("أحد الحسابين مرتبط بالفعل؛ لا يمكن نقل الارتباط تلقائياً.", 409);
       if (error?.code === "42501") throw new RequestError("تحدي الربط غير صالح أو منتهي؛ ابدأ الربط مجدداً.", 403);
@@ -121,7 +121,7 @@ export async function handler(request: Request): Promise<Response> {
     if (action === "redeem") {
       if (typeof body.code !== "string" || body.code.length > 256) throw new RequestError("رمز غير صالح.", 400);
       args.p_code = body.code;
-      args.p_product = normalizeProduct(body.product);
+      args.p_product = body.product == null ? null : normalizeProduct(body.product);
     } else if (action === "admin-approve-owner") {
       if (typeof body.userId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.userId)) throw new RequestError("معرّف غير صالح.", 400);
       args.p_user = body.userId;

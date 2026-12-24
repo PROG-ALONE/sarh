@@ -1,46 +1,54 @@
 "use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const read = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
+global.window = global.window || {}; require("./catalog.js"); const C = global.window.SarhCatalog;
+const prices = { khizana: 45000, dhura: 35000, mihwer: 17500, myschool: 65000 };
+const sql = read("supabase/migrations/202612240002_platform_growth.sql");
 
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-
-const root = __dirname;
-const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-const prices = { khizana: 45000, dhura: 35000, darb: 40000, mihwer: 17500, myschool: 25000 };
-
-test("store prices match the catalog and product pages", () => {
-  const cart = read("store-cart.js");
-  const index = read("index.html");
+test("store prices match the catalog, the product pages and the database", () => {
   for (const [slug, price] of Object.entries(prices)) {
-    assert.match(cart, new RegExp(`${slug}: ${price}`), `cart price for ${slug}`);
-    assert.ok(index.includes(`${price.toLocaleString("en-US")} د.ع`), `catalog price for ${slug}`);
-    assert.ok(read(`products/${slug}.html`).includes(`data-fmt="${price}"`), `product price for ${slug}`);
+    const item = C.get(slug); assert.equal(item.price, price, slug);
+    assert.ok(read(C.pageOf(item)).includes(`data-price="${price}"`), `product page price for ${slug}`);
   }
+  assert.match(sql, /65000/, "database price for kurras");
+  assert.equal(C.bundle.price, 115000); assert.deepEqual(C.items.filter((i) => i.bundle).map((i) => i.slug).sort(), Object.keys(prices).sort());
 });
 
-test("product pages link to help and do not promise the bundle", () => {
-  for (const slug of Object.keys(prices)) {
-    const page = read(`products/${slug}.html`);
-    assert.ok(page.includes('href="../help.html"'), `${slug} links to help`);
-    assert.ok(page.includes("عرض المنتج في المتجر"), `${slug} has a product-level store CTA`);
-    assert.ok(!page.includes("اختر الباقة من صفحة المتجر"), `${slug} must not send buyers to the bundle`);
-  }
+test("the cart charges the bundle price for the four bundle apps, never more", () => {
+  const all = C.quote(Object.keys(prices)); assert.equal(all.total ?? all.subtotal, 115000);
+  assert.equal(C.quote(["khizana", "dhura"]).subtotal, 80000);
 });
+
+test("generated pages are in sync with the catalog", () => {
+  const { files } = require("./scripts/build-pages.cjs");
+  for (const [file, html] of Object.entries(files)) assert.equal(read(file), html, `${file}: run node scripts/build-pages.cjs`);
+});
+
+test("old Darb and Darajati links lead to Kurras", () => {
+  for (const old of ["darb", "myschool"]) assert.match(read(`products/${old}.html`), /url=kurras\.html/);
+  assert.equal(C.get("darb"), undefined);
+});
+
+test("product pages link to help", () => { for (const slug of Object.keys(prices)) assert.ok(read(C.pageOf(C.get(slug))).includes('href="../help.html"'), slug); });
+
+test("checkout stays closed", () => { assert.match(read("supabase-config.js"), /checkoutEnabled: false/); });
 
 test("admin sign-in link targets the account page", () => {
-  const admin = read("admin.html");
-  assert.ok(admin.includes('href="account.html" hidden'), "admin login link");
-  assert.ok(!admin.includes("index.html#account"), "admin must not link to a missing anchor");
+  const admin = read("admin.html"); assert.match(admin, /href="account\.html" hidden/); assert.ok(!admin.includes("index.html#account"));
+  assert.match(read("account.js"), /accountAdminLink"\)\.hidden = !account\.is_admin/, "admins see the dashboard button");
+  assert.match(read("account.html"), /id="accountAdminLink" href="admin\.html" hidden/);
 });
 
 test("help page covers every licensing section and links the license center", () => {
   const help = read("help.html");
-  for (const id of ["status", "trial", "codes", "licenses", "account", "refunds", "email", "support"]) {
-    assert.ok(help.includes(`id="${id}"`), `help section ${id}`);
-  }
-  assert.ok(help.includes("account.html#licenses"), "help links the license center");
-  assert.ok(!help.includes("mailto:"), "help must not invent a support email");
-  assert.ok(read("index.html").includes('href="help.html"'), "catalog footer links help");
-  assert.ok(read("account.html").includes('id="licenses"'), "account license section anchor");
+  for (const id of ["status", "trial", "codes", "licenses", "account", "refunds", "email", "support"]) assert.ok(help.includes(`id="${id}"`), `help section ${id}`);
+  assert.ok(help.includes("account.html#licenses")); assert.ok(!help.includes("mailto:"), "help must not invent a support email");
+  assert.ok(read("site.js").includes('"help.html"')); assert.ok(read("account.html").includes('id="licenses"'));
+});
+
+test("no unfinished placeholders or missing local files on public pages", () => {
+  const pages = fs.readdirSync(__dirname).filter((f) => f.endsWith(".html")).concat(fs.readdirSync(path.join(__dirname, "products")).filter((f) => f.endsWith(".html")).map((f) => `products/${f}`));
+  for (const page of pages) { const html = read(page); assert.ok(!/OWNER-PROVIDED|TODO|lorem/i.test(html), page);
+    for (const [, ref] of html.matchAll(/(?:src|href|poster)="([^"#?]+)[^"]*"/g)) if (!ref.includes("//")) assert.ok(fs.existsSync(path.join(__dirname, path.dirname(page), ref)), `${page} -> ${ref}`); }
+  for (const i of C.items) for (const s of i.shots || []) assert.ok(fs.existsSync(path.join(__dirname, s.src)), s.src);
 });

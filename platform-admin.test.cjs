@@ -100,9 +100,8 @@ test("client wires platform admin RPCs", () => {
   }
 });
 
-test("platform admin page exists", () => {
-  const html = read("platform-admin.html");
-  for (const id of ["productForm", "sectionForm", "userList", "settingForm", "auditList"]) {
-    assert.ok(html.includes(`id="${id}"`), `platform admin has #${id}`);
-  }
+test("the unified admin page covers every platform admin area", () => {
+  const admin = read("admin.js");
+  for (const call of ["adminSaveItem", "deletePlatformProduct", "savePlatformSection", "listPlatformUsers", "assignPlatformRole", "revokePlatformRole", "listPlatformAudit", "adminAppStats", "adminGenerateCodes", "adminSaveSale", "adminOrders", "adminMessages", "completeRefundRequest", "moderateReview", "resendActivationEmail"]) assert.ok(admin.includes(`S.${call}`), call);
+  assert.match(read("platform-admin.html"), /url=admin\.html/, "the old address redirects");
 });

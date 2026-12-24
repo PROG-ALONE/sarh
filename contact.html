@@ -3,44 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f5f0">
-  <title>الاتصال - صَرح</title>
-  <meta name="description" content="معلومات الاتصال والدعم لمنصة صَرح.">
+  <meta name="theme-color" content="#0c1738">
+  <title>تواصل معنا | صَرح</title>
+  <meta name="description" content="رسالتك تصل إلى صاحب المنصة مباشرة.">
+  <meta property="og:title" content="تواصل معنا | صَرح">
+  <meta property="og:image" content="https://sarh-site.vercel.app/assets/brand/og.jpg">
   <link rel="canonical" href="https://sarh-site.vercel.app/contact.html">
-  <meta property="og:title" content="الاتصال - صَرح">
-  <meta property="og:description" content="معلومات الاتصال والدعم لمنصة صَرح.">
-  <meta property="og:image" content="sarh-identity-v14/banner-site-1920x380.png">
-  <link rel="icon" href="sarh-identity-v14/profile-1080x1080.png">
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:light;--paper:#f7f5f0;--card:#fff;--ink:#12161c;--muted:#636b79;--line:#e6e1d6;--accent:#0e7c66;--font:"Alexandria",system-ui,sans-serif}
-    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.8}
-    .wrap{width:min(880px,100% - 32px);margin-inline:auto;padding:32px 0 56px}
-    a{color:var(--accent);font-weight:700;text-decoration:none}
-    h1{font-size:clamp(28px,4vw,40px);margin:0 0 12px} h2{font-size:20px;margin:24px 0 8px}
-    p,li{color:var(--ink)} .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(18,22,28,.07)}
-    .back{display:inline-block;margin-bottom:18px} .owner{border:1px dashed var(--line);padding:12px;border-radius:12px;background:#faf8f3}
-  </style>
+  <link rel="icon" href="assets/brand/arch.webp">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="theme-mode.js"></script>
 </head>
-<body>
-  <main class="wrap">
-    <a class="back" href="index.html">← العودة إلى صَرح</a>
-    <div class="card">
-      <h1>الاتصال</h1>
-      <p>للدعم والأسئلة حول صَرح، استخدم قنوات الدعم التالية.</p>
-      <h2>قنوات الدعم</h2>
-      <ul>
-        <li>البريد الإلكتروني: <span class="owner">[OWNER-PROVIDED: support email]</span></li>
-        <li>الهاتف: <span class="owner">[OWNER-PROVIDED: support phone]</span></li>
-        <li>الرد: <span class="owner">[OWNER-PROVIDED: response time]</span></li>
-        <li>Instagram (متجر صَرح): <a href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">@sarh.1448</a></li>
-      </ul>
-      <h2>التسويق والشبكات</h2>
-      <p>تابع متجر صَرح على Instagram لآخر العروض والتحديثات: <a href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">@sarh.1448</a>.</p>
-      <h2>المبيعات والKYC</h2>
-      <p>لأغراض تجارية أو Wayl KYC، يرجى تزويد صَرح بالمعلومات التالية: <span class="owner">[OWNER-PROVIDED: business contact]</span>.</p>
-      <p><a href="help.html">صفحة المساعدة</a> · <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a></p>
+<body class="doc">
+  <header data-header></header>
+  <main>
+    <section class="dochead"><div class="wrap"><h1 data-en="Contact us">تواصل معنا</h1><p>رسالتك تصل إلى صاحب المنصة مباشرة.</p></div></section>
+    <div class="wrap docbody">
+      <div class="doctext">
+        <div class="contact2"><div data-contact-form></div><aside><h2>أسرع طرق الوصول</h2><p><button class="link" type="button" data-bot-open>المساعد</button> يجيب فوراً عن الأنظمة والأسعار والتفعيل.</p><p>Instagram: <a class="link" dir="ltr" href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">@sarh.1448</a></p><p>لا ترسل كلمة مرور أو رمز دخول أو كود تفعيل كاملاً.</p></aside></div>
+      </div>
     </div>
   </main>
+  <footer data-footer></footer>
+  <script src="assets/vendor/supabase.js" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="store-backend.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="sarh-track.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="store-cart.js" defer></script>
+  <script src="assistant.js" defer></script>
 </body>
 </html>

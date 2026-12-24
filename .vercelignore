@@ -1,0 +1,11 @@
+/docs
+/supabase
+/scripts
+/images
+/i18n
+/node_modules
+*.test.cjs
+*.md
+package.json
+package-lock.json
+/i18n.js

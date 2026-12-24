@@ -38,7 +38,7 @@ test("discount coupons stay separate from licensing sources", () => {
   assert.ok(!/update public\.store_entitlements/i.test(couponSql), "coupon SQL must not touch entitlements");
   assert.ok(!/gift_codes/i.test(couponSql), "coupon SQL must not touch gift codes");
   assert.ok(couponSql.includes("store_coupon_products"), "coupons apply through the coupon-product table only");
-  const admin = read("admin.html");
+  const admin = read("admin.js");
   assert.ok(admin.includes("أكواد الخصم"), "admin exposes a discount-code section");
   assert.ok(admin.includes("لا تمنح تراخيص"), "admin states coupons do not grant licenses");
   assert.ok(admin.includes("أكواد التفعيل"), "admin distinguishes activation codes");
@@ -72,18 +72,15 @@ test("client and dashboard wire the coupon administration RPCs", () => {
   assert.ok(backend.includes("saveAdminCoupon"), "backend exports saveAdminCoupon");
   assert.ok(backend.includes("getCouponEvents"), "backend exports getCouponEvents");
 
-  const dashboard = read("admin-dashboard.js");
-  assert.ok(dashboard.includes("SarhStore.saveAdminCoupon"), "dashboard saves coupons");
-  assert.ok(dashboard.includes("SarhStore.getAdminCoupons"), "dashboard lists coupons");
-  assert.ok(dashboard.includes("renderCouponEvents"), "dashboard renders the audit trail");
-  assert.ok(dashboard.includes("couponActiveInput.checked"), "dashboard sends the explicit active flag");
-  assert.ok(dashboard.includes("الحد الأدنى للسلة"), "dashboard explains coupon scope in cart terms");
+  const dashboard = read("admin.js");
+  assert.ok(dashboard.includes("S.saveAdminCoupon"), "dashboard saves coupons");
+  assert.ok(dashboard.includes("S.getAdminCoupons"), "dashboard lists coupons");
+  assert.ok(dashboard.includes("S.getCouponEvents"), "dashboard renders the audit trail");
+  assert.ok(dashboard.includes('p_active: d.get("active") === "on"'), "dashboard sends the explicit active flag");
+  assert.ok(dashboard.includes("أقل قيمة للسلة"), "dashboard explains coupon scope in cart terms");
 });
 
-test("admin dashboard links the new script version and section anchors", () => {
-  const admin = read("admin.html");
-  for (const id of ["couponForm", "couponCode", "couponType", "couponValue", "couponList", "couponEvents"]) {
-    assert.ok(admin.includes(`id="${id}"`), `admin has #${id}`);
-  }
-  assert.ok(admin.includes('value="bundle" data-coupon-product'), "bundle is selectable for coupons");
+test("admin page loads the unified dashboard and coupons can target the bundle", () => {
+  assert.ok(read("admin.html").includes('src="admin.js"'), "admin loads the unified script");
+  assert.ok(read("admin.js").includes('["bundle", "الباقة الكاملة"]'), "bundle is selectable for coupons");
 });

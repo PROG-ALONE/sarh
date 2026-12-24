@@ -1,7 +1,7 @@
 (() => {
   const LANG = (window.SarhPrefs && window.SarhPrefs.getLang) ? window.SarhPrefs.getLang() : (localStorage.getItem("sarh-lang") || "ar");
   let dict = {};
-  try {
+  if (LANG === "en") try {
     const xhr = new XMLHttpRequest();
     xhr.open("GET", `i18n/${LANG}.json`, false);
     xhr.send();

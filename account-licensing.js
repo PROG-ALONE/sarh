@@ -1,272 +1,117 @@
+/* تراخيص الحساب: تفعيل كود لأي نظام، والمكتبة، وربط مِحوَر، وإعادة التحقق عند انتهاء التجربة. */
 (() => {
   "use strict";
-  const byId = id => document.getElementById(id);
-  const t = (key, fallback) => (window.SarhI18n && typeof window.SarhI18n.t === "function") ? window.SarhI18n.t(key, fallback) : (fallback !== undefined ? fallback : key);
-  const locale = () => (window.SarhI18n && window.SarhI18n.lang === "en") ? "en-GB" : "ar";
-  const fill = (template, vars) => String(template).replace(/\{(\w+)\}/g, (match, key) => (vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : match));
-  const labels = {
-    lifetime: t("license.status.lifetime", "ترخيص دائم"), trial_not_started: t("license.status.trial_not_started", "لم تبدأ التجربة"), trial_active: t("license.status.trial_active", "تجربة فعالة"),
-    trial_expired: t("license.status.trial_expired", "انتهت التجربة — قراءة فقط"), revoked: t("license.status.revoked", "الترخيص مسحوب — قراءة فقط")
-  };
-  const kindLabels = { owner: t("license.kind.owner", "المالك"), gift: t("license.kind.gift", "إهداء"), paid: t("license.kind.paid", "شراء") };
-  let userId = null;
-  let generation = 0;
-  let linkAttempt = null;
-  let linkTimer = null;
-  let trialTimer = null;
+  const byId = (id) => document.getElementById(id);
+  const en = () => window.SarhUI?.lang === "en";
+  const t = (ar, eng) => (en() ? eng : ar);
+  const labels = { lifetime: t("ترخيص دائم", "Lifetime licence"), trial_not_started: t("غير مفعّل بعد", "Not activated"), trial_active: t("تجربة فعالة", "Trial active"), trial_expired: t("انتهت التجربة، وبياناتك محفوظة", "Trial ended, your data is kept"), revoked: t("الترخيص مسحوب", "Licence revoked") };
+  const actions = { redeem: t("محاولة تفعيل", "Activation attempt"), account_linked: t("ربط حساب", "Account linked"), redeem_throttled: t("توقف مؤقت بعد محاولات كثيرة", "Paused after many attempts"), refund_revocation: t("سحب بعد استرجاع", "Revoked after refund"), gift_redeemed: t("تفعيل هدية", "Gift activated"), paid_redeemed: t("تفعيل شراء", "Purchase activated") };
+  const results = { granted: t("نجح", "succeeded"), rejected: t("لم يُقبل", "rejected"), linked: t("تم", "done"), revoked: t("تم", "done") };
+  let userId = null, generation = 0, linkAttempt = null, linkTimer = null, trialTimer = null;
   const request = (action, payload) => window.SarhStore.licenseRequest(action, payload);
-  const status = (text, error = false) => {
-    byId("centralLicenseStatus").textContent = text;
-    byId("centralLicenseStatus").dataset.state = error ? "error" : "success";
-  };
-  function text(parent, tag, value) {
-    const node = document.createElement(tag);
-    node.textContent = value;
-    parent.append(node);
-    return node;
-  }
-  function button(parent, label, action) {
-    const node = text(parent, "button", label);
-    node.type = "button";
-    node.className = "account-refresh";
-    node.addEventListener("click", () => operate(node, action));
-    return node;
-  }
-  function expiryFromInput(input) {
-    if (!input.value) return null;
-    const date = new Date(input.value);
-    if (Number.isNaN(date.getTime())) throw new Error(t("license.invalidExpiry", "تاريخ انتهاء الهدية غير صالح."));
-    return date.toISOString();
-  }
-  function expiryForInput(value) {
-    if (!value) return "";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) throw new Error(t("license.invalidServerExpiry", "تعذر قراءة تاريخ انتهاء الهدية من الخادم."));
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-  }
-  function clearLink() {
-    if (linkTimer) clearInterval(linkTimer);
-    linkTimer = null;
-    linkAttempt?.popup?.close();
-    linkAttempt = null;
-  }
+  const status = (message, error = false) => { byId("centralLicenseStatus").textContent = message; byId("centralLicenseStatus").dataset.state = error ? "error" : message ? "success" : ""; };
+  const text = (parent, tag, value) => { const node = document.createElement(tag); node.textContent = value; parent.append(node); return node; };
+  const when = (value) => new Date(value).toLocaleString(en() ? "en-GB" : "ar-IQ", { dateStyle: "medium", timeStyle: "short" });
+
+  function clearLink() { if (linkTimer) clearInterval(linkTimer); linkTimer = null; linkAttempt?.popup?.close(); linkAttempt = null; }
   function reset() {
-    userId = null;
-    generation++;
-    clearLink();
+    userId = null; generation++; clearLink();
     if (trialTimer !== null) clearTimeout(trialTimer);
-    trialTimer = null;
-    ["centralLicenses", "centralLicenseEvents", "centralOwnerRequests", "centralGiftPolicies", "issuedGiftCode"].forEach(id => byId(id).replaceChildren());
-    byId("centralActivationCode").value = "";
-    byId("giftExpiresAt").value = "";
-    byId("centralLicenseAdmin").hidden = true;
-    byId("openMihwarLink").hidden = true;
-    status("");
+    trialTimer = null; ["centralLicenses", "centralLicenseEvents"].forEach((id) => byId(id).replaceChildren());
+    byId("centralActivationCode").value = ""; status("");
   }
   async function operate(node, action) {
-    const version = generation;
-    node.disabled = true;
-    try {
-      await action();
-    } catch (error) {
-      if (version === generation) status(error.message || t("license.loadFailed", "تعذر تنفيذ طلب الترخيص."), true);
-    } finally {
-      node.disabled = false;
-    }
+    const version = generation; node.disabled = true;
+    try { await action(); } catch (error) { if (version === generation) status(error.message || t("تعذّر تنفيذ الطلب.", "The request failed."), true); } finally { node.disabled = false; }
   }
+
+  function card(product) {
+    const ui = window.SarhUI, item = window.SarhCatalog?.get(product.product_slug), name = item ? ui.nameOf(item) : product.name || product.product_slug || "";
+    let line = labels[product.status] || product.status;
+    if (product.status === "trial_active" && product.trial_expires_at) line += t(`، حتى ${when(product.trial_expires_at)}`, `, until ${when(product.trial_expires_at)}`);
+    if (!ui) return Object.assign(document.createElement("p"), { textContent: `${name} ${line}` });
+    const { el } = ui, on = ["lifetime", "trial_active"].includes(product.status), url = item?.url || window.SarhCatalog.safeUrl(product.app_url);
+    const book = product.file_path && el("button", { class: "btn sm", type: "button", text: t("تنزيل الكتاب", "Download the book"), onclick: (event) => operate(event.currentTarget, async () => { window.SarhTrack?.(product.product_slug, "download"); location.assign(await window.SarhStore.bookLink(product.file_path)); }) });
+    return el("article", { class: `own${on ? " on" : ""}`, style: item ? ui.vars(item) : {} }, el("span", { class: "th" }, item && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" })),
+      el("div", {}, el("b", { text: name }), el("small", { text: line }), el("div", { class: "row" }, book || (on && url ? el("a", { class: "btn sm", href: url, target: "_blank", rel: "noopener noreferrer", text: t("افتح", "Open") }) : item && el("a", { class: "link", href: window.SarhCatalog.pageOf(item), text: t("تعرّف عليه", "Learn more") })))));
+  }
+
   async function load(expectedUserId) {
     if (userId !== expectedUserId) { reset(); userId = expectedUserId; }
     const version = generation;
     if (trialTimer !== null) clearTimeout(trialTimer);
     trialTimer = null;
-    status(t("license.loading", "جارٍ تحميل التراخيص…"));
     const account = await request("account");
     if (version !== generation || userId !== expectedUserId) return;
     const receivedAt = window.performance.now();
-    const products = byId("centralLicenses");
-    products.replaceChildren();
-    for (const product of account.products) {
-      text(products, "p", fill(t("license.mihwerLine", "مِحوَر — {status} — {link}"), {
-        status: labels[product.status] || product.status,
-        link: product.linked ? t("license.accountLinked", "الحساب مرتبط") : t("license.linkRequired", "الربط مطلوب")
-      }));
-      if (product.trial_expires_at) {
-        text(products, "p", fill(t("license.trialEnds", "نهاية التجربة: {date}"), { date: new Date(product.trial_expires_at).toLocaleString(locale()) }));
-      }
-    }
-    for (const license of account.licenses) {
-      text(products, "p", fill(t("license.licenseLine", "{kind} · {status} · {date}"), {
-        kind: kindLabels[license.kind] || license.kind,
-        status: license.status === "active" ? t("license.active", "دائم وفعال") : t("license.revoked", "مسحوب"),
-        date: new Date(license.issued_at).toLocaleString(locale())
-      }));
-    }
-    const events = byId("centralLicenseEvents");
-    events.replaceChildren();
-    if (!account.events.length) text(events, "p", t("license.noEvents", "لا توجد عمليات تفعيل بعد."));
+    const rank = { lifetime: 0, trial_active: 1 };
+    const products = [...account.products].sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2));
+    byId("centralLicenses").replaceChildren(...products.map(card));
+    const events = byId("centralLicenseEvents"); events.replaceChildren();
+    if (!account.events.length) text(events, "p", t("لا توجد عمليات بعد.", "Nothing yet."));
     for (const event of account.events) {
-      text(events, "p", `${event.action} · ${event.result} · ${new Date(event.created_at).toLocaleString(locale())}`);
+      const item = window.SarhCatalog?.get(event.product_slug);
+      text(events, "p", [actions[event.action] || event.action, item?.name, results[event.result] || event.result, when(event.created_at)].filter(Boolean).join("، "));
     }
-    const url = window.SarhStore.getProductUrl("mihwer");
-    byId("openMihwarLink").hidden = !url;
-    if (url) byId("openMihwarLink").href = url;
-    byId("linkMihwarBtn").disabled = !url;
-    byId("requestOwnerBtn").disabled = account.owner_requested;
-    byId("requestOwnerBtn").textContent = account.owner_requested ? t("license.requestOwnerPending", "طلب المالك مسجل للمراجعة") : t("account.requestOwner", "طلب اعتماد ترخيص المالك");
-    byId("centralLicenseAdmin").hidden = !account.is_admin;
-    if (account.is_admin) {
-      const [requests, gifts] = await Promise.all([request("admin-owner-requests"), request("admin-gifts")]);
-      if (version !== generation) return;
-      const owners = byId("centralOwnerRequests");
-      owners.replaceChildren();
-      for (const owner of requests) {
-        const row = text(owners, "div", owner.user_id);
-        if (owner.approved_at) text(row, "span", t("license.ownerApproved", " — معتمد"));
-        else text(row, "span", t("license.ownerPending", " — بانتظار تحقق مستقل من هوية المالك"));
-      }
-      const policies = byId("centralGiftPolicies");
-      policies.replaceChildren();
-      for (const gift of gifts) {
-        const row = document.createElement("section");
-        row.className = "gift-policy";
-        policies.append(row);
-        text(row, "strong", fill(t("license.giftLine", "هدية {id} — الاستردادات {used}/{max}"), { id: gift.id, used: gift.use_count, max: gift.max_uses }));
-        const controls = document.createElement("div");
-        controls.className = "gift-policy-actions";
-        row.append(controls);
-        const limitLabel = text(controls, "label", t("license.redemptionLimit", "حد الاسترداد"));
-        const limit = document.createElement("input");
-        limit.type = "number"; limit.min = String(Math.max(1, gift.use_count)); limit.max = "1000"; limit.value = gift.max_uses;
-        limitLabel.append(limit);
-        button(controls, t("license.saveLimit", "حفظ الحد"), async () => {
-          await request("admin-update-gift", { id: gift.id, maxUses: Number(limit.value), disabled: gift.disabled });
-          if (version === generation) await load(expectedUserId);
-        });
-        button(controls, gift.disabled ? t("license.enableRedemption", "إتاحة الاسترداد") : t("license.disableRedemption", "إيقاف الاسترداد"), async () => {
-          await request("admin-update-gift", { id: gift.id, maxUses: gift.max_uses, disabled: !gift.disabled });
-          if (version === generation) await load(expectedUserId);
-        });
-        const expiryLabel = text(row, "label", t("license.expiryLabel", "انتهاء الصلاحية حسب وقت جهازك (اتركه فارغاً لإلغاء الموعد)"));
-        const expiry = document.createElement("input");
-        expiry.type = "datetime-local"; expiry.step = "1"; expiry.value = expiryForInput(gift.expires_at);
-        expiryLabel.append(expiry);
-        button(row, t("license.saveExpiry", "حفظ الصلاحية"), async () => {
-          await request("admin-set-gift-expiry", { id: gift.id, expiresAt: expiryFromInput(expiry) });
-          if (version === generation) await load(expectedUserId);
-        });
-      }
-    }
-    const remaining = account.products
-      .filter(product => product.status === "trial_active")
-      .map(product => {
-        const duration = Date.parse(product.trial_expires_at) - Date.parse(product.server_now) -
-          Math.max(0, window.performance.now() - receivedAt);
-        if (!Number.isFinite(duration)) {
-          const message = t("license.trialTimingError", "تعذر التحقق من توقيت التجربة من الخادم.");
-          status(message, true);
-          throw new Error(message);
-        }
-        return duration;
-      });
-    if (remaining.length) {
-      trialTimer = setTimeout(() => {
-        trialTimer = null;
-        if (version === generation && userId === expectedUserId) {
-          load(expectedUserId).catch(error => {
-            if (version === generation) status(error.message || t("license.trialRefreshFailed", "تعذر تحديث حالة التجربة."), true);
-          });
-        }
-      }, Math.max(100, Math.min(2_147_483_647, Math.min(...remaining) + 100)));
-    }
-    status(url ? t("license.loadedServer", "التراخيص من الخادم. الدخول الحالي لمِحوَر يبقى مطلوباً عند الربط الأول.") : t("license.loadedNoUrl", "التراخيص محمّلة؛ رابط مِحوَر لم يُضبط بعد."));
+    byId("linkMihwarBtn").hidden = !window.SarhStore.getProductUrl("mihwer") || account.products.some((p) => p.product_slug === "mihwer" && p.linked);
+    const remaining = account.products.filter((product) => product.status === "trial_active").map((product) => {
+      const duration = Date.parse(product.trial_expires_at) - Date.parse(product.server_now) - Math.max(0, window.performance.now() - receivedAt);
+      if (!Number.isFinite(duration)) { const message = t("تعذر التحقق من توقيت التجربة من الخادم.", "Could not verify the trial time."); status(message, true); throw new Error(message); }
+      return duration;
+    });
+    if (remaining.length) trialTimer = setTimeout(() => {
+      trialTimer = null;
+      if (version === generation && userId === expectedUserId) load(expectedUserId).catch((error) => { if (version === generation) status(error.message, true); });
+    }, Math.max(100, Math.min(2_147_483_647, Math.min(...remaining) + 100)));
+    return account;
   }
-  byId("centralRedeemForm").addEventListener("submit", event => {
+
+  byId("centralRedeemForm").addEventListener("submit", (event) => {
     event.preventDefault();
-    const owner = userId;
-    const version = generation;
-    operate(event.submitter, async () => {
-      const result = await request("redeem", { code: byId("centralActivationCode").value });
+    const owner = userId, version = generation, input = byId("centralActivationCode");
+    operate(event.submitter || event.target.querySelector("button"), async () => {
+      const code = input.value.trim(); if (!code) { input.focus(); return; }
+      status(t("جارٍ التفعيل…", "Activating…"));
+      const result = await request("redeem", { code });
       if (version !== generation) return;
-      if (!result.valid) throw new Error(result.message || t("license.redeemFailed", "تعذر استرداد الرمز."));
-      byId("centralActivationCode").value = "";
-      await load(owner);
-      if (version === generation) status(t("license.redeemSuccess", "تم حفظ الترخيص الدائم في حسابك."));
+      if (!result.valid) throw new Error(result.message || t("الكود غير صحيح.", "This code is not valid."));
+      input.value = ""; await load(owner);
+      const names = (result.granted || [result.product_slug]).map((slug) => window.SarhCatalog?.get(slug)?.name || slug).filter(Boolean).join(" و");
+      if (version === generation) status(t(`تم التفعيل: ${names}. تجده في مكتبتك.`, `Activated: ${names}. It is in your library.`));
     });
   });
-  byId("requestOwnerBtn").addEventListener("click", event => {
-    const owner = userId;
-    const version = generation;
-    operate(event.currentTarget, async () => {
-      await request("request-owner");
-      if (version === generation) {
-        await load(owner);
-        status(t("license.ownerRequested", "سُجل الطلب؛ منح ترخيص المالك متوقف حتى يتوفر تحقق مستقل من هويته."));
-      }
-    });
-  });
-  byId("issueGiftForm").addEventListener("submit", event => {
-    event.preventDefault();
-    const version = generation;
-    operate(event.submitter, async () => {
-      byId("issuedGiftCode").textContent = "";
-      const result = await request("admin-issue-gift", {
-        maxUses: Number(byId("giftMaxUses").value),
-        expiresAt: expiryFromInput(byId("giftExpiresAt"))
-      });
-      if (version !== generation) return;
-      byId("issuedGiftCode").textContent = result.code;
-      status(t("license.giftIssued", "انسخ الرمز الآن إلى مكان خاص. لا يمكن استعراضه مجدداً؛ لا تشاركه إلا مع المستفيد المقصود."));
-    });
-  });
-  byId("linkMihwarBtn").addEventListener("click", event => {
+
+  byId("linkMihwarBtn").addEventListener("click", (event) => {
     if (!userId) return;
-    const owner = userId;
-    const version = generation;
+    const owner = userId, version = generation;
     operate(event.currentTarget, async () => {
       clearLink();
       const url = new URL("sarh-link.html", window.SarhStore.getProductUrl("mihwer"));
       const popup = window.open("about:blank", "sarh-mihwar-link", "popup,width=560,height=760");
-      if (!popup) throw new Error(t("license.popupBlocked", "اسمح بنافذة الربط المنبثقة ثم أعد المحاولة."));
+      if (!popup) throw new Error(t("اسمح بالنافذة المنبثقة ثم أعد المحاولة.", "Allow pop-ups and try again."));
       try {
         const challenge = await request("begin-link");
         if (version !== generation || owner !== userId) { popup.close(); return; }
-        if (typeof challenge?.nonce !== "string" || !/^[0-9a-f]{64}$/i.test(challenge.nonce)) {
-          throw new Error(t("license.challengeFailed", "تعذر إنشاء تحدي ربط آمن؛ أعد المحاولة."));
-        }
+        if (typeof challenge?.nonce !== "string" || !/^[0-9a-f]{64}$/i.test(challenge.nonce)) throw new Error(t("تعذّر بدء الربط؛ أعد المحاولة.", "Could not start linking."));
         linkAttempt = { popup, origin: url.origin, nonce: challenge.nonce, userId: owner, generation: version };
         popup.location.replace(url.href);
         const started = Date.now();
         linkTimer = setInterval(() => {
-          if (!linkAttempt || popup.closed || Date.now() - started > 300000) {
-            clearLink();
-            status(t("license.linkWindowExpired", "انتهت نافذة الربط؛ يمكنك المحاولة مجدداً."));
-            return;
-          }
+          if (!linkAttempt || popup.closed || Date.now() - started > 300000) { clearLink(); status(t("انتهت نافذة الربط؛ يمكنك المحاولة مجدداً.", "The linking window closed; try again.")); return; }
           popup.postMessage({ type: "sarh:link-request", nonce: challenge.nonce }, url.origin);
-        });
-        status(t("license.linkInstructions", "سجّل الدخول إلى مِحوَر في النافذة الجديدة، ثم وافق على ربط الحساب الحالي."));
-      } catch (error) {
-        popup.close();
-        throw error;
-      }
-    }, 750);
+        }, 750);
+        status(t("سجّل الدخول إلى مِحوَر في النافذة الجديدة، ثم وافق على الربط.", "Sign in to Mihwer in the new window, then approve."));
+      } catch (error) { popup.close(); throw error; }
+    });
   });
-  window.addEventListener("message", event => {
+  window.addEventListener("message", (event) => {
     const pending = linkAttempt;
-    if (!pending || event.origin !== pending.origin || event.source !== pending.popup ||
-        event.data?.type !== "mihwar:link-proof" || event.data.nonce !== pending.nonce ||
-        pending.userId !== userId || pending.generation !== generation) return;
-    const productToken = event.data.productToken;
-    if (typeof productToken !== "string" || productToken.length > 16384) {
-      clearLink(); status(t("license.invalidLinkResponse", "استجابة ربط غير صالحة."), true); return;
-    }
-    clearLink();
+    if (!pending || event.origin !== pending.origin || event.source !== pending.popup || event.data?.type !== "mihwar:link-proof" || event.data.nonce !== pending.nonce || pending.userId !== userId || pending.generation !== generation) return;
+    const productToken = event.data.productToken; clearLink();
+    if (typeof productToken !== "string" || productToken.length > 16384) { status(t("استجابة ربط غير صالحة.", "Invalid linking response."), true); return; }
     operate(byId("linkMihwarBtn"), async () => {
-      await request("link", { productToken, nonce: pending.nonce });
-      if (pending.generation === generation) {
-        await load(pending.userId);
-        status(t("license.linked", "تم ربط الحسابين دون نقل بيانات مِحوَر. افتح مِحوَر لبدء التحقق من التجربة أو الترخيص."));
-      }
+      await request("link", { productToken, nonce: pending.nonce, product: "mihwer" });
+      if (pending.generation === generation) { await load(pending.userId); status(t("تم ربط حساب مِحوَر.", "Mihwer linked.")); }
     });
   });
   window.addEventListener("pagehide", clearLink);

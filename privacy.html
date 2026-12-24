@@ -3,40 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f5f0">
-  <title>الخصوصية - صَرح</title>
-  <link rel="icon" href="sarh-identity-v14/profile-1080x1080.png">
-  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root{color-scheme:light;--paper:#f7f5f0;--card:#fff;--ink:#12161c;--muted:#636b79;--line:#e6e1d6;--accent:#0e7c66;--font:"Alexandria",system-ui,sans-serif}
-    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.8}
-    .wrap{width:min(880px,100% - 32px);margin-inline:auto;padding:32px 0 56px}
-    a{color:var(--accent);font-weight:700;text-decoration:none}
-    h1{font-size:clamp(28px,4vw,40px);margin:0 0 12px} h2{font-size:20px;margin:24px 0 8px}
-    p,li{color:var(--ink)} .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(18,22,28,.07)}
-    .back{display:inline-block;margin-bottom:18px}
-  </style>
-
-  <meta name="description" content="صفحة الخصوصية - صَرح على منصة صَرح.">
+  <meta name="theme-color" content="#0c1738">
+  <title>الخصوصية | صَرح</title>
+  <meta name="description" content="ما نحفظه، ولماذا، وما لا نجمعه.">
+  <meta property="og:title" content="الخصوصية | صَرح">
+  <meta property="og:image" content="https://sarh-site.vercel.app/assets/brand/og.jpg">
   <link rel="canonical" href="https://sarh-site.vercel.app/privacy.html">
-  <meta property="og:title" content="الخصوصية - صَرح">
-  <meta property="og:description" content="صفحة الخصوصية - صَرح على منصة صَرح.">
-  <meta property="og:image" content="https://sarh-site.vercel.app/sarh-identity-v14/banner-site-1920x380.png">
-
+  <link rel="icon" href="assets/brand/arch.webp">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="theme-mode.js"></script>
 </head>
-<body>
-  <main class="wrap">
-    <a class="back" href="index.html">← العودة إلى صَرح</a>
-    <div class="card">
-      <h1>الخصوصية</h1>
-      <p>صَرح تطبيقات تعمل على جهازك. بياناتك (المصروفات، الدرجات، المهام، والملفات) تُحفظ محلياً على جهازك ولا تُرفع تلقائياً إلى خوادم صَرح.</p>
-      <h2>المزامنة</h2>
-      <p>إذا سجّلت الدخول وفعّلت المزامنة، تُنسخ البيانات إلى حسابك (Supabase) لاستخدامها على أجهزتك. يمكنك التحكم بذلك من إعدادات التطبيق.</p>
-      <h2>التحليلات</h2>
-      <p>لا نستخدم أدوات تتبع إعلانية. قد تُسجّل أحداث استخدام محدودة (مثل فتح المنتج) لتحسين الخدمة، دون ربطها بهوية شخصية.</p>
-      <h2>الاتصال</h2>
-      <p>لأي سؤال حول الخصوصية، تواصل معنا عبر صفحة <a href="help.html">المساعدة</a>.</p>
+<body class="doc">
+  <header data-header></header>
+  <main>
+    <section class="dochead"><div class="wrap"><h1 data-en="Privacy">الخصوصية</h1><p>ما نحفظه، ولماذا، وما لا نجمعه.</p></div></section>
+    <div class="wrap docbody">
+      <nav class="toc" aria-label="في هذه الصفحة"><a href="#apps">بياناتك داخل الأنظمة</a><a href="#account">حسابك في صَرح</a><a href="#stats">الإحصاءات</a><a href="#bot">المساعد والرسائل</a><a href="#rights">طلب حذف بياناتك</a></nav>
+      <div class="doctext">
+        <section id="apps"><h2>بياناتك داخل الأنظمة</h2><p>مصروفاتك ودرجاتك ومهامك تُحفظ على جهازك. وإن دخلت بحساب وفعّلت المزامنة داخل نظام يدعمها، تُحفظ نسخة في حسابك لتصل إليها من أجهزتك.</p></section>
+        <section id="account"><h2>حسابك في صَرح</h2><p>نحفظ بريدك واسمك وطلباتك وتراخيصك لنعرضها لك. تُخزّن البيانات لدى Supabase، ويُستضاف الموقع لدى Vercel. إن دخلت بحساب Google فنستلم منه بريدك واسمك.</p></section>
+        <section id="stats"><h2>الإحصاءات</h2><p>ينشئ متصفحك رقماً عشوائياً نعدّ به الزيارات والأجهزة النشطة والتثبيتات ونوع الجهاز. لا نربطه باسمك ولا نحفظ عنوان IP معه، ولا نستخدم أدوات إعلانية. حذف بيانات الموقع من متصفحك يحذف الرقم.</p></section>
+        <section id="bot"><h2>المساعد والرسائل</h2><p>المساعد يعمل داخل متصفحك ولا يرسل محادثتك إلى خدمة ذكاء اصطناعي. حين لا يعرف جواباً نحفظ نص السؤال وحده، بعد حذف البريد والأرقام الطويلة، لنضيف جوابه. ورسائل التواصل نحفظها مع وسيلة الرد التي كتبتها.</p></section>
+        <section id="rights"><h2>طلب حذف بياناتك</h2><p>اكتب لنا من <a class="link" href="contact.html">صفحة التواصل</a> بالبريد المسجل، ونحذف حسابك بعد التحقق من أنه لك.</p></section>
+      </div>
     </div>
   </main>
+  <footer data-footer></footer>
+  <script src="assets/vendor/supabase.js" defer></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="store-backend.js" defer></script>
+  <script src="catalog.js" defer></script>
+  <script src="sarh-track.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="store-cart.js" defer></script>
+  <script src="assistant.js" defer></script>
 </body>
 </html>

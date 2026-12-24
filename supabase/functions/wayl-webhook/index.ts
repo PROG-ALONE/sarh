@@ -5,7 +5,7 @@ import { processOrderActivationEmails } from "../_shared/activation-email.ts";
 import { getWaylLink } from "../_shared/wayl-link.ts";
 import { waylWebhookContractApproved } from "../_shared/wayl-contract.ts";
 
-const BUNDLE_PRODUCTS = ["khizana", "dhura", "darb", "mihwer", "myschool"];
+const BUNDLE_PRODUCTS = ["khizana", "dhura", "mihwer", "myschool"];
 function bytesToHex(bytes: Uint8Array): string {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -125,9 +125,9 @@ Deno.serve(async (request) => {
       .select("product_slug")
       .eq("order_id", order.id);
     if (itemsError || !items?.length) throw new Error("تعذّر تحميل منتجات الطلب.");
-    const productSlugs = items.some((item) => item.product_slug === "bundle")
-      ? BUNDLE_PRODUCTS
-      : [...new Set(items.map((item) => item.product_slug))];
+    // الباقة تُفك إلى أنظمتها الخمسة، ويبقى أي منتج آخر في الطلب نفسه.
+    const productSlugs = [...new Set(items.flatMap((item) =>
+      item.product_slug === "bundle" ? BUNDLE_PRODUCTS : [item.product_slug]))];
     const entitlements = await Promise.all(productSlugs.map(async (productSlug) => {
       const code = generateActivationCode();
       const encrypted = await encryptActivationCode(code);

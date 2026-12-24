@@ -1,9 +1,13 @@
 {
   "scripts": {
-    "test": "node --test account-licensing.test.cjs staging-guard.test.cjs store-backend-refresh.test.cjs storefront-consistency.test.cjs coupon-admin.test.cjs coupon-ui.test.cjs platform-admin.test.cjs supabase/tests/*.test.mjs",
-    "staging:check": "node scripts/check-staging.js"
+    "test": "node --test assistant.test.cjs account-licensing.test.cjs staging-guard.test.cjs store-backend-refresh.test.cjs storefront-consistency.test.cjs coupon-admin.test.cjs coupon-ui.test.cjs platform-admin.test.cjs supabase/tests/*.test.mjs",
+    "staging:check": "node scripts/check-staging.js",
+    "build:pages": "node scripts/build-pages.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
   }
 }

@@ -1,164 +1,69 @@
 "use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const { JSDOM } = require("jsdom");
+const read = (f) => fs.readFileSync(path.join(__dirname, f), "utf8");
+const settle = (ms = 40) => new Promise((ok) => setTimeout(ok, ms));
+const coupon = (over = {}) => ({ code: "EID10", discount_type: "percent", discount_value: 10, active: true, valid_from: null, valid_until: null, min_subtotal_iqd: 0, max_redemptions: 50, redeemed_count: 3, reserved_count: 0, products: ["khizana"], ...over });
 
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-
-function fakeElement(id = "") {
-  const element = {
-    id,
-    hidden: false,
-    disabled: false,
-    checked: false,
-    value: "",
-    textContent: "",
-    className: "",
-    dataset: {},
-    children: [],
-    listeners: {},
-    append(...nodes) { this.children.push(...nodes); return this; },
-    replaceChildren(...nodes) { this.children = nodes; },
-    addEventListener(type, handler) { this.listeners[type] = handler; },
-    reset() { this.checked = false; },
-    scrollIntoView() {},
-    setAttribute() {},
-    remove() {},
-  };
-  return element;
+async function harness(hash, over = {}) {
+  const dom = new JSDOM(read("admin.html").replace(/<script[^>]*><\/script>/g, ""), { url: `https://sarh-site.vercel.app/admin.html#${hash}`, runScripts: "outside-only", pretendToBeVisual: true });
+  const w = dom.window, saved = [];
+  w.matchMedia = () => ({ matches: false, addEventListener() {} }); w.scrollTo = () => {}; w.structuredClone = structuredClone; w.CSS ??= {};
+  w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); }; w.HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+  const product = (slug, name, price) => ({ slug, name, kind: "app", status: "published", price_iqd: price, store_price_iqd: price, final_price_iqd: price, accent: "#24408e", sale: null, faq: [] });
+  const store = { isConfigured: () => true, currentUser: async () => ({ user: { id: "u" } }), getStoreCatalog: async () => [], adminCatalog: async () => [product("khizana", "خِزانة", 45000), product("dhura", "ذُرى", 35000)],
+    getAdminCoupons: async () => [coupon()], getCouponEvents: async () => [{ code: "EID10", action: "created", created_at: "2026-12-01T10:00:00Z" }], adminCodes: async () => [],
+    saveAdminCoupon: async (p) => { saved.push(p); return { code: p.p_code, action: "updated" }; }, ...over };
+  w.SarhStore = store;
+  for (const f of ["catalog.js", "site.js", "admin.js"]) w.eval(read(f));
+  await settle();
+  const button = (text, root = w.document) => [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
+  return { w, d: w.document, saved, store, button };
 }
 
-function couponFixture(overrides = {}) {
-  return {
-    code: "EID10",
-    discount_type: "percent",
-    discount_value: 10,
-    active: true,
-    valid_from: null,
-    valid_until: null,
-    min_subtotal_iqd: 0,
-    max_redemptions: 50,
-    redeemed_count: 3,
-    reserved_count: 0,
-    created_at: "2026-12-01T10:00:00.000Z",
-    updated_at: "2026-12-05T10:00:00.000Z",
-    products: ["khizana"],
-    ...overrides,
-  };
-}
-
-function harness({ coupons = [couponFixture()] } = {}) {
-  const elements = new Map();
-  const productBoxes = ["khizana", "dhura", "darb", "mihwer", "myschool", "bundle"]
-    .map((slug) => Object.assign(fakeElement(), { value: slug, checked: false }));
-  const document = {
-    getElementById(id) {
-      if (!elements.has(id)) elements.set(id, fakeElement(id));
-      return elements.get(id);
-    },
-    createElement: () => fakeElement(),
-    querySelectorAll(selector) {
-      return selector === "[data-coupon-product]" ? productBoxes : [];
-    },
-  };
-  const saved = [];
-  const store = {
-    isConfigured: () => true,
-    currentUser: async () => ({ user: { id: "00000000-0000-4000-8000-000000000001" } }),
-    adminAnalytics: async () => ({ products: [], pending_review_items: [] }),
-    getRefundRequests: async () => [],
-    getActivationEmailStatuses: async () => [],
-    getAdminCoupons: async () => coupons,
-    getCouponEvents: async () => [
-      { code: "EID10", action: "created", created_at: "2026-12-01T10:00:00.000Z" },
-    ],
-    saveAdminCoupon: async (payload) => {
-      saved.push(payload);
-      return { code: payload.p_code, action: "updated" };
-    },
-  };
-  const window = {
-    document,
-    SarhStore: store,
-    confirm: () => true,
-    prompt: () => "",
-  };
-  const context = vm.createContext({
-    window,
-    document,
-    console,
-    Date,
-    Number,
-    String,
-    Array,
-    Set,
-    JSON,
-    Promise,
-    setTimeout,
-    clearTimeout,
-  });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "admin-dashboard.js"), "utf8"), context);
-  return { elements, productBoxes, saved };
-}
-
-async function flush() {
-  await new Promise((resolve) => setTimeout(resolve, 15));
-}
-
-test("admin dashboard renders coupons with their state and usage", async () => {
-  const { elements } = harness();
-  await flush();
-  assert.equal(elements.get("dashboard").hidden, false);
-  const cards = elements.get("couponList").children;
-  assert.equal(cards.length, 1);
-  const text = JSON.stringify(cards[0]);
-  assert.ok(text.includes("EID10"), "code is shown");
-  assert.ok(text.includes("10%"), "discount value is shown");
-  assert.ok(text.includes("50"), "global cap is shown");
-  assert.match(elements.get("status").textContent, /تم تحميل الإحصاءات/);
+test("the dashboard renders coupons with their value, usage and audit trail", async () => {
+  const { d } = await harness("coupons"); const text = d.getElementById("view").textContent;
+  assert.equal(d.getElementById("view").hidden, false);
+  for (const part of ["EID10", "10%", "3 من 50", "سجل أكواد الخصم", "أُنشئ", "لا تمنح تراخيص"]) assert.ok(text.includes(part), part);
 });
 
 test("saving a coupon sends an explicit active flag and the selected products", async () => {
-  const { elements, productBoxes, saved } = harness();
-  await flush();
-  elements.get("couponCode").value = "EID-25";
-  elements.get("couponType").value = "percent";
-  elements.get("couponValue").value = "25";
-  elements.get("couponMin").value = "50000";
-  elements.get("couponMax").value = "";
-  elements.get("couponFrom").value = "";
-  elements.get("couponUntil").value = "";
-  elements.get("couponActive").checked = true;
-  productBoxes[0].checked = true;
-  productBoxes[5].checked = true;
-  await elements.get("couponForm").listeners.submit({ preventDefault() {} });
-  await flush();
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0].p_code, "EID-25");
-  assert.equal(saved[0].p_discount_type, "percent");
-  assert.equal(saved[0].p_discount_value, 25);
-  assert.equal(saved[0].p_active, true);
-  assert.equal(saved[0].p_min_subtotal_iqd, 50000);
-  assert.equal(saved[0].p_max_redemptions, null);
-  assert.deepEqual([...saved[0].p_products], ["khizana", "bundle"]);
-  assert.equal(elements.get("couponCode").value, "", "form resets after save");
-  assert.match(elements.get("status").textContent, /كود الخصم لا يمنح ترخيصاً/);
+  const { w, d, saved, button } = await harness("coupons");
+  button("كود خصم جديد").click(); const form = d.querySelector("#dialog form"), f = form.elements;
+  f.code.value = "EID-25"; f.type.value = "percent"; f.value.value = "25"; f.min.value = "50000";
+  form.querySelector('[name=products][value=khizana]').checked = true; form.querySelector('[name=products][value=bundle]').checked = true;
+  form.dispatchEvent(new w.Event("submit", { cancelable: true })); await settle();
+  assert.equal(saved.length, 1); const p = saved[0];
+  assert.deepEqual([p.p_code, p.p_discount_type, p.p_discount_value, p.p_active, p.p_min_subtotal_iqd, p.p_max_redemptions], ["EID-25", "percent", 25, true, 50000, null]);
+  assert.deepEqual([...p.p_products], ["khizana", "bundle"]); assert.equal(d.getElementById("dialog").open, false, "form closes after save");
 });
 
 test("toggling a coupon keeps its policy and flips only the active state", async () => {
-  const { elements, saved } = harness();
-  await flush();
-  const card = elements.get("couponList").children[0];
-  const actions = card.children[card.children.length - 1];
-  const toggle = actions.children.find((button) => button.textContent === "تعطيل الكود");
-  assert.ok(toggle, "disable button is rendered for an active coupon");
-  await toggle.listeners.click();
-  await flush();
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0].p_code, "EID10");
-  assert.equal(saved[0].p_active, false);
-  assert.equal(saved[0].p_discount_value, 10);
-  assert.deepEqual([...saved[0].p_products], ["khizana"]);
-  assert.match(elements.get("status").textContent, /تم تعطيل كود EID10/);
+  const { saved, button } = await harness("coupons"); button("تعطيل").click(); await settle();
+  assert.equal(saved.length, 1); assert.equal(saved[0].p_code, "EID10"); assert.equal(saved[0].p_active, false); assert.equal(saved[0].p_discount_value, 10); assert.equal(saved[0].p_max_redemptions, 50); assert.deepEqual([...saved[0].p_products], ["khizana"]);
+});
+
+test("activation codes are generated for the chosen product and shown once", async () => {
+  let sent; const { w, d, button } = await harness("codes", { adminGenerateCodes: async (c) => { sent = c; return { codes: ["SARH-AAAA-BBBB-CCCC-DDDD"] }; } });
+  button("ولّد أكواداً").click(); const form = d.querySelector("#dialog form"); form.elements.product.value = "dhura"; form.elements.count.value = "1";
+  form.dispatchEvent(new w.Event("submit", { cancelable: true })); await settle();
+  assert.equal(sent.product, "dhura"); assert.equal(sent.count, 1); assert.equal(sent.maxUses, 1);
+  assert.ok(d.getElementById("dialog").textContent.includes("SARH-AAAA-BBBB-CCCC-DDDD"));
+});
+
+test("a book cannot be published without its file", async () => {
+  let saved = 0; const { w, d, button } = await harness("catalog", { adminSaveItem: async () => { saved++; } });
+  button("كتاب جديد").click(); const form = d.querySelector("#dialog form"), f = form.elements; f.name.value = "كتاب"; f.slug.value = "my-book"; f.status.value = "published"; f.price.value = "5000";
+  form.dispatchEvent(new w.Event("submit", { cancelable: true })); await settle();
+  assert.equal(saved, 0); assert.match(form.querySelector(".say").textContent, /ارفع ملف الكتاب/);
+});
+
+test("a visitor without admin rights sees no data", async () => {
+  const { d } = await harness("overview", { adminCatalog: async () => { throw new Error("غير مصرح."); } });
+  assert.equal(d.getElementById("view").hidden, true); assert.equal(d.getElementById("loginLink").hidden, false); assert.match(d.getElementById("status").textContent, /لا يملك صلاحية/);
+});
+
+test("demo data can never load on the production host", async () => {
+  const run = (url) => { const { window: w } = new JSDOM("", { url, runScripts: "outside-only" }); w.structuredClone = structuredClone; w.eval(read("catalog.js")); w.eval(read("admin-demo.js")); return !!w.SarhDemoStore; };
+  assert.equal(run("https://sarh-site.vercel.app/admin.html?demo=1"), false); assert.equal(run("https://sarh.com/admin.html?demo=1"), false); assert.equal(run("http://localhost/admin.html"), false); assert.equal(run("http://localhost/admin.html?demo=1"), true);
 });
