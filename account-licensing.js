@@ -29,11 +29,17 @@
     const ui = window.SarhUI, item = window.SarhCatalog?.get(product.product_slug), name = item ? ui.nameOf(item) : product.name || product.product_slug || "";
     let line = labels[product.status] || product.status;
     if (product.status === "trial_active" && product.trial_expires_at) line += t(`، حتى ${when(product.trial_expires_at)}`, `, until ${when(product.trial_expires_at)}`);
+    if (ui && item && product.status === "trial_not_started") line = item.buyable ? ui.money(item.final ?? item.price) : t("قريباً", "Coming soon");
     if (!ui) return Object.assign(document.createElement("p"), { textContent: `${name} ${line}` });
     const { el } = ui, on = ["lifetime", "trial_active"].includes(product.status), url = item?.url || window.SarhCatalog.safeUrl(product.app_url);
     const book = product.file_path && el("button", { class: "btn sm", type: "button", text: t("تنزيل الكتاب", "Download the book"), onclick: (event) => operate(event.currentTarget, async () => { window.SarhTrack?.(product.product_slug, "download"); location.assign(await window.SarhStore.bookLink(product.file_path)); }) });
-    return el("article", { class: `own${on ? " on" : ""}`, style: item ? ui.vars(item) : {} }, el("span", { class: "th" }, item && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" })),
-      el("div", {}, el("b", { text: name }), el("small", { text: line }), el("div", { class: "row" }, book || (on && url ? el("a", { class: "btn sm", href: url, target: "_blank", rel: "noopener noreferrer", text: t("افتح", "Open") }) : item && el("a", { class: "link", href: window.SarhCatalog.pageOf(item), text: t("تعرّف عليه", "Learn more") })))));
+    const enter = on && !product.file_path && url, page = item && window.SarhCatalog.pageOf(item);
+    const arch = [el("span", { class: "arch" }, item && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" }), el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })];
+    const target = enter ? { href: url, target: "_blank", rel: "noopener noreferrer" } : page && { href: page };
+    const node = el("article", { class: `own${on ? " on" : ""}`, style: item ? ui.vars(item) : {} }, el(target ? "a" : "span", { class: "door", ...target, "aria-label": enter ? t(`افتح ${name}`, `Open ${name}`) : name }, arch),
+      el("b", { text: name }), el("small", { text: line }), book || (enter ? el("a", { class: "btn light sm", ...target, text: t("ادخل", "Enter") }) : page && el("a", { class: "link", href: page, text: on ? t("صفحته", "Its page") : t("تعرّف عليه", "Learn more") })));
+    setTimeout(() => node.querySelector(".door").classList.add(on ? "open" : "ajar"), 350); // المفتوح لك، والموارب تراه من الشق
+    return node;
   }
 
   async function load(expectedUserId) {

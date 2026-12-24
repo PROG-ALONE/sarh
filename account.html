@@ -17,54 +17,66 @@
     <section class="entry" id="entry">
       <div class="entry-form">
         <div class="entry-in">
-          <a class="entry-brand" href="index.html" aria-label="العودة إلى صَرح"><img src="assets/brand/arch.webp" alt="" width="58" height="55"><b>صَرح</b></a>
-          <h1 id="entryTitle" data-en="Sign in">الدخول</h1>
-          <p class="lead" id="entryLead" data-en="Your apps, codes and orders are kept in your account.">أنظمتك وأكوادك وطلباتك محفوظة في حسابك.</p>
+          <a class="entry-brand" href="index.html" aria-label="العودة إلى صَرح"><img src="assets/brand/arch.webp" alt="" width="58" height="55"><b data-en="Sarh">صَرح</b></a>
+          <h1 id="entryTitle" data-en="Your door to Sarh">بابك إلى صَرح</h1>
+          <p class="lead" id="entryLead"></p>
           <p class="hint" id="accountConfigNote" hidden data-en="Sign-in is not available right now.">الدخول غير متاح الآن. أعد المحاولة لاحقاً.</p>
 
           <div id="identityStep">
-            <button class="btn line wide google" type="button" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.600 1.200 9 3.600l6.700-6.700C35.600 2.500 30.200 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.800 6.100C12.200 13.700 17.600 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.500 5.800c4.400-4.100 7.100-10.100 7.100-17.500z"/><path fill="#FBBC05" d="M10.400 28.700a14.500 14.500 0 0 1 0-9.400l-7.800-6.100a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.200 1.500-5 2.300-8.400 2.300-6.400 0-11.800-4.200-13.600-10l-7.800 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span data-en="Continue with Google">المتابعة بحساب Google</span></button>
-            <p class="or"><span data-en="or with your email">أو ببريدك</span></p>
             <form class="form" id="identityForm" novalidate>
-              <label class="field" id="nameField" hidden><span data-en="Your name">اسمك</span><input id="accountUsername" autocomplete="name" maxlength="60"></label>
-              <label class="field"><span data-en="Email">البريد الإلكتروني</span><input id="accountIdentity" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required></label>
+              <label class="field"><span data-en="Your email">بريدك الإلكتروني</span><input id="accountIdentity" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required></label>
               <label class="field" id="passwordField" hidden><span data-en="Password">كلمة المرور</span><input id="accountPassword" type="password" autocomplete="current-password" dir="ltr"></label>
-              <button class="btn wide" type="submit" id="identityBtn">أرسل رمز الدخول</button>
-              <button class="link" type="button" id="passwordToggle" data-en="Use a password instead">لديّ كلمة مرور</button>
+              <button class="btn wide" type="submit" id="identityBtn">أرسل الرمز</button>
             </form>
+            <p class="or"><span data-en="or">أو</span></p>
+            <button class="btn line wide google" type="button" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.600 1.200 9 3.600l6.700-6.700C35.600 2.500 30.200 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.800 6.100C12.200 13.700 17.600 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.500 5.800c4.400-4.100 7.100-10.100 7.100-17.500z"/><path fill="#FBBC05" d="M10.400 28.700a14.500 14.500 0 0 1 0-9.400l-7.800-6.100a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.200 1.500-5 2.300-8.400 2.300-6.400 0-11.800-4.200-13.600-10l-7.800 6.100C6.500 42.600 14.600 48 24 48z"/></svg><span data-en="Continue with Google">المتابعة بحساب Google</span></button>
           </div>
 
           <form class="form" id="verifyForm" hidden novalidate>
             <label class="field" for="accountOtp"><span id="verifyHint">أدخل الرمز</span></label>
             <div class="otp" id="otpBox"><input id="accountOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" dir="ltr" aria-describedby="verifyHint"><span class="cells" aria-hidden="true"></span></div>
-            <button class="btn wide" type="submit" id="verifyOtpBtn" data-en="Confirm">تأكيد</button>
+            <a class="btn line wide" id="openMail" target="_blank" rel="noopener noreferrer" hidden></a>
+            <button class="btn wide" type="submit" id="verifyOtpBtn" data-en="Open my door">افتح الباب</button>
             <div class="row between"><button class="link" type="button" id="resendOtpBtn">إعادة إرسال الرمز</button><button class="link" type="button" id="backToIdentity" data-en="Change email">تغيير البريد</button></div>
           </form>
           <p class="say" id="accountStatus" role="status" aria-live="polite"></p>
           <p class="fine"><span data-en="We never ask for your code in a message or chat.">لا نطلب رمزك في رسالة أو محادثة أبداً.</span> <a class="link" href="privacy.html" data-en="Privacy">الخصوصية</a></p>
         </div>
       </div>
-      <div class="scene" id="scene" aria-hidden="true">
-        <div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="bigdoor door"><span class="arch"><span class="within"></span><span class="leaf r"></span><span class="leaf l"></span></span><span class="sill"></span></div>
+      <div class="scene" id="scene">
+        <div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="bigdoor door" aria-hidden="true"><span class="arch"><span class="within"><video id="doorClip" muted loop playsinline preload="none" tabindex="-1"></video></span><span class="leaf r"></span><span class="leaf l"></span></span><span class="sill"></span></div>
+        <div class="porch"><p id="doorLine"><b></b><span></span></p><div class="picks" id="doorPicks" role="group" aria-label="الأنظمة" data-en-label="Apps"></div></div>
       </div>
     </section>
 
-    <section class="wrap dash" id="accountDashboard" hidden>
-      <header class="dash-head">
-        <div><h1><span data-en="Hello">أهلاً</span> <span id="accountDisplayName"></span></h1><p id="accountIdentityDisplay" dir="ltr"></p></div>
-        <div class="row"><a class="btn sm" id="accountAdminLink" href="admin.html" hidden data-en="Admin">لوحة الإدارة</a><button class="btn line sm" type="button" id="refreshAccountBtn" data-en="Refresh">تحديث</button><button class="btn line sm" type="button" id="signOutBtn" data-en="Sign out">خروج</button></div>
-      </header>
-      <section class="redeem">
-        <form id="centralRedeemForm"><label for="centralActivationCode"><b data-en="Have a code?">لديك كود تفعيل؟</b><span data-en="It starts with SARH. We find its app for you.">يبدأ بـ SARH، ونعرف نظامه وحدنا.</span></label>
-          <input class="inp" id="centralActivationCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" dir="ltr" placeholder="SARH-XXXX-XXXX-XXXX-XXXX" required><button class="btn light" type="submit" data-en="Activate">فعّل</button></form>
-        <p class="say" id="centralLicenseStatus" role="status" aria-live="polite"></p>
+    <div id="accountDashboard" hidden>
+      <section class="home" id="home">
+        <div class="wrap">
+          <div class="home-top"><div><h1><span id="accountGreeting">أهلاً</span> <span id="accountDisplayName"></span></h1><p id="homeNext"></p></div>
+            <div class="row"><a class="btn light sm" id="accountAdminLink" href="admin.html" hidden data-en="Admin">لوحة الإدارة</a></div></div>
+          <div class="street" id="licenses"><h2 class="sr" data-en="My library">مكتبتي</h2><div class="doors" id="centralLicenses"></div></div>
+        </div>
       </section>
-      <section id="licenses"><h2 data-en="My library">مكتبتي</h2><div class="lib" id="centralLicenses"></div>
-        <div class="row" id="linkRow"><button class="link" type="button" id="linkMihwarBtn" data-en="Link my Mihwer account">ربط حساب مِحوَر</button></div></section>
-      <section><h2 data-en="My orders">طلباتي</h2><div id="accountOrders" aria-live="polite"></div></section>
-      <details class="events"><summary data-en="Activation history">سجل التفعيل</summary><div id="centralLicenseEvents"></div></details>
-    </section>
+      <div class="wrap dash">
+        <section class="redeem">
+          <form id="centralRedeemForm"><label for="centralActivationCode"><b data-en="Have a code? Open its door">معك كود؟ افتح به بابه</b><span data-en="It starts with SARH. We find its app for you.">يبدأ بـ SARH، ونعرف نظامه وحدنا.</span></label>
+            <input class="inp" id="centralActivationCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" dir="ltr" placeholder="SARH-XXXX-XXXX-XXXX-XXXX" required><button class="btn light" type="submit" data-en="Activate">فعّل</button></form>
+          <p class="say" id="centralLicenseStatus" role="status" aria-live="polite"></p>
+        </section>
+        <div class="two">
+          <section><div class="sec-head"><h2 data-en="My orders">طلباتي</h2><button class="link" type="button" id="refreshAccountBtn" data-en="Refresh">تحديث</button></div><div id="accountOrders" aria-live="polite"></div>
+            <details class="events"><summary data-en="Activation history">سجل التفعيل</summary><div id="centralLicenseEvents"></div></details></section>
+          <aside class="card-me">
+            <div class="me-top"><span class="face" id="accountFace" aria-hidden="true"></span><div><b id="cardName"></b><small id="accountIdentityDisplay" dir="ltr"></small></div></div>
+            <form id="nameForm" hidden><label class="field"><span data-en="Your name">اسمك</span><input id="accountUsername" autocomplete="name" minlength="2" maxlength="60" required></label><div class="row"><button class="btn sm" type="submit" id="saveNameBtn" data-en="Save">حفظ</button><button class="link" type="button" id="cancelName" data-en="Cancel">إلغاء</button></div></form>
+            <dl id="accountFacts"></dl>
+            <div class="me-links"><button class="link" type="button" id="editName" data-en="Edit my name">تعديل الاسم</button><button class="link" type="button" id="linkMihwarBtn" hidden data-en="Link my Mihwer account">ربط حساب مِحوَر</button><a class="link" href="contact.html" data-en="Message us">راسل الإدارة</a><a class="link" href="help.html" data-en="Help">المساعدة</a></div>
+            <button class="btn line wide" type="button" id="signOutBtn" data-en="Sign out">تسجيل الخروج</button>
+          </aside>
+        </div>
+      </div>
+    </div>
   </main>
   <footer data-footer></footer>
   <script src="assets/vendor/supabase.js" defer></script>

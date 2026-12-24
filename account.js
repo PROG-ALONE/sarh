@@ -1,13 +1,14 @@
-/* الدخول والحساب: رمز على البريد أولاً، وكلمة المرور لمن لديه حساب قديم بها، وGoogle. */
+/* الدخول والحساب. خطوة واحدة للجديد والقديم: بريد ثم رمز، أو Google. */
 (() => {
   "use strict";
   const { el, t, money, lang } = window.SarhUI, store = window.SarhStore, $ = (id) => document.getElementById(id);
   const ready = store?.isConfigured() === true;
   const entry = $("entry"), dash = $("accountDashboard"), status = $("accountStatus"), scene = $("scene"), door = scene.querySelector(".bigdoor"), stars = [...scene.querySelectorAll(".stars i")];
-  const otp = $("accountOtp"), cells = document.querySelector(".cells"), identity = $("accountIdentity"), password = $("accountPassword"), username = $("accountUsername");
+  const otp = $("accountOtp"), cells = document.querySelector(".cells"), identity = $("accountIdentity"), password = $("accountPassword");
   const returnTo = new URLSearchParams(location.search).get("return") === "index.html" ? "index.html" : null;
   const emailCode = window.SARH_CONFIG?.emailCodeReady === true;
-  let view = "login", usePassword = false, currentUser = null, generation = 0, wait = 0, waitTimer = 0, autoTimer = 0;
+  const usePassword = location.hash === "#password"; // لمن لديه كلمة مرور قديمة: account.html#password
+  let currentUser = null, generation = 0, wait = 0, waitTimer = 0, autoTimer = 0;
 
   const say = (message, state = "") => { status.textContent = message; status.dataset.state = state; if (state === "error") { scene.classList.remove("bad"); void scene.offsetWidth; scene.classList.add("bad"); } };
   const human = (error, fallback) => {
@@ -20,20 +21,38 @@
     return /[\u0600-\u06FF]/.test(m) ? m : fallback;
   };
 
-  function setView(next) {
-    view = next; if (next === "register") usePassword = false;
-    document.querySelectorAll("[data-auth-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.authView === next)));
-    $("nameField").hidden = next !== "register"; $("passwordField").hidden = !usePassword; $("passwordToggle").hidden = next === "register";
-    if (!emailCode) { // البريد لا يرسل رموزاً بعد: Google، أو كلمة مرور لمن لديه واحدة
-      document.querySelector(".or").hidden = !usePassword;
-      $("nameField").hidden = true; $("passwordToggle").hidden = false; identity.closest(".field").hidden = !usePassword; $("identityBtn").hidden = !usePassword;
-    }
-    $("passwordToggle").textContent = !emailCode && usePassword ? t("إخفاء", "Hide") : usePassword ? t("أرسل لي رمزاً بدلاً منها", "Email me a code instead") : t("لديّ كلمة مرور", "Use a password instead");
-    $("identityBtn").textContent = usePassword ? t("دخول", "Sign in") : next === "register" ? t("أنشئ حسابي", "Create my account") : t("أرسل رمز الدخول", "Email me a code");
-    say("");
+  function setup() {
+    const form = emailCode || usePassword;
+    $("identityForm").hidden = !form; document.querySelector(".or").hidden = !form; $("passwordField").hidden = !usePassword;
+    if (!emailCode) $("googleBtn").classList.remove("line"); // البريد لا يرسل رموزاً بعد، فيبقى Google وحده
+    $("identityBtn").textContent = usePassword ? t("دخول", "Sign in") : t("أرسل الرمز", "Send my code");
+    $("entryLead").textContent = emailCode ? t("بريدك ورمز يصلك عليه، حتى لو كان أول دخول لك.", "Your email and the code we send it, even on your first visit.")
+      : t("بضغطة واحدة تدخل. أول مرة هنا؟ حسابك يُنشأ معها.", "One tap and you are in. First time? Your account is created with it.");
   }
-  document.querySelectorAll("[data-auth-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.authView)));
-  $("passwordToggle").addEventListener("click", () => { usePassword = !usePassword; setView("login"); (usePassword && emailCode ? password : !emailCode && !usePassword ? $("googleBtn") : identity).focus(); });
+
+  /* الباب: يعرض الأنظمة، ويُغلق حين نرسل الرمز، ويفتحه الرمز. السماء تقترب من النهار مع كل خطوة. */
+  const apps = window.SarhCatalog.items.filter((i) => i.builtin && i.video), clip = $("doorClip"), line = $("doorLine"), picks = $("doorPicks");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let shown = -1, tour = 0, swap = 0;
+  const sky = (value) => scene.style.setProperty("--day", value);
+  const caption = (title, textValue) => { line.children[0].textContent = title; line.children[1].textContent = textValue; };
+  function visit(index) {
+    if (index === shown && door.classList.contains("open")) return;
+    shown = index; const item = apps[index]; door.classList.remove("open"); clearTimeout(swap);
+    [...picks.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+    caption(window.SarhUI.nameOf(item), window.SarhUI.taglineOf(item));
+    swap = setTimeout(() => {
+      for (const [k, v] of Object.entries(window.SarhUI.vars(item))) door.style.setProperty(k, v);
+      clip.poster = item.video.poster; clip.src = item.video.src; if (!calm) clip.play().catch(() => {});
+      door.classList.add("open");
+    }, calm || !door.dataset.seen ? 60 : 900); door.dataset.seen = "1";
+  }
+  const stopTour = () => { clearInterval(tour); tour = 0; };
+  picks.append(...apps.map((item, i) => el("button", { type: "button", "aria-pressed": "false", "aria-label": window.SarhUI.nameOf(item), title: window.SarhUI.nameOf(item), style: window.SarhUI.vars(item), onclick: () => { stopTour(); visit(i); } })));
+  function shut(title, textValue) { stopTour(); clearTimeout(swap); door.classList.remove("open"); clip.pause(); shown = -1; picks.hidden = true; caption(title, textValue); }
+  function lobby() { picks.hidden = false; sky(0); visit(0); stopTour(); if (!calm) tour = setInterval(() => { if (!document.hidden) visit((shown + 1) % apps.length); }, 7500); }
+  identity.addEventListener("focus", stopTour);
+  identity.addEventListener("input", () => sky(identity.value.includes("@") && identity.checkValidity() ? 0.25 : 0));
 
   /* ست نجوم فوق الباب، تضيء كل واحدة مع رقم */
   function paint() {
@@ -41,6 +60,7 @@
     const value = otp.value, count = Math.max(6, value.length);
     cells.replaceChildren(...Array.from({ length: count }, (_, i) => el("i", { class: `${value[i] ? "full" : ""}${i === value.length && document.activeElement === otp ? " now" : ""}`, text: value[i] || "" })));
     stars.forEach((star, i) => star.classList.toggle("lit", i < value.length));
+    if (!$("verifyForm").hidden) sky(0.3 + Math.min(value.length, 6) * 0.08);
   }
   otp.addEventListener("input", () => { paint(); clearTimeout(autoTimer); if (otp.value.length >= 6) autoTimer = setTimeout(() => $("verifyForm").requestSubmit(), 700); });
   ["focus", "blur"].forEach((name) => otp.addEventListener(name, paint));
@@ -51,11 +71,14 @@
     tick(); waitTimer = setInterval(tick, 1000);
   }
   function showOtp() {
+    shut(t("الباب ينتظر رمزك", "The door awaits your code"), t("كل رقم يضيء نجمة", "Each digit lights a star"));
+    const mail = { "gmail.com": ["Gmail", "https://mail.google.com/"], "outlook.com": ["Outlook", "https://outlook.live.com/mail/"], "hotmail.com": ["Outlook", "https://outlook.live.com/mail/"], "yahoo.com": ["Yahoo", "https://mail.yahoo.com/"] }[identity.value.trim().toLowerCase().split("@")[1]];
+    $("entryLead").hidden = true; $("openMail").hidden = !mail; if (mail) { $("openMail").href = mail[1]; $("openMail").textContent = t(`افتح ${mail[0]}`, `Open ${mail[0]}`); }
     $("identityStep").hidden = true; $("verifyForm").hidden = false; $("verifyHint").textContent = t(`أرسلنا رمزاً إلى ${identity.value.trim()}`, `We sent a code to ${identity.value.trim()}`);
     otp.value = ""; paint(); cooldown(); otp.focus();
     say(t("لم يصل؟ راجع البريد غير المرغوب.", "Not there? Check your spam folder."));
   }
-  function showIdentity() { clearTimeout(autoTimer); $("identityStep").hidden = false; $("verifyForm").hidden = true; stars.forEach((s) => s.classList.remove("lit")); say(""); identity.focus(); }
+  function showIdentity() { clearTimeout(autoTimer); $("identityStep").hidden = false; $("verifyForm").hidden = true; $("entryLead").hidden = false; stars.forEach((s) => s.classList.remove("lit")); say(""); lobby(); if (emailCode && matchMedia("(pointer: fine)").matches) identity.focus({ preventScroll: true }); }
   $("backToIdentity").addEventListener("click", showIdentity);
 
   async function busy(button, label, task) {
@@ -65,11 +88,10 @@
   $("identityForm").addEventListener("submit", async (event) => {
     event.preventDefault(); if (!ready) return;
     if (!identity.value.trim() || !identity.checkValidity()) { say(t("اكتب بريداً صحيحاً، مثل name@example.com", "Enter a valid email, like name@example.com"), "error"); identity.focus(); return; }
-    if (view === "register" && username.value.trim().length < 2) { say(t("اكتب اسمك، حرفين على الأقل.", "Enter your name, two letters or more."), "error"); username.focus(); return; }
     await busy($("identityBtn"), t("لحظة…", "One moment…"), async () => {
       try {
         if (usePassword) { await signedIn(await store.signInWithPassword(identity.value, password.value, "email")); return; }
-        await store.requestOtp(identity.value, view === "register" ? username.value : "", "email"); showOtp();
+        await store.requestOtp(identity.value, "", "email"); showOtp();
       } catch (error) { console.error(error); say(human(error, t("تعذّر إرسال الرمز. أعد المحاولة بعد قليل.", "Could not send the code. Try again shortly.")), "error"); }
     });
   });
@@ -77,7 +99,7 @@
     event.preventDefault(); clearTimeout(autoTimer); if ($("verifyOtpBtn").disabled) return;
     if (otp.value.length < 6) { say(t("الرمز ستة أرقام على الأقل.", "The code has at least six digits."), "error"); otp.focus(); return; }
     await busy($("verifyOtpBtn"), t("نتحقق…", "Checking…"), async () => {
-      try { const user = await store.verifyOtp(otp.value); door.classList.add("open"); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, 1100)); await signedIn(user); }
+      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); door.classList.add("open"); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, 1500)); await signedIn(user); }
       catch (error) { console.error(error); otp.value = ""; paint(); say(human(error, t("تعذّر تأكيد الرمز.", "Could not confirm the code.")), "error"); otp.focus(); }
     });
   });
@@ -87,7 +109,7 @@
   });
   $("googleBtn").addEventListener("click", async () => {
     $("googleBtn").disabled = true;
-    try { await store.signInWithGoogle(); } catch (error) { console.error(error); say(t("الدخول بحساب Google غير متاح الآن. استخدم بريدك.", "Google sign-in is unavailable. Use your email."), "error"); $("googleBtn").disabled = false; }
+    try { await store.signInWithGoogle(); } catch (error) { console.error(error); say(t("تعذّر فتح Google الآن. أعد المحاولة بعد قليل.", "Could not open Google. Try again shortly."), "error"); $("googleBtn").disabled = false; }
   });
 
   /* ---- الحساب بعد الدخول ---- */
@@ -108,7 +130,7 @@
   }
   function orders(account) {
     const list = Array.isArray(account.orders) ? account.orders : [];
-    if (!list.length) { $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("لا توجد طلبات بعد. ما تشتريه يظهر هنا مع أكواده.", "No orders yet. Purchases and their codes will appear here.") })); return; }
+    if (!list.length) { $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("لا طلبات بعد. ما تشتريه يظهر هنا مع أكواده.", "No orders yet. Purchases and their codes will appear here.") }), el("a", { class: "btn line sm", href: "index.html#systems", text: t("تصفّح الأنظمة", "Browse the apps") })); return; }
     $("accountOrders").replaceChildren(...list.map((order) => {
       const refunds = order.refund_requests || [], done = refunds.filter((r) => r.status === "completed").reduce((a, r) => a + Number(r.actual_amount_iqd || 0), 0), open = refunds.some((r) => ["submitted", "approved"].includes(r.status));
       let pay = null; try { const u = new URL(order.checkout_url); if (order.status === "pending" && u.protocol === "https:" && u.hostname === "checkout.thewayl.com") pay = el("a", { class: "btn sm", href: u.href, target: "_blank", rel: "noopener noreferrer", text: t("أكمل الدفع", "Complete payment") }); } catch { /* لا رابط */ }
@@ -116,16 +138,36 @@
         (order.entitlements || []).map(licence), refunds.map((r) => el("p", { text: `${t("الاسترجاع", "Refund")}: ${REFUND[r.status] || r.status}${r.review_note ? `. ${r.review_note}` : ""}` })), ["paid", "partially_refunded"].includes(order.status) && !open && refundForm(order, done));
     }));
   }
+  const HOURS = [[4, "dawn", "صباح الخير", "Good morning"], [11, "noon", "نهارك سعيد", "Good afternoon"], [16, "dusk", "مساء الخير", "Good evening"], [19, "night", "مساء الخير", "Good evening"]];
+  function greet() { const hour = new Date().getHours(), now = HOURS.findLast(([from]) => hour >= from) || HOURS[3]; $("home").dataset.sky = now[1]; $("accountGreeting").textContent = t(`${now[2]}،`, `${now[3]},`); }
+  const nameNow = (saved) => { const meta = currentUser?.user_metadata || {}; return saved && saved !== "مستخدم" ? saved : meta.full_name || meta.name || String(currentUser?.email || "").split("@")[0]; };
+  function showName(name) { $("accountDisplayName").textContent = name.split(/\s+/)[0]; $("cardName").textContent = name; $("accountFace").textContent = [...name.trim()][0] || "ص"; $("accountUsername").value = name; }
+  function facts(account, licensing) {
+    const list = account.orders || [], paid = list.filter((o) => ["paid", "partially_refunded"].includes(o.status)), sum = (key) => paid.reduce((a, o) => a + Number(o[key] || 0), 0);
+    const mine = (licensing?.products || []).filter((p) => ["lifetime", "trial_active"].includes(p.status)), sold = window.SarhCatalog.items.filter((i) => i.buyable);
+    const provider = currentUser?.app_metadata?.provider === "google" ? "Google" : t("البريد", "Email");
+    const rows = [[t("أنظمة مفتوحة", "Open apps"), t(`${mine.length} من ${Math.max(sold.length, mine.length)}`, `${mine.length} of ${Math.max(sold.length, mine.length)}`)], [t("طلبات مدفوعة", "Paid orders"), String(paid.length)], paid.length && [t("مجموع مشترياتك", "Total spent"), money(sum("total_iqd"))], sum("discount_iqd") > 0 && [t("وفّرت بالخصم", "Saved"), money(sum("discount_iqd"))], [t("طريقة الدخول", "Sign-in"), provider], currentUser?.created_at && [t("عضو منذ", "Member since"), day(currentUser.created_at)]];
+    $("accountFacts").replaceChildren(...rows.filter(Boolean).flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+    const waiting = list.flatMap((o) => o.entitlements || []).find((l) => l.status !== "activated"), pending = list.find((o) => o.status === "pending" && o.checkout_url);
+    $("homeNext").textContent = waiting ? t(`كود ${window.SarhCatalog.get(waiting.product_slug)?.name || ""} جاهز. انسخه من طلبك وفعّله.`, "You have a code ready. Copy it from your order and activate it.")
+      : pending ? t("لديك طلب ينتظر الدفع، تجده في طلباتك.", "An order is waiting for payment.")
+      : !mine.length ? t("أبوابك مغلقة الآن. يفتح كلَّ باب كودُه.", "Your doors are closed for now. Each opens with its code.")
+      : mine.length < sold.length ? t("أبوابك المفتوحة أولاً. اضغط على الباب وادخل.", "Your open doors come first. Tap one to enter.") : t("كل الأبواب مفتوحة لك.", "Every door is open to you.");
+  }
   async function load() {
     const user = currentUser?.id, mine = ++generation;
-    const [account] = await Promise.all([store.getMyAccount(), window.SarhLicensingUI.load(user)]);
+    const [account, licensing] = await Promise.all([store.getMyAccount(), window.SarhLicensingUI.load(user)]);
     if (currentUser?.id !== user || mine !== generation) return;
-    $("accountDisplayName").textContent = account.profile?.username || "";
+    showName(nameNow(account.profile?.username));
     $("accountAdminLink").hidden = !account.is_admin;
-    orders(account); store.recordStoreVisit().catch(() => {});
+    orders(account); facts(account, licensing); store.recordStoreVisit().catch(() => {});
   }
+  const editing = (on) => { $("nameForm").hidden = !on; $("editName").hidden = on; if (on) $("accountUsername").focus(); };
+  $("editName").addEventListener("click", () => editing(true)); $("cancelName").addEventListener("click", () => editing(false));
+  $("nameForm").addEventListener("submit", (event) => { event.preventDefault(); const name = $("accountUsername").value.trim(); if (name.length < 2) return $("accountUsername").focus();
+    busy($("saveNameBtn"), t("لحظة…", "One moment…"), async () => { try { await store.updateUsername(name); showName(name); editing(false); window.SarhUI.toast(t("حُفظ اسمك.", "Name saved.")); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الحفظ.", "Could not save."))); } }); });
   async function signedIn(user) {
-    currentUser = user; entry.hidden = true; dash.hidden = false; document.body.classList.add("in");
+    currentUser = user; stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in");
     $("accountIdentityDisplay").textContent = user.email || user.phone || ""; $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("جارٍ التحميل…", "Loading…") }));
     const mine = generation + 1;
     try { await load(); if (returnTo) location.replace(returnTo); }
@@ -135,7 +177,8 @@
   $("signOutBtn").addEventListener("click", () => busy($("signOutBtn"), t("لحظة…", "One moment…"), async () => { try { await store.signOut(); signedOut(t("خرجت من حسابك.", "Signed out."), "success"); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الخروج.", "Could not sign out."))); } }));
   $("refreshAccountBtn").addEventListener("click", () => busy($("refreshAccountBtn"), t("لحظة…", "One moment…"), async () => { try { await load(); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر التحديث.", "Could not refresh."))); } }));
 
-  setView(location.hash === "#register" ? "register" : "login"); paint();
+  document.querySelectorAll("[data-en-label]").forEach((n) => { if (lang === "en") n.setAttribute("aria-label", n.dataset.enLabel); });
+  setup(); paint(); lobby();
   if (!ready) { $("accountConfigNote").hidden = false; ["identityBtn", "googleBtn"].forEach((id) => { $(id).disabled = true; }); return; }
   addEventListener("sarh:session-expired", () => signedOut(t("انتهت جلستك. ادخل من جديد.", "Your session ended. Sign in again."), "error"));
   addEventListener("sarh:session-cleanup-failed", () => signedOut(t("أعد تحميل الصفحة ثم ادخل من جديد.", "Reload the page, then sign in again."), "error"));

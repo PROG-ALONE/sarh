@@ -62,3 +62,10 @@ test("email codes stay hidden until the mail server is ready", () => {
 test("a changed cart never reuses an older payment request", () => {
   const cart = read("store-cart.js"); assert.match(cart, /saved\?\.cart === cart && saved\.key \? saved\.key : crypto\.randomUUID\(\)/);
 });
+
+test("function calls send only the headers the functions allow", () => {
+  const code = read("store-backend.js"), call = code.slice(code.indexOf("async function functionRequest"), code.indexOf("function isCheckoutEnabled"));
+  assert.ok(!code.includes("functions.invoke("), "supabase-js adds x-client-info, which the deployed functions reject");
+  const sent = [...call.matchAll(/"?(Content-Type|apikey|Authorization)"?:/g)].map((m) => m[1].toLowerCase());
+  assert.deepEqual(sent.sort(), ["apikey", "authorization", "content-type"]);
+});

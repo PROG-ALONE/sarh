@@ -172,6 +172,12 @@
     if (error) throw error;
   }
 
+  async function updateUsername(username) {
+    const { data, error } = await client().auth.getUser();
+    if (error) throw error;
+    await saveProfile(data.user, String(username || "").trim());
+  }
+
   async function verifyOtp(code) {
     return withAuthOperation(() => verifyOtpUnlocked(code));
   }
@@ -370,24 +376,22 @@
     const { data: sessionData, error: sessionError } = await api.auth.getSession();
     if (sessionError) throw sessionError;
     if (!sessionData.session) throw new Error(t("auth.signInFirst", "سجّل الدخول أولاً."));
-    const { data, error } = await api.functions.invoke(name, { body: payload });
-    if (!error) return data;
-    if (error.name === "FunctionsFetchError") {
+    // fetch مباشر: مكتبة Supabase تضيف ترويسة x-client-info، ولا تسمح بها الوظائف فيرفض المتصفح الطلب.
+    let response;
+    try {
+      response = await fetch(`${config.supabaseUrl}/functions/v1/${name}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: config.supabaseAnonKey, Authorization: `Bearer ${sessionData.session.access_token}` },
+        body: JSON.stringify(payload),
+      });
+    } catch {
       throw new Error("تعذّر الاتصال بخدمة الحساب؛ تحقق من اتصال الشبكة ثم أعد المحاولة.");
     }
-    if (error.context instanceof Response) {
-      const body = await error.context.clone().text();
-      if (body) {
-        try {
-          const details = JSON.parse(body);
-          throw new Error(details?.error || details?.msg || details?.message || error.message);
-        } catch (parseError) {
-          if (parseError instanceof SyntaxError) throw new Error(body);
-          throw parseError;
-        }
-      }
-    }
-    throw error;
+    const body = await response.text();
+    let details = null;
+    try { details = body ? JSON.parse(body) : null; } catch { /* رد غير JSON */ }
+    if (!response.ok) throw new Error(details?.error || details?.msg || details?.message || body || `HTTP ${response.status}`);
+    return details;
   }
 
   function isCheckoutEnabled() {
@@ -692,7 +696,7 @@
     onAuthStateChange,
     validateCoupon,
     createCheckout,
-    getMyAccount,
+    getMyAccount, updateUsername,
     licenseRequest: (action, payload = {}) => functionRequest("sarh-licensing", { ...payload, action }),
     resendActivationEmail,
     getActivationEmailStatuses,
