@@ -109,8 +109,9 @@ Deno.serve(async (request) => {
       return new Response("Provider return status received; refund is not confirmed.", { status: 200 });
     }
     if (order.status === "paid" || order.status === "partially_refunded" ||
-        order.status === "refunded" ||
-        order.status === "cancelled" || order.status === "failed") {
+        order.status === "refunded" || order.status === "failed" ||
+        // انتهت مهلة الطلب ثم وصل الدفع: يُكمل ليأخذ المشتري كوده.
+        (order.status === "cancelled" && link.status !== "Complete")) {
       return new Response("Order already finalized", { status: 200 });
     }
     if (link.status !== "Complete") {

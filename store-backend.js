@@ -604,7 +604,8 @@
   const adminFreeze = (email, product, on) => rpc("sarh_admin_freeze", { p_email: email, p_product: product, p_on: on === true }, true);
   const adminPolicies = () => rpc("sarh_admin_policies", {}, true);
   const adminSavePolicy = (p) => rpc("sarh_admin_save_policy", { p_product: p.product, p_kind: p.kind, p_body: p.body, p_note: p.note || "", p_published: p.published !== false }, true);
-  const adminOrders = (slug = null) => rpc("sarh_admin_orders", { p_product: slug, p_limit: 200 }, true);
+  const adminOrders = (slug = null, query = null, limit = 200) => rpc("sarh_admin_orders", { p_product: slug, p_limit: limit, ...(query ? { p_query: query } : {}) }, true);
+  const adminSales = (days) => rpc("sarh_admin_sales", { p_days: Number(days) || 30 }, true);
   const adminMessages = (slug = null) => rpc("sarh_admin_messages", { p_status: null, p_product: slug }, true);
   const adminUpdateMessage = (id, status, note = null) => rpc("sarh_admin_update_message", { p_id: id, p_status: status, p_note: note }, true);
   const adminAssistantGaps = () => rpc("sarh_admin_assistant_gaps", {}, true);
@@ -674,8 +675,8 @@
     return rpc("sarh_admin_delete_section", { p_id: id }, true);
   }
 
-  async function listPlatformUsers() {
-    return rpc("sarh_admin_list_users", {}, true);
+  async function listPlatformUsers(query = null, limit = 200) {
+    return rpc("sarh_admin_list_users", { p_query: query, p_limit: limit }, true);
   }
 
   async function assignPlatformRole(userId, role) {
@@ -754,7 +755,7 @@
     openRequest, myRequests, replyRequest, cancelRequest, requestsSeen, codeRetired, getPolicies, support, notifyRequest, recoverAccount, confirmEmail, signOutEverywhere, reach,
     adminRequests, adminCustomer, adminFreeze, adminPolicies, adminSavePolicy,
     adminOverview, adminAppStats, adminCatalog, adminSaveItem, adminSaveSale, adminGenerateCodes, adminCodes, adminSetCode,
-    adminOrders, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
+    adminOrders, adminSales, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
     getPlatformProducts,
     getPlatformPageSections,
     listPlatformProducts,
