@@ -63,7 +63,7 @@ for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[fi
     <section class="dochead"><div class="wrap"><h1 data-en="${d.en}">${d.title}</h1><p>${d.lead}</p>${d.tools ? `
       <form class="find" id="helpFind" role="search"><input class="inp" type="search" id="helpQuery" aria-label="ابحث في المساعدة" placeholder="اكتب سؤالك، مثل: كيف أفعّل الكود؟"><button class="btn light" type="submit" data-bot-open>اسأل المساعد</button></form>` : ""}</div></section>
     <div class="wrap docbody">${d.sections.length > 2 ? `
-      <nav class="toc" aria-label="في هذه الصفحة">${d.sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}${d.tools ? '<a href="#apps">أسئلة كل نظام</a>' : ""}${d.policy ? '<a href="#apps">كل تطبيق على حدة</a>' : ""}</nav>` : ""}
+      <nav class="toc" aria-label="في هذه الصفحة">${d.sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}${d.tools ? '<a href="#apps">أسئلة كل نظام</a>' : ""}${d.policy ? '<a href="#per-app">كل تطبيق على حدة</a>' : ""}</nav>` : ""}
       <div class="doctext">${d.contact ? `
         <div class="talk">
           <section class="box"><h2>رسالة إلى إدارة صَرح</h2><p>تصل إلى صندوق الرسائل في لوحة الإدارة، ونردّ عليك بالوسيلة التي تكتبها.</p><div data-contact-form></div></section>
@@ -72,7 +72,7 @@ for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[fi
             <a class="btn onnight" href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">افتح الصفحة</a>
             <button class="link" type="button" data-copy="https://www.instagram.com/sarh.1448/">انسخ رابط الصفحة</button></section>
         </div>` : d.sections.map(([id, t, html]) => `
-        <section id="${id}"><h2>${t}</h2>${html}</section>`).join("")}${d.policy ? `\n        <section id="apps" data-policies="${d.policy}"><h2>${d.policy === "privacy" ? "خصوصية كل تطبيق" : "شروط كل تطبيق"}</h2><p>هذا النص هو المعتمد لكل تطبيق. حين يتغير، يظهر هنا وفي حساب من يملك التطبيق.</p><div class="pols" aria-live="polite"><p class="lead">جارٍ التحميل…</p></div></section>` : ""}${d.tools ? '\n        <section id="apps"><h2>أسئلة كل نظام</h2><div id="appFaq"></div></section>' : ""}
+        <section id="${id}"><h2>${t}</h2>${html}</section>`).join("")}${d.policy ? `\n        <section id="per-app" data-policies="${d.policy}"><h2>${d.policy === "privacy" ? "خصوصية كل تطبيق" : "شروط كل تطبيق"}</h2><p>هذا النص هو المعتمد لكل تطبيق. حين يتغير، يظهر هنا وفي حساب من يملك التطبيق.</p><div class="pols" aria-live="polite"><p class="lead">جارٍ التحميل…</p></div></section>` : ""}${d.tools ? '\n        <section id="apps"><h2>أسئلة كل نظام</h2><div id="appFaq"></div></section>' : ""}
       </div>
     </div>
   </main>
