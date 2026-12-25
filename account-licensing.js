@@ -62,7 +62,7 @@
       const item = window.SarhCatalog?.get(event.product_slug);
       text(events, "p", [actions[event.action] || event.action, item?.name, results[event.result] || event.result, when(event.created_at)].filter(Boolean).join("، "));
     }
-    byId("linkMihwarBtn").hidden = !window.SarhStore.getProductUrl("mihwer") || account.products.some((p) => p.product_slug === "mihwer" && p.linked);
+    byId("linkMihwarBtn").hidden = !window.SarhStore.getProductUrl("mihwer");
     const remaining = account.products.filter((product) => product.status === "trial_active").map((product) => {
       const duration = Date.parse(product.trial_expires_at) - Date.parse(product.server_now) - Math.max(0, window.performance.now() - receivedAt);
       if (!Number.isFinite(duration)) { const message = t("تعذر التحقق من توقيت التجربة من الخادم.", "Could not verify the trial time."); status(message, true); throw new Error(message); }
@@ -101,15 +101,15 @@
       const popup = window.open("about:blank", "sarh-mihwar-link", "popup,width=560,height=760");
       if (!popup) throw new Error(t("اسمح بالنافذة المنبثقة ثم أعد المحاولة.", "Allow pop-ups and try again."));
       try {
-        const challenge = await request("begin-link");
+        // قاعدة محور تسأل خادم التراخيص عن هذا الحساب بنفسها، فلا نرسل إليها إلا إثبات الجلسة، وإلى عنوان محور وحده.
+        const proof = await window.SarhStore.sessionProof();
         if (version !== generation || owner !== userId) { popup.close(); return; }
-        if (typeof challenge?.nonce !== "string" || !/^[0-9a-f]{64}$/i.test(challenge.nonce)) throw new Error(t("تعذّر بدء الربط؛ أعد المحاولة.", "Could not start linking."));
-        linkAttempt = { popup, origin: url.origin, nonce: challenge.nonce, userId: owner, generation: version };
+        linkAttempt = { popup, origin: url.origin, userId: owner, generation: version };
         popup.location.replace(url.href);
         const started = Date.now();
         linkTimer = setInterval(() => {
-          if (!linkAttempt || popup.closed || Date.now() - started > 300000) { clearLink(); status(t("انتهت نافذة الربط؛ يمكنك المحاولة مجدداً.", "The linking window closed; try again.")); return; }
-          popup.postMessage({ type: "sarh:link-request", nonce: challenge.nonce }, url.origin);
+          if (!linkAttempt || popup.closed || Date.now() - started > 600000) { linkAttempt = null; clearLink(); status(t("أُغلقت نافذة الربط. يمكنك المحاولة ثانية.", "The linking window closed; try again.")); return; }
+          popup.postMessage({ type: "sarh:session", token: proof }, url.origin);
         }, 750);
         status(t("سجّل الدخول إلى مِحوَر في النافذة الجديدة، ثم وافق على الربط.", "Sign in to Mihwer in the new window, then approve."));
       } catch (error) { popup.close(); throw error; }
@@ -117,13 +117,10 @@
   });
   window.addEventListener("message", (event) => {
     const pending = linkAttempt;
-    if (!pending || event.origin !== pending.origin || event.source !== pending.popup || event.data?.type !== "mihwar:link-proof" || event.data.nonce !== pending.nonce || pending.userId !== userId || pending.generation !== generation) return;
-    const productToken = event.data.productToken; clearLink();
-    if (typeof productToken !== "string" || productToken.length > 16384) { status(t("استجابة ربط غير صالحة.", "Invalid linking response."), true); return; }
-    operate(byId("linkMihwarBtn"), async () => {
-      await request("link", { productToken, nonce: pending.nonce, product: "mihwer" });
-      if (pending.generation === generation) { await load(pending.userId); status(t("تم ربط حساب مِحوَر.", "Mihwer linked.")); }
-    });
+    if (!pending || event.origin !== pending.origin || event.source !== pending.popup || event.data?.type !== "mihwer:linked" || pending.userId !== userId || pending.generation !== generation) return;
+    if (linkTimer) clearInterval(linkTimer);
+    linkTimer = null; linkAttempt = null; // النافذة تبقى مفتوحة ليرى المستخدم النتيجة ويغلقها
+    status(event.data.licence === "lifetime" ? t("ارتبط حساب مِحوَر، وهو مفعّل لك.", "Mihwer is linked and active.") : t("ارتبط حساب مِحوَر. عند تفعيله هنا أعد الربط.", "Mihwer is linked. Link again after activating it here."));
   });
   window.addEventListener("pagehide", clearLink);
   window.SarhLicensingUI = Object.freeze({ load, reset });
