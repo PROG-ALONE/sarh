@@ -15,6 +15,10 @@ verify_jwt = false
 [functions.sarh-licensing]
 verify_jwt = false
 
+# تتحقق بنفسها من الجلسة ومن دور المدير، لأن استعادة الحساب وتثبيت البريد يعملان بلا دخول.
+[functions.sarh-support]
+verify_jwt = false
+
 [auth.email]
 enabled = true
 enable_confirmations = true
