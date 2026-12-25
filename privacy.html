@@ -18,13 +18,15 @@
   <main>
     <section class="dochead"><div class="wrap"><h1 data-en="Privacy">الخصوصية</h1><p>ما نحفظه، ولماذا، وما لا نجمعه.</p></div></section>
     <div class="wrap docbody">
-      <nav class="toc" aria-label="في هذه الصفحة"><a href="#apps">بياناتك داخل الأنظمة</a><a href="#account">حسابك في صَرح</a><a href="#stats">الإحصاءات</a><a href="#bot">المساعد والرسائل</a><a href="#rights">طلب حذف بياناتك</a></nav>
+      <nav class="toc" aria-label="في هذه الصفحة"><a href="#apps">بياناتك داخل الأنظمة</a><a href="#account">حسابك في صَرح</a><a href="#requests">طلباتك ورسائلك</a><a href="#stats">الإحصاءات</a><a href="#bot">المساعد والرسائل</a><a href="#rights">طلب حذف بياناتك</a><a href="#apps">كل تطبيق على حدة</a></nav>
       <div class="doctext">
         <section id="apps"><h2>بياناتك داخل الأنظمة</h2><p>مصروفاتك ودرجاتك ومهامك تُحفظ على جهازك. وإن دخلت بحساب وفعّلت المزامنة داخل نظام يدعمها، تُحفظ نسخة في حسابك لتصل إليها من أجهزتك.</p></section>
         <section id="account"><h2>حسابك في صَرح</h2><p>نحفظ بريدك واسمك وطلباتك وتراخيصك لنعرضها لك. تُخزّن البيانات لدى Supabase، ويُستضاف الموقع لدى Vercel. إن دخلت بحساب Google فنستلم منه بريدك واسمك.</p></section>
+        <section id="requests"><h2>طلباتك ورسائلك</h2><p>حين تطلب كوداً بديلاً أو تغيير بريد أو تراسلنا، نحفظ الطلب والمحادثة ومن وافق عليها ومتى. نطّلع عليها لنحل مشكلتك ونحمي حسابك من الانتحال.</p><p>مساعد صَرح يعمل بقواعد داخل الموقع ولا يرسل كلامك إلى خدمة ذكاء خارجية. السؤال الذي لا يعرف جوابه يُسجّل بلا اسمك لنضيف جوابه.</p></section>
         <section id="stats"><h2>الإحصاءات</h2><p>ينشئ متصفحك رقماً عشوائياً نعدّ به الزيارات والأجهزة النشطة والتثبيتات ونوع الجهاز. لا نربطه باسمك ولا نحفظ عنوان IP معه، ولا نستخدم أدوات إعلانية. حذف بيانات الموقع من متصفحك يحذف الرقم.</p></section>
         <section id="bot"><h2>المساعد والرسائل</h2><p>المساعد يعمل داخل متصفحك ولا يرسل محادثتك إلى خدمة ذكاء اصطناعي. حين لا يعرف جواباً نحفظ نص السؤال وحده، بعد حذف البريد والأرقام الطويلة، لنضيف جوابه. ورسائل التواصل نحفظها مع وسيلة الرد التي كتبتها.</p></section>
         <section id="rights"><h2>طلب حذف بياناتك</h2><p>اكتب لنا من <a class="link" href="contact.html">صفحة التواصل</a> بالبريد المسجل، ونحذف حسابك بعد التحقق من أنه لك.</p></section>
+        <section id="apps" data-policies="privacy"><h2>خصوصية كل تطبيق</h2><p>هذا النص هو المعتمد لكل تطبيق. حين يتغير، يظهر هنا وفي حساب من يملك التطبيق.</p><div class="pols" aria-live="polite"><p class="lead">جارٍ التحميل…</p></div></section>
       </div>
     </div>
   </main>
@@ -36,6 +38,9 @@
   <script src="sarh-track.js" defer></script>
   <script src="site.js" defer></script>
   <script src="store-cart.js" defer></script>
+  <script src="account-support.js" defer></script>
+  <script src="assistant-agent.js" defer></script>
   <script src="assistant.js" defer></script>
+  <script src="policies.js" defer></script>
 </body>
 </html>

@@ -1,48 +1,13 @@
-import nodemailer from "npm:nodemailer@7.0.13";
 import { decryptActivationCode } from "./activation-code.ts";
-import { buildActivationEmail } from "./activation-email-template.ts";
+import { activationCard } from "./mail-card.ts";
+import { sendCard, siteUrl } from "./mailer.ts";
 import { env, serviceClient } from "./supabase.ts";
 
 type Service = ReturnType<typeof serviceClient>;
 type DeliveryError = "email_unavailable" | "configuration" | "delivery_failed";
 
-const products: Record<string, string> = {
-  khizana: "خِزانة",
-  dhura: "ذُرى",
-  darb: "دَرْب",
-  mihwer: "مِحوَر",
-  myschool: "درجاتي",
-};
-
-function mailConfiguration() {
-  const host = env("STORE_SMTP_HOST");
-  const port = Number(env("STORE_SMTP_PORT"));
-  const from = env("STORE_SMTP_FROM");
-  const base = new URL(env("SARH_SITE_URL"));
-  const local = Deno.env.get("STORE_SMTP_ALLOW_LOCAL_INSECURE") === "true" &&
-    host === "inbucket" && base.protocol === "http:" &&
-    ["127.0.0.1", "localhost"].includes(base.hostname);
-  if (!Number.isInteger(port) || port < 1 || port > 65535 ||
-      (!local && base.protocol !== "https:") || /[\r\n]/.test(from)) {
-    throw new Error("Invalid email configuration");
-  }
-  const user = Deno.env.get("STORE_SMTP_USER");
-  const pass = Deno.env.get("STORE_SMTP_PASSWORD");
-  if (!local && (!user || !pass)) throw new Error("Missing SMTP credentials");
-  return {
-    from,
-    base,
-    transport: nodemailer.createTransport({
-      host,
-      port,
-      secure: !local && port === 465,
-      requireTLS: !local && port !== 465,
-      auth: user && pass ? { user, pass } : undefined,
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-    }),
-  };
+function configured(): string | null {
+  try { env("STORE_SMTP_USER"); env("STORE_SMTP_PASSWORD"); return siteUrl(); } catch { return null; }
 }
 
 export async function processActivationEmail(service: Service, entitlementId: string | null = null) {
@@ -59,39 +24,27 @@ export async function processActivationEmail(service: Service, entitlementId: st
     const entitlement = result.data;
     const order = Array.isArray(entitlement.store_orders) ? entitlement.store_orders[0] : entitlement.store_orders;
     if (!order || order.user_id !== entitlement.user_id || entitlement.status === "revoked" ||
-        !["paid", "partially_refunded"].includes(order.status) || !products[entitlement.product_slug]) {
+        !["paid", "partially_refunded"].includes(order.status)) {
       failure = "delivery_failed";
     } else {
       const { data, error } = await service.auth.admin.getUserById(entitlement.user_id);
       if (error || !data.user?.email || !data.user.email_confirmed_at) {
         failure = "email_unavailable";
       } else {
-        let config;
-        try {
-          config = mailConfiguration();
-        } catch {
+        const site = configured();
+        if (!site) {
           failure = "configuration";
-        }
-        if (config) {
+        } else {
           const code = await decryptActivationCode(entitlement.activation_code_ciphertext, entitlement.activation_code_iv);
-          const product = products[entitlement.product_slug];
-          const guide = new URL(`products/${entitlement.product_slug}.html`, config.base.href.endsWith("/") ? config.base : `${config.base.href}/`);
-          const account = new URL("account.html", config.base.href.endsWith("/") ? config.base : `${config.base.href}/`);
-          const message = buildActivationEmail({
-            product,
-            orderId: entitlement.order_id,
-            code,
-            guideUrl: guide.href,
-            accountUrl: account.href,
-          });
-          const result = await config.transport.sendMail({
-            from: config.from,
-            to: data.user.email,
-            subject: message.subject,
-            text: message.text,
-            html: message.html,
-          });
-          if (!result.accepted.length) throw new Error("SMTP recipient not accepted");
+          const [apps, replaced] = await Promise.all([
+            service.rpc("sarh_support_products", { p_slugs: [entitlement.product_slug] }),
+            service.rpc("sarh_support_was_replaced", { p_entitlement: entitlement.id }),
+          ]);
+          if (apps.error || !apps.data?.[entitlement.product_slug]) throw new Error("Unable to read product");
+          await sendCard(data.user.email, activationCard({
+            app: { slug: entitlement.product_slug, ...apps.data[entitlement.product_slug] },
+            code, orderId: entitlement.order_id, site, replaced: replaced.data === true,
+          }));
         }
       }
     }

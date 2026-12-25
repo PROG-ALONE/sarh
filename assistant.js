@@ -1,4 +1,4 @@
-/* مساعد صَرح — يجيب من معلومات الكتالوج والسياسات فقط، على الجهاز، بلا خدمة خارجية.
+/* مساعد صَرح — يجيب من معلومات الكتالوج والسياسات على الجهاز، بلا خدمة خارجية، وينفّذ المهام عبر assistant-agent.js.
    ما لا يعرفه لا يخترعه: يعرض التواصل مع المالك ويسجّل السؤال (بلا بيانات شخصية) ليُضاف جوابه. */
 (() => {
   "use strict";
@@ -49,7 +49,7 @@
     { id: "trial", w: "تجربه تجريبي اجرب جرب مجاني مجانا ببلاش trial free demo", r: (item) => ({ text: `سياسة التجربة 48 ساعة لكل نظام، تبدأ من أول دخول داخل النظام بعد ربطه بحسابك في صَرح، وتُفعّل مع فتح المتجر.\n${item?.url ? `وتستطيع الآن فتح ${item.name} ومشاهدته بنفسك.` : "ويمكنك الآن مشاهدة الشاشات الحقيقية في صفحة كل نظام."}\nوبياناتك تبقى محفوظة بعد انتهاء المدة.`, chips: item?.url ? [go(`افتح ${item.name}`, item.url), go("تفاصيله", page(item))] : [go("تصفّح الأنظمة", "index.html#systems")] }) },
     { id: "install", w: "تثبيت اثبت تنزيل انزل نزل تحميل احمل حمل ستور ابل بلاي ايفون اندرويد ايباد install download iphone android", x: "كيف شاشه تطبيق", r: (item) => ({ text: "الأنظمة تعمل من المتصفح، ولا تحتاج إلى متجر تطبيقات. ولإضافتها إلى شاشتك:\nآيفون وآيباد: افتح النظام في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».\nأندرويد: افتحه في Chrome، ثم القائمة، ثم «تثبيت التطبيق».\nالحاسوب: أيقونة التثبيت في شريط العنوان.", chips: item?.url ? [go(`افتح ${item.name}`, item.url)] : C.items.filter((x) => x.url).slice(0, 4).map((x) => go(`افتح ${x.name}`, x.url)) }) },
     { id: "offline", w: "انترنت اوفلاين نت offline", x: "بدون بلا يعمل", r: (item) => ({ text: `${item ? `${item.name}: ` : ""}تختلف قابلية العمل دون إنترنت من نظام إلى آخر. أول فتح والدخول والتفعيل والمزامنة تحتاج اتصالاً، وما يُحفظ على جهازك تستطيع الرجوع إليه.`, chips: item ? [go(`صفحة ${item.name}`, page(item))] : [] }) },
-    { id: "devices", w: "جهاز اجهزه جهازين هاتف موبايل انقل نقل device devices", x: "كم اكثر تغيير", r: () => ({ text: "الترخيص على حسابك، ومعه جهاز نشط واحد لكل نظام. إذا غيّرت جهازك فادخل بالحساب نفسه، ويُنقل الترخيص بعد التحقق منك.\nللمدارس والمكاتب التي تحتاج عدة أجهزة، راسل المالك لعرض خاص.", chips: [act("راسل المالك", "contact", "business")] }) },
+    { id: "devices", w: "جهاز اجهزه جهازين هاتف موبايل انقل نقل device devices", x: "كم اكثر تغيير", r: () => ({ text: "الترخيص على حسابك، ومعه جهاز نشط واحد لكل نظام. إذا غيّرت جهازك فادخل بالحساب نفسه، ويُنقل الترخيص بعد التحقق منك. وإن ضاع الجهاز القديم أوقف لك الترخيص وأطلب كوداً بديلاً من هنا.\nللمدارس والمكاتب التي تحتاج عدة أجهزة، راسل المالك لعرض خاص.", chips: [act("راسل المالك", "contact", "business")] }) },
     { id: "login", w: "دخول ادخل تسجيل اسجل حساب باسورد كلمه مرور login sign account password", x: "انشاء كيف", r: () => ({ text: "افتح صفحة الدخول واكتب بريدك ثم الرمز الذي يصلك، أو تابع بحساب Google. إن لم يكن لديك حساب أُنشئ لك في الخطوة نفسها.\nلا نطلب كلمة مرورك في محادثة أو رسالة أبداً.", chips: [go("صفحة الدخول", "account.html")] }) },
     { id: "privacy", w: "خصوصيه امان امن بيانات بياناتي سريه تجسس تبيعون privacy data secure", r: () => ({ text: "بياناتك لك. ما تكتبه داخل كل نظام لا يظهر لنا في لوحة المتجر، ولا نبيع بيانات ولا نعرض إعلانات.\nنقيس عدد الزوار والأجهزة النشطة بمعرّف عشوائي بلا اسم.", chips: [go("سياسة الخصوصية", "privacy.html")] }) },
     { id: "business", pri: 0.6, w: "مدارس نسخ شركه شركات مكتب موسسه جهه جمله فروع موظفين business school company", r: () => ({ text: "نوفر للمدارس والمكاتب نسخاً لعدة أجهزة مع تفعيل جماعي وتدريب على الاستخدام. اكتب لنا عدد الأجهزة والنظام المطلوب ليصلك عرض.", chips: [act("اطلب عرضاً", "contact", "business")] }) },
@@ -59,7 +59,7 @@
     { id: "hi", w: "مرحبا سلام هلا هلو اهلا السلام شلونك صباح مساء hello hi", r: () => ({ text: "أهلاً بك. اسألني عن أي نظام أو سعره أو طريقة تفعيله، أو اختر من هنا:", chips: START() }) },
     { id: "thanks", w: "شكرا ممتاز تسلم مشكور رائع thanks thank", r: () => ({ text: "على الرحب والسعة. هل تحتاج شيئاً آخر؟", chips: [say("ساعدني أختار"), act("راسل المالك", "contact", "other")] }) },
   ];
-  const START = () => [say("ساعدني أختار"), say("كم الأسعار؟"), say("كيف أفعّل النظام؟"), say("متى يُفتح الشراء؟"), act("راسل المالك", "contact", "other")];
+  const START = () => [say("ساعدني أختار"), say("كم الأسعار؟"), say("كيف أفعّل النظام؟"), say("ضاع هاتفي أو كودي", "ضاع هاتفي"), say("متى يُفتح الشراء؟"), act("راسل المالك", "contact", "other")];
 
   /* الجواب: { text, chips, form, known } — دالة نقية يختبرها assistant.test.cjs */
   function answer(question, context = {}) {
@@ -132,7 +132,7 @@
   const scroll = (node) => { log.scrollTop = node.offsetTop - 70; };
   function chips(list) {
     return el("div", { class: "chips" }, list.map((c) => c.href ? el("a", { class: "chip", href: href(c.href), text: c.label, ...(/^https:/.test(c.href) ? { target: "_blank", rel: "noopener noreferrer" } : {}) })
-      : el("button", { class: `chip${c.action ? " go" : ""}`, type: "button", text: c.label, onclick: () => c.say ? ask(c.say, c.label) : run(c) })));
+      : el("button", { class: `chip${c.action ? " go" : ""}`, type: "button", text: c.label, onclick: () => c.run ? c.run() : c.task ? (put(el("div", { class: "msg me-say", text: c.label })), perform(c.task)) : c.say ? ask(c.say, c.label) : run(c) })));
   }
   function run({ action, value }) {
     if (action === "add") { window.SarhCart.add(value); close(); }
@@ -144,20 +144,65 @@
     const node = contactForm({ topic, product: context.slug, message: lastQuestion, onDone: (done) => { node.replaceWith(el("div", { class: "msg", text: done })); } });
     log.append(node); scroll(node); node.querySelector("input").focus({ preventScroll: true });
   }
-  function ask(question, shown = question) {
-    log.querySelectorAll(".chips").forEach((node) => node.remove());
-    const mine = el("div", { class: "msg me-say", text: shown }); log.append(mine);
+  /* الأكواد والبريد لا تظهر في السجل ولا تُرسل ضمن الأسئلة غير المعروفة */
+  const mask = (text) => text.replace(/SARH[\s-]*(?:[A-Z0-9]{4}[\s-]*){2,8}/gi, (m) => `SARH-…-${m.replace(/[^A-Z0-9]/gi, "").slice(-4).toUpperCase()}`);
+  const put = (node) => { log.append(node); requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; }); return node; };
+  const talk = (text) => put(el("div", { class: "msg", text }));
+  let waiting = null, typing = null;
+  const settle = (value) => { const w = waiting; waiting = null; w?.end?.(); if (w) value === undefined ? w.reject(new Error("cancelled")) : w.resolve(value); };
+  /* أدوات المنفّذ: يتكلم، يعرض خطواته، ويسأل ثم ينتظر */
+  const ui = {
+    say: (text) => { typing?.remove(); typing = null; talk(text); }, card: (node) => put(node), close: () => close(), go: (url) => { location.href = base + url; if (location.pathname.endsWith(url.split("#")[0])) close(); },
+    stuck: () => log.querySelectorAll(".plan li:not(.ok):not(.no)").forEach((li) => { if (li.closest(".plan") === [...log.querySelectorAll(".plan")].at(-1)) li.className = "no"; }),
+    chips: (list) => put(chips(list)), contact: (topic, message, product) => { const node = contactForm({ topic, product, message, onDone: (done) => node.replaceWith(el("div", { class: "msg", text: done })) }); put(node); },
+    plan(steps) {
+      typing?.remove(); typing = null; const items = steps.map((text, i) => el("li", { class: i ? "" : "now", text })); put(el("ol", { class: "plan", "aria-label": t("ما أنفّذه الآن", "What I am doing") }, items));
+      let at = 0; const next = (cls) => { if (items[at]) items[at].className = cls; at += 1; if (items[at]) items[at].className = "now"; };
+      return { tick: () => next("ok"), fail: () => next("no"), skip: (why) => { if (items[at]) items[at].append(el("small", { text: why })); next("skip"); } };
+    },
+    choose(question, options) {
+      settle(); this.say(question);
+      return new Promise((resolve, reject) => { const row = put(el("div", { class: "chips" }, options.map(([label, value]) => el("button", { class: "chip", type: "button", text: label, onclick: () => { put(el("div", { class: "msg me-say", text: label })); settle(value); } })))); waiting = { kind: "choice", options, resolve, reject, end: () => row.remove() }; });
+    },
+    async confirm(question, yes) { return (await this.choose(question, [[yes, true], [t("لا، تراجع", "No"), false]])) === true; },
+    input(question, check, placeholder = "") {
+      settle(); this.say(question); const box = panel.querySelector(".send input"), old = box.placeholder; if (placeholder) box.placeholder = placeholder; box.focus({ preventScroll: true });
+      return new Promise((resolve, reject) => { const row = put(el("div", { class: "chips" }, el("button", { class: "chip", type: "button", text: t("إلغاء", "Cancel"), onclick: () => { settle(); talk(t("ألغيت. لم أغيّر شيئاً.", "Cancelled.")); } }))); waiting = { kind: "input", check, resolve, reject, end: () => { row.remove(); box.placeholder = old; } }; });
+    },
+  };
+  let worker = null;
+  const agent = () => (worker ||= window.SarhAgent && window.SarhSupport && window.SarhStore?.isConfigured() ? window.SarhAgent.build(ui) : null);
+  async function perform(task, question = "", item = null) {
+    settle(); log.querySelectorAll(".chips").forEach((n) => n.remove()); if (!agent()) return form("other");
+    typing = put(el("div", { class: "msg typing", "aria-label": t("لحظة", "One moment") }, el("i"), el("i"), el("i")));
+    try { await agent().run(task, question, item); } finally { typing?.remove(); typing = null; }
+  }
+  /* إجابة معلومات عادية من الكتالوج */
+  function reply(question, shown, mine) {
     const r = answer(question, context); if (r.slug) context.slug = r.slug;
     lastQuestion = r.known ? "" : shown;
-    if (!r.known) window.SarhStore?.isConfigured() && window.SarhStore.logAssistantGap(shown).catch(() => {});
+    if (!r.known) window.SarhStore?.isConfigured() && window.SarhStore.logAssistantGap(shown.replace(/\S+@\S+/g, "[بريد]").replace(/\d{6,}/g, "[رقم]")).catch(() => {});
     log.append(el("div", { class: "msg", text: r.text })); if (r.chips?.length) log.append(chips(r.chips)); if (r.form) form("other");
-    scroll(mine);
+    if (mine) scroll(mine); return r;
+  }
+  async function ask(question, shown = question) {
+    const hidden = mask(shown), mine = el("div", { class: "msg me-say", text: hidden });
+    if (waiting?.kind === "input") { log.append(mine); const wrong = waiting.check?.(question.trim()); if (wrong) return void talk(wrong); return settle(question.trim()); }
+    if (waiting?.kind === "choice") { const q = norm(question), yes = /^(نعم|اي|اكيد|موافق|تمام|نفذ|yes|ok)/.test(q), no = /^(لا|كلا|تراجع|الغ|no)/.test(q), hit = waiting.options.find(([label, value]) => (value === true && yes) || (value === false && no) || norm(label) === q || (q.length > 2 && norm(label).includes(q)) || (norm(label).length > 2 && q.includes(norm(label)))); if (hit) { log.append(mine); return settle(hit[1]); } settle(); }
+    log.querySelectorAll(".chips").forEach((node) => node.remove()); log.append(mine);
+    const task = window.SarhAgent?.match(norm(question), question), found = product(tokens(question), question);
+    if (task && agent()) {
+      /* الزائر يستحق الجواب أولاً، ثم الدخول إن أراد التنفيذ */
+      if (["mycode", "refund"].includes(task) && !(await window.SarhStore.currentUser().catch(() => null))?.user) { reply(question, hidden, mine); return; }
+      return perform(task, question, found?.score >= 5 ? found.item : task === "install" && context.slug ? C.get(context.slug) : null);
+    }
+    reply(question, hidden, mine);
   }
   function build() {
-    const input = el("input", { class: "inp", placeholder: t("اكتب سؤالك", "Type your question (Arabic works best)"), "aria-label": t("سؤالك", "Your question"), maxLength: 200, enterkeyhint: "send" });
+    const input = el("input", { class: "inp", placeholder: t("اكتب سؤالك", "Type your question (Arabic works best)"), "aria-label": t("سؤالك", "Your question"), maxLength: 600, enterkeyhint: "send" });
     log = el("div", { class: "log", role: "log", "aria-live": "polite" });
     panel = el("section", { class: "bot", role: "dialog", "aria-label": t("مساعد صَرح", "Sarh assistant"), hidden: true },
-      el("header", {}, el("img", { src: src("assets/brand/arch.webp"), alt: "" }), el("div", {}, el("b", { text: t("مساعد صَرح", "Sarh assistant") }), el("small", { text: t("يجيب من معلومات الأنظمة، ويوصلك بالمالك", "Answers about the apps, and reaches the owner") })), el("button", { class: "ib", type: "button", "aria-label": t("إغلاق", "Close"), onclick: close }, icon("close"))),
+      el("header", {}, el("img", { src: src("assets/brand/arch.webp"), alt: "" }), el("div", {}, el("b", { text: t("مساعد صَرح", "Sarh assistant") }), el("small", { text: t("يجيب وينفّذ معك: أكواد، حماية، وطلبات", "Answers, and acts on your account") })), el("button", { class: "ib", type: "button", "aria-label": t("إغلاق", "Close"), onclick: close }, icon("close"))),
       log, el("form", { class: "send", onsubmit: (event) => { event.preventDefault(); const v = input.value.trim(); if (v) { input.value = ""; ask(v); } } }, input, el("button", { class: "btn sm", type: "submit", "aria-label": t("إرسال", "Send") }, icon("send"))));
     document.body.append(panel);
     const item = context.slug && C.get(context.slug);
@@ -165,6 +210,16 @@
       chips(item ? [say("لمن يناسب؟", `لمن يناسب ${item.name}`), say("كم سعره؟", `كم سعر ${item.name}`), say("كيف أبدأ؟", `كيف ابدأ استخدام ${item.name}`), act("راسل المالك", "contact", "other")] : START()));
     panel.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
   }
-  function open() { if (!panel) build(); panel.hidden = false; fab.hidden = true; panel.querySelector(".send input").focus({ preventScroll: true }); }
+  function open() { if (!panel) build(); panel.hidden = false; fab.hidden = true; panel.querySelector(".send input").focus({ preventScroll: true }); greet(); }
+  /* يعرف من يكلمه: يحدّث الترحيب بما في الحساب، ويكمل مهمة توقفت عند الدخول */
+  let greeted = false;
+  async function greet() {
+    if (greeted || !agent()) return; greeted = true;
+    let task = ""; try { task = sessionStorage.getItem("sarh-agent") || ""; } catch { /* مغلق */ }
+    const hello = await agent().hello(); if (!hello) { greeted = false; return; }
+    if (task) { try { sessionStorage.removeItem("sarh-agent"); } catch { /* مغلق */ } put(el("div", { class: "msg", text: t("دخلت. لنكمل من حيث توقفنا.", "You are in. Let us continue.") })); return perform(task); }
+    if (log.querySelector(".me-say")) return; log.replaceChildren(el("div", { class: "msg", text: hello.text }), chips(hello.chips));
+  }
+  addEventListener("sarh:signed-in", () => { let task = ""; try { task = sessionStorage.getItem("sarh-agent"); } catch { /* مغلق */ } if (task) { greeted = false; open(); } });
   function close() { panel.hidden = true; fab.hidden = false; fab.focus(); }
 })();

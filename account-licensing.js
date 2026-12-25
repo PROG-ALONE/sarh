@@ -30,6 +30,7 @@
     let line = labels[product.status] || product.status;
     if (product.status === "trial_active" && product.trial_expires_at) line += t(`، حتى ${when(product.trial_expires_at)}`, `, until ${when(product.trial_expires_at)}`);
     if (ui && item && product.status === "trial_not_started") line = item.buyable ? ui.money(item.final ?? item.price) : t("قريباً", "Coming soon");
+    if (product.frozen) line = t("متوقف حمايةً لك", "Locked for your protection");
     if (!ui) return Object.assign(document.createElement("p"), { textContent: `${name} ${line}` });
     const { el } = ui, on = ["lifetime", "trial_active"].includes(product.status), url = item?.url || window.SarhCatalog.safeUrl(product.app_url);
     const book = product.file_path && el("button", { class: "btn sm", type: "button", text: t("تنزيل الكتاب", "Download the book"), onclick: (event) => operate(event.currentTarget, async () => { window.SarhTrack?.(product.product_slug, "download"); location.assign(await window.SarhStore.bookLink(product.file_path)); }) });
@@ -82,6 +83,7 @@
       status(t("جارٍ التفعيل…", "Activating…"));
       const result = await request("redeem", { code });
       if (version !== generation) return;
+      if (!result.valid && await window.SarhStore.codeRetired?.(code).catch(() => false)) throw new Error(t("هذا الكود أُلغي وصدر بدله كود جديد. تجده في مشترياتك وفي بريدك.", "This code was replaced. The new one is in your purchases and email."));
       if (!result.valid) throw new Error(result.message || t("الكود غير صحيح.", "This code is not valid."));
       const granted = result.granted || [result.product_slug], had = granted.length > 0 && granted.every((slug) => owned.has(slug));
       input.value = ""; await load(owner); window.dispatchEvent(new Event("sarh:licence-changed"));

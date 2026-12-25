@@ -115,12 +115,24 @@
   /* ---- الحساب بعد الدخول ---- */
   const STATUS = { pending: t("بانتظار الدفع", "Awaiting payment"), paid: t("مدفوع", "Paid"), partially_refunded: t("استُرجع جزء منه", "Partly refunded"), cancelled: t("ملغي", "Cancelled"), failed: t("لم يكتمل الدفع", "Payment failed"), refunded: t("مسترجع", "Refunded") };
   const REFUND = { submitted: t("بانتظار المراجعة", "Under review"), approved: t("معتمد، قيد التنفيذ", "Approved, in progress"), rejected: t("مرفوض", "Rejected"), completed: t("اكتمل", "Completed") };
-  const day = (value) => new Date(value).toLocaleDateString(lang === "en" ? "en-GB" : "ar-IQ-u-nu-latn", { dateStyle: "medium" });
+  const day = (value) => new Date(value).toLocaleDateString(lang === "en" ? "en-GB" : "ar-IQ-u-nu-latn", { day: "numeric", month: "long", year: "numeric" });
 
-  function licence(l) {
-    const copy = el("button", { class: "link", type: "button", text: t("نسخ", "Copy"), onclick: async () => { try { await navigator.clipboard.writeText(l.activation_code); copy.textContent = t("نُسخ", "Copied"); } catch { copy.textContent = t("حدده وانسخه يدوياً", "Copy it manually"); } } });
-    const mail = el("button", { class: "link", type: "button", text: t("أرسله إلى بريدي", "Email it to me"), onclick: async () => { mail.disabled = true; try { await store.resendActivationEmail(l.id); mail.textContent = t("أُرسل", "Sent"); } catch (error) { mail.disabled = false; window.SarhUI.toast(human(error, t("تعذّر الإرسال.", "Could not send."))); } } });
-    return el("div", { class: "lic" }, el("span", { text: window.SarhCatalog.get(l.product_slug)?.name || l.product_slug }), el("code", { text: l.activation_code }), copy, mail, el("small", { text: l.status === "activated" ? t("مفعّل", "Activated") : t("جاهز للتفعيل", "Ready") }));
+  /* بطاقة كل تطبيق اشتراه: الكود وحالته وما يستطيع فعله به */
+  function ticket(l, access) {
+    const item = window.SarhCatalog.get(l.product_slug), name = item ? window.SarhUI.nameOf(item) : l.product_slug, live = access?.status === "lifetime", frozen = access?.frozen === true, ready = l.status !== "activated" && !live;
+    const copy = el("button", { class: "link", type: "button", text: t("انسخ", "Copy"), onclick: async () => { try { await navigator.clipboard.writeText(l.activation_code); copy.textContent = t("نُسخ", "Copied"); } catch { copy.textContent = t("حدده وانسخه يدوياً", "Copy it manually"); } } });
+    const mail = el("button", { class: "link", type: "button", text: t("أرسله إلى بريدي", "Email it to me"), onclick: async () => { mail.disabled = true; try { await store.resendActivationEmail(l.id); mail.textContent = t("أُرسل إلى بريدك", "Sent"); } catch (error) { mail.disabled = false; window.SarhUI.toast(human(error, t("تعذّر الإرسال.", "Could not send."))); } } });
+    const url = item?.url, use = el("button", { class: "btn sm", type: "button", text: t("فعّله الآن", "Activate now"), onclick: () => { $("centralActivationCode").value = l.activation_code; $("centralRedeemForm").requestSubmit(); $("centralRedeemForm").scrollIntoView({ block: "center" }); } });
+    return el("article", { class: "ticket", style: item ? window.SarhUI.vars(item) : {} }, el("span", { class: "pic" }, item && el("img", { src: window.SarhUI.src(window.SarhCatalog.coverOf(item)), alt: "" })),
+      el("div", { class: "what" }, el("h3", { text: name }), el("p", { class: `state ${frozen ? "bad" : live ? "ok" : "warn"}`, text: frozen ? t("متوقف حتى تنتهي مراجعة طلبك", "Locked while we review your request") : live ? t("مفعّل في حسابك", "Active in your account") : t("جاهز للتفعيل", "Ready to activate") }), el("small", { text: t(`صدر ${day(l.issued_at)}`, `Issued ${day(l.issued_at)}`) })),
+      el("div", { class: "code" }, el("small", { text: t("كود التفعيل", "Activation code") }), el("code", { text: l.activation_code }), el("div", { class: "row" }, copy, mail)),
+      el("div", { class: "do" }, ready && !frozen ? use : live && url ? el("a", { class: "btn sm", href: url, target: "_blank", rel: "noopener noreferrer", text: t("ادخل", "Enter"), onclick: () => dispatchEvent(new CustomEvent("sarh:app-entered", { detail: l.product_slug })) }) : null, el("button", { class: "link", type: "button", text: t("استبدل الكود", "Replace code"), onclick: () => window.SarhSupport.show("code", { product: l.product_slug }) })));
+  }
+  function codes(account, licensing) {
+    const access = Object.fromEntries((licensing?.products || []).map((p) => [p.product_slug, p])), list = (account.orders || []).flatMap((o) => o.entitlements || []), seen = new Set(list.map((l) => l.product_slug));
+    const gifts = (licensing?.licenses || []).filter((l) => l.status !== "revoked" && !seen.has(l.product_slug) && window.SarhCatalog.get(l.product_slug));
+    $("accountCodes").replaceChildren(...list.map((l) => ticket(l, access[l.product_slug])), ...gifts.map((l) => { const item = window.SarhCatalog.get(l.product_slug), frozen = access[l.product_slug]?.frozen; return el("article", { class: "ticket", style: window.SarhUI.vars(item) }, el("span", { class: "pic" }, el("img", { src: window.SarhUI.src(window.SarhCatalog.coverOf(item)), alt: "" })), el("div", { class: "what" }, el("h3", { text: window.SarhUI.nameOf(item) }), el("p", { class: `state ${frozen ? "bad" : "ok"}`, text: frozen ? t("متوقف حتى تنتهي مراجعة طلبك", "Locked while we review your request") : t("مفعّل في حسابك", "Active in your account") }), el("small", { text: t("فُتح بكود وصلك من الإدارة", "Opened with a code from us") })), el("div", { class: "do" }, item.url && !frozen && el("a", { class: "btn sm", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("ادخل", "Enter") }), el("button", { class: "link", type: "button", text: t("ضاع جهازي", "I lost my device"), onclick: () => window.SarhSupport.show("code", { product: l.product_slug }) }))); }),
+      ...(list.length || gifts.length ? [] : [el("p", { class: "lead", text: t("حين تشتري تطبيقاً تجد بطاقته وكوده هنا، ونسخة منهما في بريدك.", "Your apps and their codes will appear here, with a copy in your email.") }), el("a", { class: "btn line sm", href: "index.html#systems", text: t("تصفّح الأنظمة", "Browse the apps") })]));
   }
   function refundForm(order, done) {
     const amount = Math.max(0, Math.floor(Number(order.total_iqd) * 7 / 10) - done); if (!amount) return null;
@@ -130,12 +142,12 @@
   }
   function orders(account) {
     const list = Array.isArray(account.orders) ? account.orders : [];
-    if (!list.length) { $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("لا طلبات بعد. ما تشتريه يظهر هنا مع أكواده.", "No orders yet. Purchases and their codes will appear here.") }), el("a", { class: "btn line sm", href: "index.html#systems", text: t("تصفّح الأنظمة", "Browse the apps") })); return; }
+    if (!list.length) { $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("لا طلبات بعد.", "No orders yet.") })); return; }
     $("accountOrders").replaceChildren(...list.map((order) => {
       const refunds = order.refund_requests || [], done = refunds.filter((r) => r.status === "completed").reduce((a, r) => a + Number(r.actual_amount_iqd || 0), 0), open = refunds.some((r) => ["submitted", "approved"].includes(r.status));
       let pay = null; try { const u = new URL(order.checkout_url); if (order.status === "pending" && u.protocol === "https:" && u.hostname === "checkout.thewayl.com") pay = el("a", { class: "btn sm", href: u.href, target: "_blank", rel: "noopener noreferrer", text: t("أكمل الدفع", "Complete payment") }); } catch { /* لا رابط */ }
-      return el("article", { class: "order" }, el("header", {}, el("span", { text: (order.items || []).map((i) => i.label).join("، ") }), el("span", { class: "num", text: money(order.total_iqd) })), el("small", { text: [STATUS[order.status] || order.status, day(order.paid_at || order.created_at), Number(order.discount_iqd) > 0 && `${t("خصم", "Discount")} ${money(order.discount_iqd)}`].filter(Boolean).join("، ") }), pay,
-        (order.entitlements || []).map(licence), refunds.map((r) => el("p", { text: `${t("الاسترجاع", "Refund")}: ${REFUND[r.status] || r.status}${r.review_note ? `. ${r.review_note}` : ""}` })), ["paid", "partially_refunded"].includes(order.status) && !open && refundForm(order, done));
+      return el("article", { class: "order" }, el("header", {}, el("span", { text: (order.items || []).map((i) => i.label).join("، ") }), el("span", { class: "num", text: money(order.total_iqd) })), el("small", { text: [STATUS[order.status] || order.status, day(order.paid_at || order.created_at), `${t("رقم الطلب", "Order")} ${String(order.id).slice(0, 8).toUpperCase()}`, Number(order.discount_iqd) > 0 && `${t("خصم", "Discount")} ${money(order.discount_iqd)}`].filter(Boolean).join("، ") }), pay,
+        refunds.map((r) => el("p", { text: `${t("الاسترجاع", "Refund")}: ${REFUND[r.status] || r.status}${r.review_note ? `. ${r.review_note}` : ""}` })), ["paid", "partially_refunded"].includes(order.status) && !open && refundForm(order, done));
     }));
   }
   const HOURS = [[4, "dawn", "صباح الخير", "Good morning"], [11, "noon", "نهارك سعيد", "Good afternoon"], [16, "dusk", "مساء الخير", "Good evening"], [19, "night", "مساء الخير", "Good evening"]];
@@ -148,7 +160,7 @@
     const rows = [[t("الدخول", "Sign-in"), currentUser?.app_metadata?.provider === "google" ? "Google" : t("البريد", "Email")], [t("عضو منذ", "Member since"), day(currentUser?.created_at || Date.now())], [t("مجموع مشترياتك", "Total spent"), money(spent)]];
     $("accountFacts").replaceChildren(...rows.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
     const codeName = code && (window.SarhCatalog.get(code.product_slug)?.name || code.product_slug);
-    $("homeNext").textContent = code ? t(`كود ${codeName} جاهز في طلباتك. انسخه وافتح بابه.`, `Your ${codeName} code is ready in your orders.`)
+    $("homeNext").textContent = code ? t(`كود ${codeName} جاهز في مشترياتك. فعّله بضغطة.`, `Your ${codeName} code is ready in your orders.`)
       : pending ? t("لديك طلب ينتظر الدفع، تجده في طلباتك.", "An order is waiting for payment.")
       : !owned.size ? t("خمسة أبواب تنتظرك. انظر من شقّها، وافتح ما يناسبك.", "Five doors await. Peek inside and open what suits you.")
       : owned.size < sold.length ? t("أبوابك المفتوحة أولاً. اضغط على الباب وادخل.", "Your open doors come first. Tap one to enter.") : t("كل الأبواب مفتوحة لك.", "Every door is open to you.");
@@ -162,25 +174,36 @@
     $("accountAdminLink").hidden = !account.is_admin;
     const direct = fresh.get(); fresh.set(false);
     if (account.is_admin && direct && !returnTo) { location.replace("admin.html"); return; } // المدير يصل إلى لوحته من أول دخول، ويعود إلى حسابه متى شاء
-    orders(account); facts(account, licensing); window.SarhHome.render({ user: currentUser, account, licensing, named: !!account.profile?.username && account.profile.username !== "مستخدم", edit: () => { editing(true); $("nameForm").scrollIntoView({ block: "center" }); } }); store.recordStoreVisit().catch(() => {});
+    codes(account, licensing); orders(account); facts(account, licensing); window.SarhSupport.load({ email: currentUser.email || "", owned: [...new Set([...(account.orders || []).flatMap((o) => o.entitlements || []), ...(licensing?.licenses || []).filter((l) => l.status !== "revoked")].map((l) => l.product_slug))] }); window.SarhHome.render({ user: currentUser, account, licensing, named: !!account.profile?.username && account.profile.username !== "مستخدم", edit: () => { editing(true); location.hash = "#security"; setTimeout(() => $("accountUsername").focus(), 60); } }); store.recordStoreVisit().catch(() => {});
   }
   function editing(on) { $("nameForm").hidden = !on; $("editName").hidden = on; if (on) $("accountUsername").focus(); }
   $("editName").addEventListener("click", () => editing(true)); $("cancelName").addEventListener("click", () => editing(false));
   $("nameForm").addEventListener("submit", (event) => { event.preventDefault(); const name = $("accountUsername").value.trim(); if (name.length < 2) return $("accountUsername").focus();
     busy($("saveNameBtn"), t("لحظة…", "One moment…"), async () => { try { await store.updateUsername(name); showName(name); editing(false); load().catch(() => {}); window.SarhUI.toast(t("حُفظ اسمك.", "Name saved.")); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الحفظ.", "Could not save."))); } }); });
+  /* أقسام الحساب: لكل قسم رابطه، فيصل إليه البريد والمساعد مباشرة */
+  const PANES = ["today", "purchases", "requests", "security"];
+  function pane(move) {
+    const name = location.hash.slice(1), at = PANES.includes(name) ? name : name === "licenses" || !name ? "today" : "today";
+    PANES.forEach((p) => { $(`pane-${p}`).hidden = p !== at; }); $("accNav").querySelectorAll("a").forEach((a) => { const on = a.hash === `#${at}`; a.toggleAttribute("aria-current", on); if (on) a.setAttribute("aria-current", "page"); });
+    if (at === "requests") window.SarhSupport.seen();
+    if (move && PANES.includes(name)) { const top = $("accNav").parentElement.getBoundingClientRect().top + scrollY - 71; if (scrollY > top || at !== "today") scrollTo({ top, behavior: "instant" }); }
+  }
+  addEventListener("hashchange", () => { if (currentUser) pane(true); });
   async function signedIn(user) {
-    currentUser = user; stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in");
+    currentUser = user; stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in"); pane(true);
     $("accountIdentityDisplay").textContent = user.email || user.phone || ""; $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("جارٍ التحميل…", "Loading…") }));
     const mine = generation + 1;
-    try { await load(); if (returnTo) location.replace(returnTo); }
+    try { await load(); if (returnTo) location.replace(returnTo); else dispatchEvent(new Event("sarh:signed-in")); }
     catch (error) { if (currentUser?.id !== user.id || mine !== generation) return; console.error(error); $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("تعذّر تحميل طلباتك الآن. اضغط «تحديث» بعد قليل.", "Could not load your orders. Press Refresh shortly.") })); }
   }
-  function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); window.SarhHome.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); door.classList.remove("open"); showIdentity(); say(message, state); }
+  function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); window.SarhHome.reset(); window.SarhSupport.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); door.classList.remove("open"); showIdentity(); say(message, state); }
   $("signOutBtn").addEventListener("click", () => busy($("signOutBtn"), t("لحظة…", "One moment…"), async () => { try { await store.signOut(); signedOut(t("خرجت من حسابك.", "Signed out."), "success"); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الخروج.", "Could not sign out."))); } }));
   $("refreshAccountBtn").addEventListener("click", () => busy($("refreshAccountBtn"), t("لحظة…", "One moment…"), async () => { try { await load(); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر التحديث.", "Could not refresh."))); } }));
 
   document.querySelectorAll("[data-en-label]").forEach((n) => { if (lang === "en") n.setAttribute("aria-label", n.dataset.enLabel); });
   setup(); paint(); lobby();
+  /* حين تعود إلى الصفحة بعد غياب: نقرأ الجديد، كرد الإدارة أو كود بديل */
+  let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (currentUser && away && Date.now() - away > 30000 && !document.querySelector("dialog[open]") && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)) load().catch((error) => console.error(error)); });
   addEventListener("sarh:licence-changed", () => { if (currentUser) load().catch((error) => console.error(error)); });
   if (!ready) { $("accountConfigNote").hidden = false; ["identityBtn", "googleBtn"].forEach((id) => { $(id).disabled = true; }); return; }
   addEventListener("sarh:session-expired", () => signedOut(t("انتهت جلستك. ادخل من جديد.", "Your session ended. Sign in again."), "error"));

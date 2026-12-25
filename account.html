@@ -40,6 +40,7 @@
             <div class="row between"><button class="link" type="button" id="resendOtpBtn">إعادة إرسال الرمز</button><button class="link" type="button" id="backToIdentity" data-en="Change email">تغيير البريد</button></div>
           </form>
           <p class="say" id="accountStatus" role="status" aria-live="polite"></p>
+          <p class="fine"><button class="link" type="button" data-lost-email data-en="I lost access to my email">فقدت بريدي ولا أستطيع الدخول</button></p>
           <p class="fine"><span data-en="We never ask for your code in a message or chat.">لا نطلب رمزك في رسالة أو محادثة أبداً.</span> <a class="link" href="privacy.html" data-en="Privacy">الخصوصية</a></p>
         </div>
       </div>
@@ -58,31 +59,40 @@
           <div class="street" id="licenses"><h2 class="sr" data-en="My library">مكتبتي</h2><div class="doors" id="centralLicenses"></div></div>
         </div>
       </section>
+      <nav class="acc-nav" aria-label="أقسام حسابي" data-en-label="My account"><div class="wrap" id="accNav">
+        <a href="#today" data-en="Overview">الرئيسية</a><a href="#purchases" data-en="Purchases">مشترياتي</a><a href="#requests"><span data-en="Requests">طلباتي</span><em class="num" id="requestsBadge" hidden></em></a><a href="#security" data-en="Profile">ملفي</a>
+      </div></nav>
       <div class="wrap dash">
-        <div class="tally" id="homeTally"></div>
-        <div class="two">
-          <div class="col">
-            <section class="redeem">
-              <form id="centralRedeemForm"><label for="centralActivationCode"><b data-en="Have a code? Open its door">معك كود؟ افتح به بابه</b><span data-en="It starts with SARH. We find its app for you.">يبدأ بـ SARH، ونعرف نظامه وحدنا.</span></label>
-                <input class="inp" id="centralActivationCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" dir="ltr" placeholder="SARH-XXXX-XXXX-XXXX-XXXX" required><button class="btn light" type="submit" data-en="Activate">فعّل</button></form>
-              <p class="say" id="centralLicenseStatus" role="status" aria-live="polite"></p>
-            </section>
-            <section class="tip-day" id="homeTip"></section>
-            <section><div class="sec-head"><h2 data-en="My orders">طلباتي</h2><button class="link" type="button" id="refreshAccountBtn" data-en="Refresh">تحديث</button></div><div id="accountOrders" aria-live="polite"></div></section>
-            <section class="offer" id="homeBundle" hidden></section>
-            <section><h2 data-en="Your journey">رحلتك مع صَرح</h2><div id="homeJourney"></div><div id="centralLicenseEvents" hidden></div></section>
+        <div class="pane" id="pane-today">
+          <section class="news" id="homeNews" hidden></section>
+          <section class="sum" id="homeTally"></section>
+          <div class="two">
+            <div class="col"><section class="tip-day" id="homeTip"></section><section class="offer" id="homeBundle" hidden></section><section><h2 data-en="Your journey">رحلتك مع صَرح</h2><div id="homeJourney"></div><div id="centralLicenseEvents" hidden></div></section></div>
+            <aside class="col"><section class="card-me" id="homeSteps" hidden></section><section class="card-me ask-me"><h2 data-en="Need a hand?">تحتاج مساعدة؟</h2><p class="sub" data-en="The assistant can lock a licence, replace a code, or follow your request.">المساعد يوقف ترخيصاً، ويطلب كوداً بديلاً، ويتابع طلبك.</p><button class="btn wide" type="button" data-bot-open data-en="Ask Sarh">اسأل صَرح</button></section></aside>
           </div>
-          <aside class="col">
+        </div>
+        <div class="pane" id="pane-purchases" hidden>
+          <section class="redeem">
+            <form id="centralRedeemForm"><label for="centralActivationCode"><b data-en="Have a code? Open its door">معك كود؟ افتح به بابه</b><span data-en="It starts with SARH. We find its app for you.">يبدأ بـ SARH، ونعرف نظامه وحدنا.</span></label>
+              <input class="inp" id="centralActivationCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="64" dir="ltr" placeholder="SARH-XXXX-XXXX-XXXX-XXXX" required><button class="btn light" type="submit" data-en="Activate">فعّل</button></form>
+            <p class="say" id="centralLicenseStatus" role="status" aria-live="polite"></p>
+          </section>
+          <section><div class="sec-head"><h2 data-en="My apps and codes">تطبيقاتي وأكوادها</h2><button class="link" type="button" id="refreshAccountBtn" data-en="Refresh">تحديث</button></div><div class="tickets" id="accountCodes" aria-live="polite"></div></section>
+          <section><h2 data-en="Orders">طلبات الشراء</h2><div id="accountOrders" aria-live="polite"></div></section>
+        </div>
+        <div class="pane" id="pane-requests" hidden><div id="supportNew"></div><section><h2 data-en="My requests">طلباتي</h2><div id="supportList" aria-live="polite"></div></section></div>
+        <div class="pane" id="pane-security" hidden>
+          <div class="two even">
             <section class="card-me">
               <div class="me-top"><span class="face" id="accountFace" aria-hidden="true"></span><div><b id="cardName"></b><small id="accountIdentityDisplay" dir="ltr"></small></div></div>
               <form id="nameForm" hidden><label class="field"><span data-en="Your name">اسمك</span><input id="accountUsername" autocomplete="name" minlength="2" maxlength="60" required></label><div class="row"><button class="btn sm" type="submit" id="saveNameBtn" data-en="Save">حفظ</button><button class="link" type="button" id="cancelName" data-en="Cancel">إلغاء</button></div></form>
               <dl id="accountFacts"></dl>
-              <div class="me-links"><button class="link" type="button" id="editName" data-en="Edit my name">تعديل الاسم</button><button class="link" type="button" id="linkMihwarBtn" hidden data-en="Link my Mihwer account">ربط حساب مِحوَر</button><a class="link" href="contact.html" data-en="Message us">راسل الإدارة</a><a class="link" href="help.html" data-en="Help">المساعدة</a></div>
+              <div class="me-links"><button class="link" type="button" id="editName" data-en="Edit my name">تعديل الاسم</button><button class="link" type="button" id="linkMihwarBtn" hidden data-en="Link my Mihwer account">ربط حساب مِحوَر</button></div>
               <button class="btn line wide" type="button" id="signOutBtn" data-en="Sign out">تسجيل الخروج</button>
             </section>
-            <section class="card-me" id="homeWeek"></section>
-            <section class="card-me" id="homeSteps" hidden></section>
-          </aside>
+            <section class="guard" id="securityActions"></section>
+          </div>
+          <section id="policyList" hidden></section>
         </div>
       </div>
     </div>
@@ -95,6 +105,8 @@
   <script src="sarh-track.js" defer></script>
   <script src="site.js" defer></script>
   <script src="store-cart.js" defer></script>
+  <script src="account-support.js" defer></script>
+  <script src="assistant-agent.js" defer></script>
   <script src="assistant.js" defer></script>
   <script src="account-licensing.js" defer></script>
   <script src="account-home.js" defer></script>

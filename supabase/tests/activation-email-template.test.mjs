@@ -1,37 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildActivationEmail } from "../functions/_shared/activation-email-template.ts";
+import { activationCard, noteCard } from "../functions/_shared/mail-card.ts";
 
-const sample = {
-  product: "خِزانة",
-  orderId: "order-123",
-  code: "SARH-ABCD-1234",
-  guideUrl: "https://sarh.example/products/khizana.html",
-  accountUrl: "https://sarh.example/account.html",
-};
+const base = { app: { slug: "khizana", name: "خِزانة", accent: "#0f4a3a" }, code: "SARH-ABCD-1234-EFGH-5678", orderId: "0a1b2c3d-order", site: "https://sarh.example/" };
 
-test("activation email keeps the plain-text fallback complete", () => {
-  const message = buildActivationEmail(sample);
-  assert.match(message.text, /المنتج: خِزانة/);
-  assert.match(message.text, /SARH-ABCD-1234/);
-  assert.match(message.text, /https:\/\/sarh\.example\/products\/khizana\.html/);
+test("activation card welcomes the buyer, with the code in both parts", () => {
+  const m = activationCard(base);
+  assert.match(m.subject, /خِزانة/); assert.match(m.html, /dir="rtl"/); assert.match(m.html, /أهلاً بك في خِزانة/);
+  for (const part of [m.text, m.html]) { assert.ok(part.includes(base.code)); assert.ok(part.includes("https://sarh.example/account.html#purchases")); }
 });
-
-test("activation email renders an RTL html message with the code and links", () => {
-  const message = buildActivationEmail(sample);
-  assert.match(message.html, /dir="rtl"/);
-  assert.match(message.html, /SARH-ABCD-1234/);
-  assert.match(message.html, /https:\/\/sarh\.example\/account\.html/);
-  assert.match(message.subject, /خِزانة/);
+test("replacement card says the old code is cancelled", () => {
+  const m = activationCard({ ...base, replaced: true });
+  assert.match(m.subject, /الجديد/); assert.match(m.text, /أُلغي/);
 });
-
-test("activation email escapes untrusted values", () => {
-  const message = buildActivationEmail({
-    ...sample,
-    product: "<script>alert(1)</script>",
-    code: "\"><img src=x onerror=alert(1)>",
-  });
-  assert.doesNotMatch(message.html, /<script>alert\(1\)<\/script>/);
-  assert.match(message.html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.doesNotMatch(message.html, /<img src=x/);
+test("a product added from the admin gets the general card", () => {
+  const m = activationCard({ ...base, app: { slug: "constructor", name: "كتاب النحو", kind: "book", accent: "red" } });
+  assert.match(m.html, /assets\/mail\/sarh\.jpg/); assert.match(m.html, /#24408e/); assert.match(m.text, /نزّل نسختك/);
+});
+test("cards escape untrusted values", () => {
+  const evil = '<img src=x onerror="1">';
+  assert.ok(!activationCard({ ...base, app: { slug: "x", name: evil } }).html.includes("<img src=x"));
+  assert.ok(!noteCard({ subject: "s", title: evil, body: `${evil}\nسطر`, site: base.site }).html.includes("<img src=x"));
 });

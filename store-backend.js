@@ -371,17 +371,17 @@
     return data;
   }
 
-  async function functionRequest(name, payload = {}) {
+  async function functionRequest(name, payload = {}, signedIn = true) {
     const api = client();
     const { data: sessionData, error: sessionError } = await api.auth.getSession();
     if (sessionError) throw sessionError;
-    if (!sessionData.session) throw new Error(t("auth.signInFirst", "سجّل الدخول أولاً."));
+    if (!sessionData.session && signedIn) throw new Error(t("auth.signInFirst", "سجّل الدخول أولاً."));
     // fetch مباشر: مكتبة Supabase تضيف ترويسة x-client-info، ولا تسمح بها الوظائف فيرفض المتصفح الطلب.
     let response;
     try {
       response = await fetch(`${config.supabaseUrl}/functions/v1/${name}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", apikey: config.supabaseAnonKey, Authorization: `Bearer ${sessionData.session.access_token}` },
+        headers: { "Content-Type": "application/json", apikey: config.supabaseAnonKey, Authorization: `Bearer ${sessionData.session?.access_token || config.supabaseAnonKey}` },
         body: JSON.stringify(payload),
       });
     } catch {
@@ -577,6 +577,33 @@
   }, true);
   const adminCodes = (slug = null) => rpc("sarh_admin_codes", { p_product: slug, p_limit: 500 }, true);
   const adminSetCode = (id, disabled) => rpc("sarh_admin_set_code", { p_id: id, p_disabled: disabled === true }, true);
+  /* طلبات العملاء والسياسات */
+  /* إن لم تُحدّث القاعدة بعد يصل الطلب إلى الإدارة رسالةً، ولا يُقال إن شيئاً أُوقف */
+  const missing = (error) => error?.code === "PGRST202" || error?.code === "42883";
+  async function asMessage(name, contact, lines, product) { const m = await sendContactMessage({ name: name || "عميل", contact, topic: "activation", message: lines.filter(Boolean).join("\n").slice(0, 2000), product }); return { id: null, reference: m.reference, viaMessage: true }; }
+  const KINDS = { code: "طلب استبدال كود", email: "طلب تغيير بريد", question: "رسالة من حساب" }, REASONS = { phone_lost: "السبب: ضاع الهاتف أو سُرق", code_leaked: "السبب: وصل الكود لغيره", device_changed: "السبب: غيّر جهازه", email_stolen: "السبب: سُرق البريد" };
+  const openRequest = async (q) => { try { return await sendRequest(q); } catch (error) { if (!missing(error)) throw error; const user = (await currentUser())?.user; return asMessage(user?.user_metadata?.username || user?.user_metadata?.full_name, user?.email || "", [KINDS[q.kind], REASONS[q.reason], q.newEmail && `البريد الجديد: ${q.newEmail}`, q.freeze && "يطلب إيقاف الترخيص فوراً.", q.message], q.product); } };
+  const sendRequest = (q) => rpc("sarh_request_open", { p_kind: q.kind, p_reason: q.reason || "other", p_product: q.product || null, p_new_email: q.newEmail || null, p_message: q.message || null, p_freeze: q.freeze === true }, true);
+  const myRequests = () => rpc("sarh_my_requests", {}, true).catch((error) => { if (missing(error)) return []; throw error; });
+  const replyRequest = (id, body) => rpc("sarh_request_reply", { p_id: id, p_body: String(body || "") }, true);
+  const cancelRequest = (id) => rpc("sarh_request_cancel", { p_id: id }, true);
+  const requestsSeen = () => rpc("sarh_requests_seen", {}, true);
+  const codeRetired = (code) => rpc("sarh_code_retired", { p_code: String(code || "") }, true);
+  const getPolicies = (product = null) => rpc("get_policies", { p_product: product }).catch((error) => { if (missing(error)) return []; throw error; });
+  const support = (action, payload = {}) => functionRequest("sarh-support", { action, ...payload });
+  /* إشعار الإدارة بالبريد إضافة، فلا يُفشل الطلب إن تعذّر */
+  const notifyRequest = (id) => !id ? Promise.resolve() : support("notify", { id }).catch((error) => console.info("تعذّر إشعار البريد.", error?.message || ""));
+  const recoverAccount = (q) => sendRecovery(q).catch((error) => { if (!missing(error)) throw error; return asMessage(q.name, q.newEmail, ["طلب استعادة حساب", `البريد القديم: ${q.oldEmail}`, q.order && `رقم الطلب: ${q.order}`, q.tail && `آخر الكود: ${q.tail}`, q.message]); });
+  const sendRecovery = (q) => rpc("sarh_recovery_open", { p_old_email: q.oldEmail, p_new_email: q.newEmail, p_name: q.name, p_order: q.order || null, p_code_tail: q.tail || null, p_message: q.message || null });
+  const confirmEmail = (token) => functionRequest("sarh-support", { action: "confirm-email", token }, false);
+  /* هل يستطيع هذا الجهاز الوصول إلى تطبيق؟ لا نقرأ شيئاً من الرد. */
+  const reach = async (url) => { const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000); try { await fetch(url, { mode: "no-cors", cache: "no-store", signal: stop.signal }); return true; } catch { return false; } finally { clearTimeout(timer); } };
+  const signOutEverywhere = async () => { const { error } = await client().auth.signOut({ scope: "global" }); if (error) throw error; };
+  const adminRequests = () => rpc("sarh_admin_requests", {}, true);
+  const adminCustomer = (email) => rpc("sarh_admin_customer", { p_email: email }, true);
+  const adminFreeze = (email, product, on) => rpc("sarh_admin_freeze", { p_email: email, p_product: product, p_on: on === true }, true);
+  const adminPolicies = () => rpc("sarh_admin_policies", {}, true);
+  const adminSavePolicy = (p) => rpc("sarh_admin_save_policy", { p_product: p.product, p_kind: p.kind, p_body: p.body, p_note: p.note || "", p_published: p.published !== false }, true);
   const adminOrders = (slug = null) => rpc("sarh_admin_orders", { p_product: slug, p_limit: 200 }, true);
   const adminMessages = (slug = null) => rpc("sarh_admin_messages", { p_status: null, p_product: slug }, true);
   const adminUpdateMessage = (id, status, note = null) => rpc("sarh_admin_update_message", { p_id: id, p_status: status, p_note: note }, true);
@@ -717,6 +744,8 @@
     reviewRefundRequest,
     completeRefundRequest,
     getStoreCatalog, sendContactMessage, logAssistantGap, redeemCode, bookLink,
+    openRequest, myRequests, replyRequest, cancelRequest, requestsSeen, codeRetired, getPolicies, support, notifyRequest, recoverAccount, confirmEmail, signOutEverywhere, reach,
+    adminRequests, adminCustomer, adminFreeze, adminPolicies, adminSavePolicy,
     adminOverview, adminAppStats, adminCatalog, adminSaveItem, adminSaveSale, adminGenerateCodes, adminCodes, adminSetCode,
     adminOrders, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
     getPlatformProducts,
