@@ -724,6 +724,13 @@
     validateCoupon,
     createCheckout,
     getMyAccount, updateUsername,
+    // إثبات الجلسة لتطبيق من تطبيقات صَرح يسأل خادم التراخيص عن صاحبها. لا يُرسل إلا إلى عنوان التطبيق المضبوط.
+    sessionProof: async () => {
+      const { data, error } = await client().auth.getSession();
+      if (error) throw error;
+      if (!data.session?.access_token) throw new Error(t("auth.signInFirst", "سجّل الدخول أولاً."));
+      return data.session.access_token;
+    },
     licenseRequest: (action, payload = {}) => functionRequest("sarh-licensing", { ...payload, action }),
     resendActivationEmail,
     getActivationEmailStatuses,

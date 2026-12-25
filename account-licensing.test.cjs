@@ -69,3 +69,26 @@ for (const timing of [
     assert.equal(timers.length, 0);
   });
 }
+
+test("ربط محور يرسل إثبات الجلسة إلى عنوان محور وحده ويقبل الرد من نافذته فقط", async () => {
+  const handlers = {}, sent = [], ticks = [], elements = new Map(), listeners = {};
+  const element = (id) => ({ dataset: {}, children: [], value: "", append() {}, replaceChildren() {}, addEventListener(type, fn) { handlers[id + type] = fn; } });
+  const document = { getElementById(id) { if (!elements.has(id)) elements.set(id, element(id)); return elements.get(id); }, createElement: element };
+  const popup = { closed: false, close() { this.closed = true; }, location: { replace(url) { this.url = url; } }, postMessage(data, origin) { sent.push([data, origin]); } };
+  const window = { document, performance: { now: () => 0 }, open: () => popup, addEventListener(type, fn) { listeners[type] = fn; },
+    SarhStore: { sessionProof: async () => "a.b.c", getProductUrl: () => "https://mihwer.test.invalid/", licenseRequest: async () => ({ products: [], events: [] }) } };
+  const context = vm.createContext({ window, document, URL, setTimeout() {}, clearTimeout() {}, setInterval(fn) { ticks.push(fn); return 1; }, clearInterval() {} });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "account-licensing.js"), "utf8"), context);
+  await window.SarhLicensingUI.load("u1");
+  handlers.linkMihwarBtnclick({ currentTarget: elements.get("linkMihwarBtn") });
+  await new Promise((r) => setTimeout(r, 5));
+  ticks[0]();
+  assert.equal(popup.location.url, "https://mihwer.test.invalid/sarh-link.html");
+  assert.deepEqual(JSON.parse(JSON.stringify(sent)), [[{ type: "sarh:session", token: "a.b.c" }, "https://mihwer.test.invalid"]]);
+  const before = elements.get("centralLicenseStatus").textContent;
+  listeners.message({ origin: "https://evil.invalid", source: popup, data: { type: "mihwer:linked", licence: "lifetime" } });
+  assert.equal(elements.get("centralLicenseStatus").textContent, before);
+  listeners.message({ origin: "https://mihwer.test.invalid", source: popup, data: { type: "mihwer:linked", licence: "lifetime" } });
+  assert.match(elements.get("centralLicenseStatus").textContent, /مفعّل لك/);
+  assert.equal(popup.closed, false);
+});
