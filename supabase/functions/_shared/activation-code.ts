@@ -1,3 +1,5 @@
+import { serviceClient } from "./supabase.ts";
+
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const textEncoder = new TextEncoder();
 
@@ -35,12 +37,21 @@ export async function hashActivationCode(code: string): Promise<string> {
   return bytesToHex(new Uint8Array(digest));
 }
 
-async function encryptionKey(): Promise<CryptoKey> {
-  const encoded = Deno.env.get("STORE_CODE_ENCRYPTION_KEY");
-  if (!encoded) throw new Error("Missing server configuration: STORE_CODE_ENCRYPTION_KEY");
+/* المفتاح من البيئة إن وُضع، وإلا من Supabase Vault حيث تولّده القاعدة ولا يراه أحد. */
+let cached: Promise<CryptoKey> | null = null;
+async function readKey(): Promise<CryptoKey> {
+  let encoded = Deno.env.get("STORE_CODE_ENCRYPTION_KEY");
+  if (!encoded) {
+    const { data, error } = await serviceClient().rpc("sarh_support_code_key");
+    if (error || typeof data !== "string") throw new Error("Missing code encryption key");
+    encoded = data;
+  }
   const bytes = fromBase64(encoded);
-  if (bytes.length !== 32) throw new Error("STORE_CODE_ENCRYPTION_KEY must decode to 32 bytes.");
+  if (bytes.length !== 32) throw new Error("Code encryption key must decode to 32 bytes.");
   return crypto.subtle.importKey("raw", copyBuffer(bytes), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+function encryptionKey(): Promise<CryptoKey> {
+  return cached ??= readKey().catch((error) => { cached = null; throw error; });
 }
 
 export async function assertActivationEncryptionConfigured(): Promise<void> {
