@@ -203,6 +203,8 @@
     }
     for (let i = items.length - 1; i >= 0; i--) if (!seen.has(items[i].slug)) items.splice(i, 1);
     items.sort((a, b) => a.order - b.order);
+    window.SarhCatalog.live = true; // من هنا الأسعار أسعار الإدارة
+    if (typeof document !== "undefined") document.documentElement.classList.add("priced");
   }
 
   const BUNDLE_SIZE = items.filter((item) => item.bundle).length;
@@ -215,7 +217,8 @@
     const chosen = [...new Set(slugs)].map(get).filter((item) => item?.buyable);
     const inBundle = items.filter((item) => item.bundle && item.buyable);
     const picked = chosen.filter((item) => item.bundle);
-    const complete = inBundle.length === BUNDLE_SIZE && picked.length === BUNDLE_SIZE;
+    const cheaper = inBundle.length === BUNDLE_SIZE && bundle.final < inBundle.reduce((total, item) => total + (item.final || 0), 0);
+    const complete = cheaper && picked.length === BUNDLE_SIZE;
     const rest = chosen.filter((item) => !item.bundle);
     const sum = (list, key) => list.reduce((total, item) => total + (item[key] || 0), 0);
     const list = sum(chosen, "price");
@@ -224,7 +227,7 @@
     return {
       items: chosen, complete, list, subtotal, saving: Math.max(0, list - subtotal), missing,
       /* إضافة ما تبقى من الباقة لا تكلف إلا هذا الفرق */
-      upgrade: !complete && inBundle.length === BUNDLE_SIZE && picked.length >= 2 ? bundle.final - sum(picked, "final") : null,
+      upgrade: cheaper && !complete && picked.length >= 2 ? bundle.final - sum(picked, "final") : null,
       payload: complete ? ["bundle", ...rest.map((item) => item.slug)] : chosen.map((item) => item.slug),
     };
   }

@@ -76,7 +76,7 @@
       el("li", { class: "tot" }, el("span", { text: t("مجموعها منفردة", "Bought separately") }), el("s", { class: "num", text: money(list) })));
     $("bundlePrice").textContent = money(C.bundle.final);
     $("bundleSave").textContent = t(`توفّر ${money(list - C.bundle.final)}`, `You save ${money(list - C.bundle.final)}`);
-    $("bundle").hidden = parts.length < 2;
+    $("bundle").hidden = parts.length < 2 || parts.reduce((sum, item) => sum + item.final, 0) <= C.bundle.final; // لا نعرض باقة أغلى من أنظمتها
   }
   $("takeBundle").addEventListener("click", () => window.SarhCart.addBundle());
 

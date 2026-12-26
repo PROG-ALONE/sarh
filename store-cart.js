@@ -84,12 +84,14 @@
     if (!user) { location.assign(`${base}account.html?return=index.html`); return; }
     busy = true; render();
     try {
+      const before = q.subtotal; C.merge(await window.SarhStore.getStoreCatalog()); const now = C.quote(slugs);
+      if (now.subtotal !== before || now.payload.join() !== q.payload.join()) { coupon = null; toast(t(`تغيّر السعر من ${money(before)} إلى ${money(now.subtotal)}. راجع سلتك ثم أكمل.`, `The price changed from ${money(before)} to ${money(now.subtotal)}. Review your cart, then continue.`)); return; }
       // مفتاح الطلب يخص هذه السلة وحدها: إن تغيّرت الأنظمة أو كود الخصم أو المجموع بدأ طلب جديد بمبلغه الصحيح.
       const cart = [...q.payload].sort().join(",") + "|" + (applied?.code || "") + "|" + (applied ? applied.total_iqd : q.subtotal);
       let saved = null; try { saved = JSON.parse(sessionStorage.getItem("sarh-checkout-request")); } catch { /* صيغة قديمة */ }
       const key = saved?.cart === cart && saved.key ? saved.key : crypto.randomUUID();
       sessionStorage.setItem("sarh-checkout-request", JSON.stringify({ cart, key }));
-      const order = await window.SarhStore.createCheckout(q.payload, applied?.code || "", key);
+      const order = await window.SarhStore.createCheckout(q.payload, applied?.code || "", key, applied ? applied.total_iqd : q.subtotal);
       const url = new URL(order.checkoutUrl);
       if (url.protocol !== "https:" || url.hostname !== "checkout.thewayl.com") throw new Error(t("وصل رابط دفع غير موثوق فلم نفتحه.", "Received an untrusted payment link; it was not opened."));
       location.assign(url.href);

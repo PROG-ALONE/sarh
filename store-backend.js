@@ -404,7 +404,7 @@
     }
   }
 
-  async function createCheckout(productSlugs, couponCode, idempotencyKey) {
+  async function createCheckout(productSlugs, couponCode, idempotencyKey, expectedTotal) {
     if (!isCheckoutEnabled()) throw new Error("الدفع غير مفعّل حتى اكتمال إعداد Wayl والتحقق منه.");
     if (!Array.isArray(productSlugs) || productSlugs.length < 1 || productSlugs.length > 20) {
       throw new Error("اختر من منتج إلى 20 منتجاً.");
@@ -416,6 +416,7 @@
       products: productSlugs,
       couponCode: String(couponCode || "").trim(),
       idempotencyKey,
+      ...(Number.isInteger(expectedTotal) ? { expectedTotal } : {}),
     });
   }
 

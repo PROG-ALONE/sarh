@@ -30,8 +30,8 @@
   const say = (label, text = label) => ({ label, say: text });
   const act = (label, action, value) => ({ label, action, value });
   const page = (item) => C.pageOf(item);
-  const priceText = (item) => !item.price ? `سعر ${item.name} لم يُعلن بعد.` : item.final < item.price ? `سعر ${item.name} الآن ${money(item.final)} بدل ${money(item.price)}، دفعة واحدة بلا اشتراك.` : `سعر ${item.name} ${money(item.price)}، دفعة واحدة بلا اشتراك.`;
-  const bundleText = () => { const five = C.items.filter((x) => x.bundle), sum = five.reduce((a, x) => a + (x.price || 0), 0); return `الباقة الكاملة ${money(C.bundle.final)} وتشمل ${five.map((x) => x.name).join(" و")}. مجموعها منفردة ${money(sum)}، فتوفّر ${money(sum - C.bundle.final)}.`; };
+  const priceText = (item) => !C.live ? "لم تصلني الأسعار الآن. تجد السعر في صفحة النظام." : !item.price ? `سعر ${item.name} لم يُعلن بعد.` : item.final < item.price ? `سعر ${item.name} الآن ${money(item.final)} بدل ${money(item.price)}، دفعة واحدة بلا اشتراك.` : `سعر ${item.name} ${money(item.price)}، دفعة واحدة بلا اشتراك.`;
+  const bundleText = () => { if (!C.live) return "لم تصلني الأسعار الآن. تجد سعر الباقة في الصفحة الرئيسية."; const five = C.items.filter((x) => x.bundle), sum = five.reduce((a, x) => a + (x.price || 0), 0); if (sum <= C.bundle.final) return `الباقة الكاملة ${money(C.bundle.final)} وتشمل ${five.map((x) => x.name).join(" و")}.`; return `الباقة الكاملة ${money(C.bundle.final)} وتشمل ${five.map((x) => x.name).join(" و")}. مجموعها منفردة ${money(sum)}، فتوفّر ${money(sum - C.bundle.final)}.`; };
   const productChips = (item) => [...(item.buyable ? [act("أضفه إلى السلة", "add", item.slug)] : []), go(`صفحة ${item.name}`, page(item)), say("كم سعره؟", `كم سعر ${item.name}`), say("لمن يناسب؟", `لمن يناسب ${item.name}`)];
 
   /* النوايا: كلمات قوية وكلمات مساندة */

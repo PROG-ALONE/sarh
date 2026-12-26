@@ -237,3 +237,6 @@ body[data-page="contact"] .bot-fab{display:none}@media(max-width:820px){.iga{ord
 .walk-doors a.on,.walk-doors a:hover{background:#14245c;border-color:#e6c679;color:#fff}.walk-ctl{position:absolute;inset-block-end:16px;inset-inline-end:16px;z-index:2;min-height:40px;padding:6px 16px;border:0;border-radius:10px;background:rgba(8,15,44,.72);color:#fff;font:600 15px var(--body,inherit);cursor:pointer}
 @media(max-width:820px){.walk-doors{grid-template-columns:1fr;padding:12px var(--gap) 26px;gap:0}.walk-doors a{display:flex;align-items:baseline;gap:12px;text-align:start;padding:13px 12px;border-top:0;border-inline-start:3px solid transparent}.walk-doors small{flex:1}}
 @media(prefers-reduced-motion:reduce){.walk-doors a{transition:none}}
+
+/* السعر لا يظهر قبل أن يصل من الإدارة */
+html:not(.priced) :is(.price b,.price s,#bundlePrice,#bundleSave,#sum .num,.cartline .num div,.cartline .num s,.kv .num,.buybar>b,a.item>.num,.hint p){color:transparent!important;text-decoration:none;border-radius:8px;background:color-mix(in srgb,var(--muted) 16%,transparent)}

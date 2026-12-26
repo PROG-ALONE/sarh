@@ -110,6 +110,7 @@
   window.SarhUI = { el, icon, t, lang, base, src, money, nameOf, taglineOf, vars, priceNode, toast };
 
   /* الكتالوج الحي: إن لم تصل القاعدة تبقى البيانات المدمجة. */
+  if (!window.SarhStore?.isConfigured?.()) { C.live = true; document.documentElement.classList.add("priced"); } // معاينة بلا قاعدة
   window.SarhReady = (async () => {
     if (window.SarhStore?.isConfigured()) {
       try {

@@ -8,7 +8,7 @@ const sql = read("supabase/migrations/202612240002_platform_growth.sql");
 test("store prices match the catalog, the product pages and the database", () => {
   for (const [slug, price] of Object.entries(prices)) {
     const item = C.get(slug); assert.equal(item.price, price, slug);
-    assert.ok(read(C.pageOf(item)).includes(`data-price="${price}"`), `product page price for ${slug}`);
+    assert.ok(!read(C.pageOf(item)).includes(price.toLocaleString("en-US")) && !read(C.pageOf(item)).includes(`"price":`), `no fixed price is written in the page of ${slug}`);
   }
   assert.match(sql, /65000/, "database price for kurras");
   assert.equal(C.bundle.price, 115000); assert.deepEqual(C.items.filter((i) => i.bundle).map((i) => i.slug).sort(), Object.keys(prices).sort());
@@ -75,4 +75,11 @@ test("server functions are granted the tables they read, and nothing for visitor
   const files = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
   for (const [, table] of files.matchAll(/\.from\("([a-z_]+)"\)/g)) assert.ok(sql.includes(`public.${table}`), `service_role needs ${table}`);
   assert.ok(!/to (anon|authenticated|public)\b/.test(sql));
+});
+
+test("prices come from the admin: a new price reaches the cart, and a dearer bundle is never forced", () => {
+  const rows = (over = {}) => [...C.items.map((i) => ({ slug: i.slug, price_iqd: i.price, final_price_iqd: over[i.slug] ?? i.price, buyable: !!i.price })), { slug: "bundle", price_iqd: 115000, final_price_iqd: 115000 }], four = Object.keys(prices);
+  const real = rows(); assert.notEqual(C.live, true); C.merge(rows({ khizana: 50000 })); assert.equal(C.live, true); assert.equal(C.quote(["khizana"]).subtotal, 50000);
+  C.merge(rows({ khizana: 20000, myschool: 20000 })); const q = C.quote(four); assert.equal(q.subtotal, 92500); assert.ok(!q.payload.includes("bundle")); assert.equal(C.quote(four.slice(0, 3)).upgrade, null);
+  C.merge(real); assert.equal(C.quote(four).subtotal, 115000);
 });

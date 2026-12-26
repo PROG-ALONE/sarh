@@ -83,6 +83,8 @@
     return slot;
   }
 
+  /* السعر لمحركات البحث يأتي من القاعدة أيضاً */
+  document.addEventListener("sarh:catalog", () => { const item = C.get(slug), node = document.querySelector('script[type="application/ld+json"]'); if (!item?.buyable || !node) return; try { node.textContent = JSON.stringify({ ...JSON.parse(node.textContent), offers: { "@type": "Offer", price: item.final, priceCurrency: "IQD" } }); } catch { /* بلا بيانات */ } });
   if (C.get(slug)) render(); else window.SarhReady.then(render);
   document.addEventListener("sarh:catalog", render);
   if (C.get(slug)) window.SarhTrack?.(slug, "view"); else window.SarhReady.then(() => C.get(slug) && window.SarhTrack?.(slug, "view"));

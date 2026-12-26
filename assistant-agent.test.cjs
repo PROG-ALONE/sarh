@@ -1,6 +1,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), vm = require("node:vm"), path = require("node:path");
 const ctx = vm.createContext({ window: {}, console, navigator: { userAgent: "" } }); ctx.window.window = ctx.window;
 for (const f of ["catalog.js", "assistant-agent.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), Object.assign(ctx, ctx.window));
+ctx.window.SarhCatalog.live = true;
 const { match } = ctx.window.SarhAgent, norm = (s) => s.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 for (const [q, want] of [
   ["انسرق هاتفي", "phone"], ["ضاع موبايلي شسوي", "phone"], ["سُرق جهازي اليوم", "phone"], ["انسرق حسابي", "hacked"], ["حسابي مخترق", "hacked"], ["انسرق ايميلي", "mail"], ["ما اقدر ادخل على بريدي", "mail"],

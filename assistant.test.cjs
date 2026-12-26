@@ -2,6 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
 const context = vm.createContext({ window: {}, URL, console });
 for (const file of ["catalog.js", "assistant.js"]) vm.runInContext(fs.readFileSync(path.join(__dirname, file), "utf8"), context);
+(context.window.SarhCatalog).live = true; // كأن أسعار الإدارة وصلت
 const { answer } = context.window.SarhAssistant;
 const cases = [
   ["كم سعر خزانة؟", "price", "khizana"], ["بيش كراس", "price", "myschool"], ["كم سعر درب", "price", "myschool"], ["شكد سعر الباقه", "bundle"], ["كم الاسعار", "price"], ["how much is khizana", "price", "khizana"],

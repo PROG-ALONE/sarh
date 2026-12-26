@@ -73,6 +73,10 @@ Deno.serve(async (request) => {
   if (!Array.isArray(products) || !products.every((slug) => typeof slug === "string")) {
     return jsonResponse(request, { error: "اختر منتجات صالحة." }, 400);
   }
+  const expectedTotal = body.expectedTotal;
+  if (expectedTotal !== undefined && !Number.isInteger(expectedTotal)) {
+    return jsonResponse(request, { error: "بيانات الطلب غير صالحة." }, 400);
+  }
   if (typeof idempotencyKey !== "string" ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
     return jsonResponse(request, { error: "تعذّر بدء جلسة الدفع؛ أعد المحاولة." }, 400);
@@ -130,6 +134,11 @@ Deno.serve(async (request) => {
   if (typeof order.reference_id !== "string" || typeof order.total_iqd !== "number" ||
       !Array.isArray(order.items)) {
     return jsonResponse(request, { error: "تعذّر قراءة بيانات الطلب المحفوظ." }, 500);
+  }
+  // المبلغ دائماً من سعر الإدارة في القاعدة. ما رآه المشتري للمقارنة فقط: إن اختلف لا نفتح دفعاً بمبلغ لم يره.
+  if (expectedTotal !== undefined && expectedTotal !== order.total_iqd) {
+    if (!order.checkout_url) await service.rpc("cancel_store_order", { p_order_id: String(order.id), p_reason: "cancelled" });
+    return jsonResponse(request, { error: "تغيّر السعر. راجع سلتك ثم أكمل.", code: "price_changed", total: order.total_iqd }, 409);
   }
 
   try {

@@ -7,7 +7,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const page = (item, b) => {
   const title = item ? `${item.name} | صَرح` : "صَرح"; const text = item ? item.description : "منتج من صَرح.";
   const url = item && `https://sarh-site.vercel.app/products/${item.page || item.slug}.html`;
-  const ld = item?.price && { "@context": "https://schema.org", "@type": "SoftwareApplication", name: item.name, applicationCategory: "WebApplication", operatingSystem: "Web", description: item.description, offers: { "@type": "Offer", price: item.price, priceCurrency: "IQD", availability: "https://schema.org/PreOrder" } };
+  const ld = item?.price && { "@context": "https://schema.org", "@type": "SoftwareApplication", name: item.name, applicationCategory: "WebApplication", operatingSystem: "Web", description: item.description };
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -28,7 +28,7 @@ const page = (item, b) => {
   <main>${item ? `
     <section class="sec"><div class="wrap">
       <h1>${esc(item.name)}</h1><p class="lead">${esc(item.description)}</p>
-      <p>${item.price ? `<span data-price="${item.price}">${item.price.toLocaleString("en-US")} د.ع</span>، دفعة واحدة` : "السعر يُعلن لاحقاً"}</p>
+      <p>${item.price ? "دفعة واحدة، بلا اشتراك. السعر الحالي يظهر بعد تحميل الصفحة." : "السعر يُعلن لاحقاً"}</p>
       <ul>${item.features.map((f) => `<li><strong>${esc(f.title)}</strong>: ${esc(f.text)}</li>`).join("")}</ul>
       <p><a href="${b}index.html#systems">كل الأنظمة</a>، <a href="${b}help.html">المساعدة</a></p>
     </div></section>
