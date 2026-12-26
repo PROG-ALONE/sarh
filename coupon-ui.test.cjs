@@ -15,7 +15,7 @@ async function harness(hash, over = {}) {
     getAdminCoupons: async () => [coupon()], getCouponEvents: async () => [{ code: "EID10", action: "created", created_at: "2026-12-01T10:00:00Z" }], adminCodes: async () => [],
     saveAdminCoupon: async (p) => { saved.push(p); return { code: p.p_code, action: "updated" }; }, ...over };
   w.SarhStore = store;
-  for (const f of ["catalog.js", "site.js", "admin.js"]) w.eval(read(f));
+  for (const f of ["catalog.js", "site.js", "admin-reports.js", "admin.js"]) w.eval(read(f));
   await settle();
   const button = (text, root = w.document) => [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
   return { w, d: w.document, saved, store, button };
@@ -72,4 +72,11 @@ test("before the database update the owner is sent to the previous dashboards", 
   const { d } = await harness("overview", { adminCatalog: async () => { throw new Error("Could not find the function public.sarh_admin_catalog without parameters in the schema cache"); } });
   assert.match(d.getElementById("status").textContent, /تنتظر تحديث قاعدة البيانات/); assert.equal(d.getElementById("view").hidden, true);
   for (const f of ["admin-classic.html", "platform-admin-classic.html"]) { assert.ok(d.querySelector(`#gatekeeper a[href="${f}"]`), f); assert.ok(fs.existsSync(path.join(__dirname, f)), f); }
+});
+
+test("a report shows real zeros as such, for all apps and for one", async () => {
+  const day = (i) => new Date(Date.UTC(2026, 11, 26) - i * 864e5).toISOString().slice(0, 10), series = (d) => Array.from({ length: d }, (_, i) => ({ day: day(d - 1 - i), visitors: 0, active: 0, revenue: 0, orders: 0, views: 0, installs: 0 }));
+  const over = { adminOverview: async (d) => ({ totals: { revenue_iqd: 0, orders_paid: 0, visitors: 0, accounts: 3, accounts_new: 0, licenses: 0, active_devices: 0 }, series: series(d), products: [{ slug: "khizana", name: "خِزانة", status: "published", revenue_iqd: 0, views: 0, sold: 0, active_devices: 0, installs: 0 }] }), adminAppStats: async (_p, d) => ({ series: series(d), platforms: {}, installs: 0, active_7: 0, active_30: 0, revenue_iqd: 0, sold: 0, page_visitors: 0, installs_period: 0 }) };
+  const all = await harness("reports/all", over); assert.match(all.d.querySelector(".sheet").textContent, /تقرير شهري، كل الأنظمة/); assert.doesNotMatch(all.d.querySelector(".sheet").textContent, /NaN|undefined|Infinity/); assert.equal(all.d.querySelectorAll(".sheet table").length, 0);
+  const one = await harness("reports/khizana", over); assert.match(one.d.querySelector(".sheet").textContent, /لا يصل استخدامه بعد/); assert.doesNotMatch(one.d.querySelector(".sheet").textContent, /NaN|undefined|Infinity/);
 });

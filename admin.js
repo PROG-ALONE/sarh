@@ -287,7 +287,9 @@
   const STATUS = { published: ["ok", "منشور"], soon: ["warn", "قريباً"], draft: ["", "مسودة"] }, PLATFORM = { ios: "iPhone وiPad", android: "Android", desktop: "حاسوب", other: "أخرى" };
   /* أرقام الصفحة الأولى تُطلب مع فتح اللوحة، لا بعد الكتالوج */
   let warm = null; const overviewData = async () => Promise.all([S.adminOverview(days), S.adminOverview(days * 2), S.adminOrders(null, null, 20).catch(() => []), S.adminMessages().catch(() => []), S.listPlatformUsers(null, 20).catch(() => []), S.adminRequests().catch(() => []), S.getActivationEmailStatuses().catch(() => [])]);
+  const reportPage = window.SarhReports?.({ el, S, n, money, coverOf, products, delta, svgEl, btn, head, vars, C, toast });
   const pages = {
+    async reports(arg) { return reportPage(arg, render); },
     async overview() {
       const data = warm || overviewData(); warm = null; const [o, wide, orders, messages, users, asks, mails] = await data, x = o.totals;
       const fresh = asks.length >= 300 ? Number(x.requests_open) || 0 : asks.filter(needsMe).length, stuck = Number(x.mail_failed ?? (mails || []).filter((m) => ["failed", "failed_final"].includes(m.delivery_status)).length); badges = { requests: fresh, messages: x.messages_new, reviews: x.reviews_pending, refunds: x.refunds_open, orders: stuck }; nav();
@@ -380,7 +382,7 @@
   /* ---- التنقل ---- */
   function nav() {
     const hash = decodeURIComponent(location.hash.slice(1)) || "overview", here = hash.startsWith("app/") ? hash : hash.split("/")[0], go = (id, text) => el("a", { class: "go", href: `#${id}`, "aria-current": here === id ? "page" : null }, text, badges[id] ? el("em", { class: "num", text: n(badges[id]) }) : null);
-    side.replaceChildren(el("a", { class: "brand", href: "index.html" }, el("img", { src: "assets/brand/arch.webp", alt: "", width: 42, height: 40 }), el("span", { text: "صَرح" })), go("overview", "نظرة عامة"), go("requests", "طلبات العملاء"),
+    side.replaceChildren(el("a", { class: "brand", href: "index.html" }, el("img", { src: "assets/brand/arch.webp", alt: "", width: 42, height: 40 }), el("span", { text: "صَرح" })), go("overview", "نظرة عامة"), go("reports", "التقارير"), go("requests", "طلبات العملاء"),
       el("h2", { text: "الأنظمة" }), ...products().map((p) => el("a", { class: "go", href: `#app/${p.slug}`, "aria-current": here === `app/${p.slug}` ? "page" : null, style: vars(p) }, el("i", {}, el("img", { src: coverOf(p), alt: "" })), p.name)), go("catalog", "إضافة وتعديل"),
       el("h2", { text: "البيع" }), go("sales", "المبيعات"), go("orders", "طلبات الشراء"), go("codes", "أكواد التفعيل"), go("coupons", "الخصومات"), go("refunds", "الاسترجاع"),
       el("h2", { text: "الناس" }), go("users", "المستخدمون"), go("messages", "الرسائل"), go("reviews", "التقييمات"), go("assistant", "أسئلة المساعد"),
@@ -390,7 +392,7 @@
   let catalogAt = 0; async function loadCatalog(okFor = 0) { if (okFor && Date.now() - catalogAt < okFor) return; catalog = await S.adminCatalog(); catalogAt = Date.now(); }
   async function render() {
     const mine = ++turn, [name, arg] = decodeURIComponent(location.hash.slice(1) || "overview").split("/"), page = Object.hasOwn(pages, name) ? pages[name] : pages.overview; nav(); view.setAttribute("aria-busy", "true");
-    try { if (["app", "coupons", "overview", "policies"].includes(name)) await loadCatalog(3000); if (name !== "app") tabFor = ""; const nodes = await page(arg); if (mine === turn) view.replaceChildren(...[demo && el("p", { class: "demo-flag", text: "بيانات تجريبية: الأرقام والأسماء والأكواد هنا غير حقيقية، ولا يُحفظ شيء." }), ...nodes].filter(Boolean)); }
+    try { if (["app", "coupons", "overview", "policies", "reports"].includes(name)) await loadCatalog(3000); if (name !== "app") tabFor = ""; const nodes = await page(arg); if (mine === turn) view.replaceChildren(...[demo && el("p", { class: "demo-flag", text: "بيانات تجريبية: الأرقام والأسماء والأكواد هنا غير حقيقية، ولا يُحفظ شيء." }), ...nodes].filter(Boolean)); }
     catch (error) { if (mine === turn) view.replaceChildren(head("تعذّر التحميل", say(error, "تحقق من الاتصال ثم أعد المحاولة.")), btn("أعد المحاولة", render)); }
     finally { if (mine === turn) view.removeAttribute("aria-busy"); }
   }
