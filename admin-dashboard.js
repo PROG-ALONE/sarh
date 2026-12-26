@@ -24,7 +24,7 @@
     khizana: "خِزانة",
     dhura: "ذُرى",
     darb: "دَرْب",
-    mihwer: "مِحوَر",
+    mihwer: "نَيْسَب",
     myschool: "درجاتي",
     bundle: "الباقة الكاملة",
   };

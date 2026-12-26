@@ -1,4 +1,4 @@
-/* تراخيص الحساب: تفعيل كود لأي نظام، والمكتبة، وربط مِحوَر، وإعادة التحقق عند انتهاء التجربة. */
+/* تراخيص الحساب: تفعيل كود لأي نظام، والمكتبة، وربط نَيْسَب، وإعادة التحقق عند انتهاء التجربة. */
 (() => {
   "use strict";
   const byId = (id) => document.getElementById(id);
@@ -104,7 +104,7 @@
       const popup = window.open("about:blank", "sarh-mihwar-link", "popup,width=560,height=760");
       if (!popup) throw new Error(t("اسمح بالنافذة المنبثقة ثم أعد المحاولة.", "Allow pop-ups and try again."));
       try {
-        // قاعدة محور تسأل خادم التراخيص عن هذا الحساب بنفسها، فلا نرسل إليها إلا إثبات الجلسة، وإلى عنوان محور وحده.
+        // قاعدة نيسب تسأل خادم التراخيص عن هذا الحساب بنفسها، فلا نرسل إليها إلا إثبات الجلسة، وإلى عنوان نيسب وحده.
         const proof = await window.SarhStore.sessionProof();
         if (version !== generation || owner !== userId) { popup.close(); return; }
         linkAttempt = { popup, origin: url.origin, userId: owner, generation: version };
@@ -114,7 +114,7 @@
           if (!linkAttempt || popup.closed || Date.now() - started > 600000) { linkAttempt = null; clearLink(); status(t("أُغلقت نافذة الربط. يمكنك المحاولة ثانية.", "The linking window closed; try again.")); return; }
           popup.postMessage({ type: "sarh:session", token: proof }, url.origin);
         }, 750);
-        status(t("سجّل الدخول إلى مِحوَر في النافذة الجديدة، ثم وافق على الربط.", "Sign in to Mihwer in the new window, then approve."));
+        status(t("سجّل الدخول إلى نَيْسَب في النافذة الجديدة، ثم وافق على الربط.", "Sign in to Naysab in the new window, then approve."));
       } catch (error) { popup.close(); throw error; }
     });
   });
@@ -123,7 +123,7 @@
     if (!pending || event.origin !== pending.origin || event.source !== pending.popup || event.data?.type !== "mihwer:linked" || pending.userId !== userId || pending.generation !== generation) return;
     if (linkTimer) clearInterval(linkTimer);
     linkTimer = null; linkAttempt = null; // النافذة تبقى مفتوحة ليرى المستخدم النتيجة ويغلقها
-    status(event.data.licence === "lifetime" ? t("ارتبط حساب مِحوَر، وهو مفعّل لك.", "Mihwer is linked and active.") : t("ارتبط حساب مِحوَر. عند تفعيله هنا أعد الربط.", "Mihwer is linked. Link again after activating it here."));
+    status(event.data.licence === "lifetime" ? t("ارتبط حساب نَيْسَب، وهو مفعّل لك.", "Naysab is linked and active.") : t("ارتبط حساب نَيْسَب. عند تفعيله هنا أعد الربط.", "Naysab is linked. Link again after activating it here."));
   });
   window.addEventListener("pagehide", clearLink);
   window.SarhLicensingUI = Object.freeze({ load, reset, preview });

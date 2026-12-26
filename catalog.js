@@ -72,11 +72,11 @@
       keys: "ذري ذرى دين شرعي قران مصحف حديث فقه سيره متون تجويد علم dhura quran islamic",
     },
     {
-      slug: "mihwer", kind: "app", name: "مِحوَر", en: "Mihwer", enTagline: "Tasks, habits and focus on one calm screen", category: "planning",
+      slug: "mihwer", kind: "app", name: "نَيْسَب", en: "Naysab", enTagline: "Tasks, habits and focus on one calm screen", category: "planning",
       video: { src: "assets/video/mihwer-phone.mp4", poster: "assets/video/mihwer-phone.jpg", chapters: [[0.0, "ملخص اليوم", "نسبة إنجازك ومهام يومك"], [3.6, "المهام", "ما بقي وما أُنجز، والأولويات أولاً"], [7.2, "العادات", "تسجّل العادة بلمسة"], [10.8, "التركيز", "مؤقت مرتبط بمهمة أو عادة"], [14.4, "تقدّمي", "وقتك وإنجازك حسب الفترة"]] },
       tagline: "يومك كله في شاشة هادئة",
       description: "مهامك وعاداتك وجلسات تركيزك ويومياتك في مكان واحد، من اليوم إلى السنة.",
-      price: 17500, bundle: true, status: "published", accent: "#2b2350", glow: "#a78bfa", url: "https://mihwer-sarh.vercel.app/",
+      price: 17500, bundle: true, status: "published", accent: "#2b2350", glow: "#a78bfa", url: "https://naysab.vercel.app/",
       shots: shot("mihwer", [
         ["today", "اليوم", "ملخص يومك ونسبة إنجازك."],
         ["tasks", "المهام", "ما بقي وما أُنجز، والأولويات أولاً."],
@@ -97,7 +97,7 @@
         Q("هل يعمل على الهاتف؟", "نعم، يفتح من المتصفح ويمكن إضافته إلى الشاشة الرئيسية."),
         Q("هل الصور من النسخة الحالية؟", "اللقطات من نسخة سابقة ببيانات تجريبية، وقد تختلف قليلاً عن الواجهة الحالية."),
       ],
-      keys: "محور مهام مهمه عادات عاده تنظيم وقت تركيز يوميات خطه mihwer tasks habits planner",
+      keys: "نيسب naysab محور مهام مهمه عادات عاده تنظيم وقت تركيز يوميات خطه mihwer tasks habits planner",
     },
     {
       /* المعرّف التقني يبقى myschool لأن التطبيق يعرّف به نفسه لخادم التراخيص. */

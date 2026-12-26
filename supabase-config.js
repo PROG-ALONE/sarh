@@ -7,7 +7,7 @@ window.SARH_CONFIG = Object.freeze({
   productUrls: Object.freeze({
     khizana: "https://khizana.vercel.app/",
     dhura: "",
-    mihwer: "https://mihwer-sarh.vercel.app/",
+    mihwer: "https://naysab.vercel.app/",
     rukhba: "https://rukhba.vercel.app/",
     myschool: "https://myschool-sarh.vercel.app/",
   }),
