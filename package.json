@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "node --test assistant.test.cjs assistant-agent.test.cjs account-licensing.test.cjs staging-guard.test.cjs store-backend-refresh.test.cjs storefront-consistency.test.cjs coupon-admin.test.cjs coupon-ui.test.cjs platform-admin.test.cjs supabase/tests/*.test.mjs",
+    "test": "node --test assistant.test.cjs assistant-agent.test.cjs account-licensing.test.cjs staging-guard.test.cjs store-backend-refresh.test.cjs storefront-consistency.test.cjs coupon-admin.test.cjs coupon-ui.test.cjs platform-admin.test.cjs auth-return.test.cjs supabase/tests/*.test.mjs",
     "staging:check": "node scripts/check-staging.js",
     "build:pages": "node scripts/build-pages.cjs"
   },

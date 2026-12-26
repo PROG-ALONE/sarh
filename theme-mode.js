@@ -45,6 +45,14 @@
       location.reload();
     }
   };
+  /* عائد من Google أو صاحب جلسة محفوظة: نعرض «نفتح بابك» فوراً بدل نموذج الدخول */
+  if (/account(\.html)?$/.test(location.pathname)) {
+    const parts = location.hash.split("#").filter(Boolean), last = parts[parts.length - 1] || "", back = /(^|&)(access_token|error)=/.test(last);
+    if (back && parts.length > 1) history.replaceState(null, "", location.pathname + location.search + "#" + last); // رابط بعلامتي # يُضيع الجلسة
+    let saved = false; try { saved = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* التخزين مغلق */ }
+    window.SARH_ARRIVAL = { back, error: back ? new URLSearchParams(last).get("error") : null };
+    if ((back && !window.SARH_ARRIVAL.error) || saved) document.documentElement.classList.add("arriving");
+  }
   const mq = matchMedia("(prefers-color-scheme: dark)");
   if (mq.addEventListener) mq.addEventListener("change", () => {
     if ((localStorage.getItem(THEME_KEY) || "system") === "system") applyTheme("system");

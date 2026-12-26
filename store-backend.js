@@ -243,15 +243,8 @@
     if (sessionError) throw sessionError;
     if (!sessionData.session) return null;
 
-    const { data: userData, error: userError } = await auth.getUser();
-    if (userError) throw userError;
-    const { data: profile, error: profileError } = await client()
-      .from("profiles")
-      .select("username")
-      .eq("id", userData.user.id)
-      .maybeSingle();
-    if (profileError) throw profileError;
-    return { user: userData.user, profile };
+    // الجلسة محفوظة وموقّعة، والقاعدة تتحقق منها في كل طلب. سؤال الخادم عنها هنا كان يؤخر كل صفحة.
+    return { user: sessionData.session.user };
   }
 
   async function signOut() {
@@ -314,7 +307,7 @@
     return withAuthOperation(async () => {
       const { data, error } = await client().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.href },
+        options: { redirectTo: window.location.origin + window.location.pathname }, // بلا # ولا ?، فهما يفسدان رابط العودة
       });
       if (error) {
         const message = String(error.message || "");
@@ -428,6 +421,16 @@
 
   async function getMyAccount() {
     return functionRequest("store-account");
+  }
+
+ // الحساب والتراخيص في طلب واحد. الأكواد تصل بعده من getMyAccount لأن مفتاحها على الخادم وحده.
+  async function myHome() {
+    try { return await rpc("sarh_my_account", {}, true); }
+    catch (error) {
+      if (error?.code !== "PGRST202") throw error;
+      const [account, licensing] = await Promise.all([getMyAccount(), functionRequest("sarh-licensing", { action: "account" })]);
+      return { ...account, licensing, full: true };
+    }
   }
 
   async function resendActivationEmail(entitlementId) {
@@ -604,6 +607,7 @@
   const adminFreeze = (email, product, on) => rpc("sarh_admin_freeze", { p_email: email, p_product: product, p_on: on === true }, true);
   const adminPolicies = () => rpc("sarh_admin_policies", {}, true);
   const adminSavePolicy = (p) => rpc("sarh_admin_save_policy", { p_product: p.product, p_kind: p.kind, p_body: p.body, p_note: p.note || "", p_published: p.published !== false }, true);
+  const adminVoidSale = (id, reason) => rpc("sarh_admin_void_sale", { p_order: id, p_reason: reason || "" }, true);
   const adminOrders = (slug = null, query = null, limit = 200) => rpc("sarh_admin_orders", { p_product: slug, p_limit: limit, ...(query ? { p_query: query } : {}) }, true);
   const adminSales = (days) => rpc("sarh_admin_sales", { p_days: Number(days) || 30 }, true);
   const adminMessages = (slug = null) => rpc("sarh_admin_messages", { p_status: null, p_product: slug }, true);
@@ -724,7 +728,7 @@
     onAuthStateChange,
     validateCoupon,
     createCheckout,
-    getMyAccount, updateUsername,
+    getMyAccount, myHome, updateUsername,
     // إثبات الجلسة لتطبيق من تطبيقات صَرح يسأل خادم التراخيص عن صاحبها. لا يُرسل إلا إلى عنوان التطبيق المضبوط.
     sessionProof: async () => {
       const { data, error } = await client().auth.getSession();
@@ -755,7 +759,7 @@
     openRequest, myRequests, replyRequest, cancelRequest, requestsSeen, codeRetired, getPolicies, support, notifyRequest, recoverAccount, confirmEmail, signOutEverywhere, reach,
     adminRequests, adminCustomer, adminFreeze, adminPolicies, adminSavePolicy,
     adminOverview, adminAppStats, adminCatalog, adminSaveItem, adminSaveSale, adminGenerateCodes, adminCodes, adminSetCode,
-    adminOrders, adminSales, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
+    adminOrders, adminVoidSale, adminSales, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
     getPlatformProducts,
     getPlatformPageSections,
     listPlatformProducts,

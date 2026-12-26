@@ -5,7 +5,8 @@
   const ready = store?.isConfigured() === true;
   const entry = $("entry"), dash = $("accountDashboard"), status = $("accountStatus"), scene = $("scene"), door = scene.querySelector(".bigdoor"), stars = [...scene.querySelectorAll(".stars i")];
   const otp = $("accountOtp"), cells = document.querySelector(".cells"), identity = $("accountIdentity"), password = $("accountPassword");
-  const returnTo = new URLSearchParams(location.search).get("return") === "index.html" ? "index.html" : null;
+  const keep = { get: () => { try { return sessionStorage.getItem("sarh-return"); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem("sarh-return", v) : sessionStorage.removeItem("sarh-return"); } catch { /* التخزين مغلق */ } } };
+  const arrival = window.SARH_ARRIVAL || {}, returnTo = (new URLSearchParams(location.search).get("return") || (arrival.back && keep.get())) === "index.html" ? "index.html" : null;
   const emailCode = window.SARH_CONFIG?.emailCodeReady === true;
   const usePassword = location.hash === "#password"; // لمن لديه كلمة مرور قديمة: account.html#password
   let currentUser = null, generation = 0, wait = 0, waitTimer = 0, autoTimer = 0;
@@ -62,7 +63,7 @@
     stars.forEach((star, i) => star.classList.toggle("lit", i < value.length));
     if (!$("verifyForm").hidden) sky(0.3 + Math.min(value.length, 6) * 0.08);
   }
-  otp.addEventListener("input", () => { paint(); clearTimeout(autoTimer); if (otp.value.length >= 6) autoTimer = setTimeout(() => $("verifyForm").requestSubmit(), 700); });
+  otp.addEventListener("input", () => { paint(); clearTimeout(autoTimer); if (otp.value.length >= 6) autoTimer = setTimeout(() => $("verifyForm").requestSubmit(), 150); });
   ["focus", "blur"].forEach((name) => otp.addEventListener(name, paint));
 
   function cooldown() {
@@ -99,7 +100,7 @@
     event.preventDefault(); clearTimeout(autoTimer); if ($("verifyOtpBtn").disabled) return;
     if (otp.value.length < 6) { say(t("الرمز ستة أرقام على الأقل.", "The code has at least six digits."), "error"); otp.focus(); return; }
     await busy($("verifyOtpBtn"), t("نتحقق…", "Checking…"), async () => {
-      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); door.classList.add("open"); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, 1500)); fresh.set(true); await signedIn(user); }
+      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); door.classList.add("open"); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, calm ? 0 : 450)); fresh.set(true); await signedIn(user); }
       catch (error) { console.error(error); otp.value = ""; paint(); say(human(error, t("تعذّر تأكيد الرمز.", "Could not confirm the code.")), "error"); otp.focus(); }
     });
   });
@@ -107,9 +108,11 @@
     try { await store.resendOtp(); cooldown(); otp.value = ""; paint(); otp.focus(); say(t("أرسلنا رمزاً جديداً.", "A new code is on its way."), "success"); }
     catch (error) { say(human(error, t("تعذّرت إعادة الإرسال.", "Could not resend.")), "error"); }
   });
+  const freeGoogle = () => { $("googleBtn").disabled = !ready; $("googleBtn").querySelector("span").textContent = t("المتابعة بحساب Google", "Continue with Google"); };
+  addEventListener("pageshow", (event) => { if (event.persisted) freeGoogle(); }); // رجع من صفحة Google بزر الرجوع
   $("googleBtn").addEventListener("click", async () => {
-    $("googleBtn").disabled = true;
-    fresh.set(true); try { await store.signInWithGoogle(); } catch (error) { console.error(error); say(t("تعذّر فتح Google الآن. أعد المحاولة بعد قليل.", "Could not open Google. Try again shortly."), "error"); $("googleBtn").disabled = false; }
+    const label = $("googleBtn").querySelector("span"); $("googleBtn").disabled = true; label.textContent = t("نفتح Google…", "Opening Google…"); keep.set(returnTo);
+    fresh.set(true); try { await store.signInWithGoogle(); } catch (error) { console.error(error); say(t("تعذّر فتح Google الآن. أعد المحاولة بعد قليل.", "Could not open Google. Try again shortly."), "error"); freeGoogle(); }
   });
 
   /* ---- الحساب بعد الدخول ---- */
@@ -123,9 +126,10 @@
     const copy = el("button", { class: "link", type: "button", text: t("انسخ", "Copy"), onclick: async () => { try { await navigator.clipboard.writeText(l.activation_code); copy.textContent = t("نُسخ", "Copied"); } catch { copy.textContent = t("حدده وانسخه يدوياً", "Copy it manually"); } } });
     const mail = el("button", { class: "link", type: "button", text: t("أرسله إلى بريدي", "Email it to me"), onclick: async () => { mail.disabled = true; try { await store.resendActivationEmail(l.id); mail.textContent = t("أُرسل إلى بريدك", "Sent"); } catch (error) { mail.disabled = false; window.SarhUI.toast(human(error, t("تعذّر الإرسال.", "Could not send."))); } } });
     const url = item?.url, use = el("button", { class: "btn sm", type: "button", text: t("فعّله الآن", "Activate now"), onclick: () => { $("centralActivationCode").value = l.activation_code; $("centralRedeemForm").requestSubmit(); $("centralRedeemForm").scrollIntoView({ block: "center" }); } });
+    if (!l.activation_code) { copy.disabled = true; use.disabled = true; }
     return el("article", { class: "ticket", style: item ? window.SarhUI.vars(item) : {} }, el("span", { class: "pic" }, item && el("img", { src: window.SarhUI.src(window.SarhCatalog.coverOf(item)), alt: "" })),
       el("div", { class: "what" }, el("h3", { text: name }), el("p", { class: `state ${frozen ? "bad" : live ? "ok" : "warn"}`, text: frozen ? t("متوقف حتى تنتهي مراجعة طلبك", "Locked while we review your request") : live ? t("مفعّل في حسابك", "Active in your account") : t("جاهز للتفعيل", "Ready to activate") }), el("small", { text: t(`صدر ${day(l.issued_at)}`, `Issued ${day(l.issued_at)}`) })),
-      el("div", { class: "code" }, el("small", { text: t("كود التفعيل", "Activation code") }), el("code", { text: l.activation_code }), el("div", { class: "row" }, copy, mail)),
+      el("div", { class: "code" }, el("small", { text: t("كود التفعيل", "Activation code") }), el("code", { text: l.activation_code || (l.failed ? t("تعذّر عرضه. اضغط «تحديث»", "Could not load. Press Refresh") : "SARH-····-····-····") }), el("div", { class: "row" }, copy, mail)),
       el("div", { class: "do" }, ready && !frozen ? use : live && url ? el("a", { class: "btn sm", href: url, target: "_blank", rel: "noopener noreferrer", text: t("ادخل", "Enter"), onclick: () => dispatchEvent(new CustomEvent("sarh:app-entered", { detail: l.product_slug })) }) : null, el("button", { class: "link", type: "button", text: t("استبدل الكود", "Replace code"), onclick: () => window.SarhSupport.show("code", { product: l.product_slug }) })));
   }
   function codes(account, licensing) {
@@ -168,13 +172,23 @@
   const fresh = { get: () => { try { return sessionStorage.getItem("sarh-fresh") === "1"; } catch { return false; } }, set: (on) => { try { on ? sessionStorage.setItem("sarh-fresh", "1") : sessionStorage.removeItem("sarh-fresh"); } catch { /* التخزين مغلق */ } } };
   async function load() {
     const user = currentUser?.id, mine = ++generation;
-    const [account, licensing] = await Promise.all([store.getMyAccount(), window.SarhLicensingUI.load(user)]);
+    const { licensing, ...account } = await store.myHome();
+    if (currentUser?.id !== user || mine !== generation) return;
+    if (account.is_admin && fresh.get() && !returnTo) { fresh.set(false); location.replace("admin.html"); return; } // المدير يصل إلى لوحته من أول دخول، ويعود إلى حسابه متى شاء
+    fresh.set(false); await window.SarhLicensingUI.load(user, licensing);
     if (currentUser?.id !== user || mine !== generation) return;
     showName(nameNow(account.profile?.username));
     $("accountAdminLink").hidden = !account.is_admin;
-    const direct = fresh.get(); fresh.set(false);
-    if (account.is_admin && direct && !returnTo) { location.replace("admin.html"); return; } // المدير يصل إلى لوحته من أول دخول، ويعود إلى حسابه متى شاء
     codes(account, licensing); orders(account); facts(account, licensing); window.SarhSupport.load({ email: currentUser.email || "", owned: [...new Set([...(account.orders || []).flatMap((o) => o.entitlements || []), ...(licensing?.licenses || []).filter((l) => l.status !== "revoked")].map((l) => l.product_slug))] }); window.SarhHome.render({ user: currentUser, account, licensing, named: !!account.profile?.username && account.profile.username !== "مستخدم", edit: () => { editing(true); location.hash = "#security"; setTimeout(() => $("accountUsername").focus(), 60); } }); store.recordStoreVisit().catch(() => {});
+    if (!account.full && (account.orders || []).some((o) => o.entitlements?.length)) reveal(account, licensing, user, mine);
+  }
+  /* نص الكود لا يخرج إلا من الخادم، فيصل بعد الصفحة لا قبلها */
+  async function reveal(account, licensing, user, mine) {
+    let full = null; for (let i = 0; i < 2 && !full; i++) { try { full = await store.getMyAccount(); } catch (error) { console.error(error); } }
+    if (currentUser?.id !== user || mine !== generation) return;
+    const known = Object.fromEntries((full?.orders || []).flatMap((o) => o.entitlements || []).map((e) => [e.id, e.activation_code]));
+    for (const o of account.orders) for (const e of o.entitlements || []) { e.activation_code = known[e.id]; e.failed = !known[e.id]; }
+    codes(account, licensing);
   }
   function editing(on) { $("nameForm").hidden = !on; $("editName").hidden = on; if (on) $("accountUsername").focus(); }
   $("editName").addEventListener("click", () => editing(true)); $("cancelName").addEventListener("click", () => editing(false));
@@ -190,10 +204,12 @@
   }
   addEventListener("hashchange", () => { if (currentUser) pane(true); });
   async function signedIn(user) {
+    clearTimeout(slow); document.documentElement.classList.remove("arriving"); keep.set(null); if (returnTo) { location.replace(returnTo); return; }
     currentUser = user; stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in"); pane(true);
     $("accountIdentityDisplay").textContent = user.email || user.phone || ""; $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("جارٍ التحميل…", "Loading…") }));
     const mine = generation + 1;
-    try { await load(); if (returnTo) location.replace(returnTo); else dispatchEvent(new Event("sarh:signed-in")); }
+    window.SarhLicensingUI.preview();
+    try { await load(); dispatchEvent(new Event("sarh:signed-in")); }
     catch (error) { if (currentUser?.id !== user.id || mine !== generation) return; console.error(error); $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("تعذّر تحميل طلباتك الآن. اضغط «تحديث» بعد قليل.", "Could not load your orders. Press Refresh shortly.") })); }
   }
   function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); window.SarhHome.reset(); window.SarhSupport.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); door.classList.remove("open"); showIdentity(); say(message, state); }
@@ -201,7 +217,12 @@
   $("refreshAccountBtn").addEventListener("click", () => busy($("refreshAccountBtn"), t("لحظة…", "One moment…"), async () => { try { await load(); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر التحديث.", "Could not refresh."))); } }));
 
   document.querySelectorAll("[data-en-label]").forEach((n) => { if (lang === "en") n.setAttribute("aria-label", n.dataset.enLabel); });
-  setup(); paint(); lobby();
+  const arriving = document.documentElement.classList.contains("arriving"); let slow = 0;
+  /* لا جلسة في الطريق، أو تأخرت: يعود النموذج ومعه السبب */
+  function landed(message) { clearTimeout(slow); document.documentElement.classList.remove("arriving"); if (currentUser) return; lobby(); if (message) say(message, "error"); }
+  const missed = () => t("لم يكتمل الدخول بحساب Google. أعد المحاولة، أو ادخل ببريدك ورمز.", "Google sign-in did not finish. Try again, or use your email and a code.");
+  setup(); paint();
+  if (!arriving || !ready) landed(arrival.error === "access_denied" ? t("أُلغي الدخول بحساب Google.", "Google sign-in was cancelled.") : arrival.error ? missed() : ""); else slow = setTimeout(() => landed(t("الاتصال بطيء. انتظر قليلاً، أو ادخل من جديد.", "The connection is slow. Wait a moment, or sign in again.")), 9000);
   /* حين تعود إلى الصفحة بعد غياب: نقرأ الجديد، كرد الإدارة أو كود بديل */
   let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (currentUser && away && Date.now() - away > 30000 && !document.querySelector("dialog[open]") && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)) load().catch((error) => console.error(error)); });
   addEventListener("sarh:licence-changed", () => { if (currentUser) load().catch((error) => console.error(error)); });
@@ -212,5 +233,5 @@
     if (event === "SIGNED_OUT" && currentUser) signedOut();
     else if (event === "SIGNED_IN" && currentUser && session?.user && currentUser.id !== session.user.id) { generation++; window.SarhLicensingUI.reset(); setTimeout(() => signedIn(session.user), 0); }
   });
-  store.currentUser().then((session) => { if (session?.user && !currentUser) return signedIn(session.user); }).catch((error) => { console.error(error); say(human(error, t("تعذّرت استعادة جلستك. ادخل من جديد.", "Could not restore your session.")), "error"); });
+  store.currentUser().then((session) => { if (session?.user && !currentUser) return signedIn(session.user); if (!currentUser && arriving) landed(arrival.back ? missed() : ""); }).catch((error) => { console.error(error); landed(human(error, t("تعذّرت استعادة جلستك. ادخل من جديد.", "Could not restore your session."))); });
 })();

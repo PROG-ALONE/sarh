@@ -4,7 +4,7 @@
   const byId = (id) => document.getElementById(id);
   const en = () => window.SarhUI?.lang === "en";
   const t = (ar, eng) => (en() ? eng : ar);
-  const labels = { lifetime: t("ترخيص دائم", "Lifetime licence"), trial_not_started: t("غير مفعّل بعد", "Not activated"), trial_active: t("تجربة فعالة", "Trial active"), trial_expired: t("انتهت التجربة، وبياناتك محفوظة", "Trial ended, your data is kept"), revoked: t("الترخيص مسحوب", "Licence revoked") };
+  const labels = { loading: "…", lifetime: t("ترخيص دائم", "Lifetime licence"), trial_not_started: t("غير مفعّل بعد", "Not activated"), trial_active: t("تجربة فعالة", "Trial active"), trial_expired: t("انتهت التجربة، وبياناتك محفوظة", "Trial ended, your data is kept"), revoked: t("الترخيص مسحوب", "Licence revoked") };
   const actions = { redeem: t("محاولة تفعيل", "Activation attempt"), account_linked: t("ربط حساب", "Account linked"), redeem_throttled: t("توقف مؤقت بعد محاولات كثيرة", "Paused after many attempts"), refund_revocation: t("سحب بعد استرجاع", "Revoked after refund"), gift_redeemed: t("تفعيل هدية", "Gift activated"), paid_redeemed: t("تفعيل شراء", "Purchase activated") };
   const results = { granted: t("نجح", "succeeded"), rejected: t("لم يُقبل", "rejected"), linked: t("تم", "done"), revoked: t("تم", "done") };
   let owned = new Set(), userId = null, generation = 0, linkAttempt = null, linkTimer = null, trialTimer = null;
@@ -44,12 +44,15 @@
     return node;
   }
 
-  async function load(expectedUserId) {
+  /* أبواب بلا حالة تملأ المكان إلى أن تصل المكتبة */
+  function preview() { if (!byId("centralLicenses").children.length) byId("centralLicenses").replaceChildren(...window.SarhCatalog.items.filter((i) => i.builtin).map((i) => { const node = card({ product_slug: i.slug, status: "loading" }); node.setAttribute("aria-busy", "true"); return node; })); }
+
+  async function load(expectedUserId, given = null) {
     if (userId !== expectedUserId) { reset(); userId = expectedUserId; }
     const version = generation;
     if (trialTimer !== null) clearTimeout(trialTimer);
     trialTimer = null;
-    const account = await request("account");
+    const account = given || await request("account");
     if (version !== generation || userId !== expectedUserId) return;
     const receivedAt = window.performance.now();
     const rank = { lifetime: 0, trial_active: 1 };
@@ -123,5 +126,5 @@
     status(event.data.licence === "lifetime" ? t("ارتبط حساب مِحوَر، وهو مفعّل لك.", "Mihwer is linked and active.") : t("ارتبط حساب مِحوَر. عند تفعيله هنا أعد الربط.", "Mihwer is linked. Link again after activating it here."));
   });
   window.addEventListener("pagehide", clearLink);
-  window.SarhLicensingUI = Object.freeze({ load, reset });
+  window.SarhLicensingUI = Object.freeze({ load, reset, preview });
 })();

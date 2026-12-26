@@ -66,3 +66,5 @@ fieldset{border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;
 @media(max-width:1080px){.asks{grid-template-columns:1fr}.asklist{max-height:300px}}
 @media(max-width:760px){.metrics{grid-auto-flow:row;grid-template-columns:1fr 1fr}.metrics button{padding:14px 16px 10px;border-bottom:1px solid var(--line)}.metrics button:nth-child(odd){border-inline-start:0}.metrics b{font-size:23px}.plot{padding:16px 12px}.rank a{gap:11px}.rank .amt{font-size:15px}}
 :root[data-theme=dark] .waits a,:root[data-theme=dark] .demo-flag{background:#2a2513;border-color:#655528}:root[data-theme=dark] .waits a:hover{background:#383119}
+
+td.when,td.num,td.n{white-space:nowrap}
