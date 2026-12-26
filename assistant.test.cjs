@@ -13,6 +13,7 @@ const cases = [
   ["هل بياناتي آمنة", "privacy"], ["عندي مدرسة واريد نسخ لعدة اجهزة", "business"], ["ساعدني اختار", "choose"], ["ما هي الانظمة المتوفرة", "list"], ["السلام عليكم", "hi"], ["شكرا جزيلا", "thanks"],
   ["اريد برنامج للجمعيات والسلف", "product", "khizana"], ["ابني سادس علمي عنده وزاري", "product", "myschool"], ["اريد انظم مهامي", "product", "mihwer"], ["عندي وجع بوتر الركبة", "product", "rukhba"],
   ["هل حساب الزكاة فتوى", "faq", "khizana"], ["هل يحتاج ربط حسابي البنكي", "faq", "khizana", "khizana"], ["ما الصفوف المتاحة في كراس", "faq", "myschool"], ["وين راح درب", "faq", "myschool"], ["لمن يناسب محور", "audience", "mihwer"], ["كيف ابدأ استخدام كراس", "steps", "myschool"],
+  ["ماذا يعني صرح؟", "meaning"], ["شنو معنى اسم صرح", "meaning"], ["ابني في السادس ولا يفهم الفيزياء", "need", "myschool"], ["راتبي ينتهي قبل آخر الشهر", "need", "khizana"], ["وين تروح فلوسي", "need", "khizana"], ["يومي فوضى ولا ألتزم بشيء", "need", "mihwer"],
   ["ما عاصمة فرنسا", "unknown"], ["من سيفوز بالمباراة اليوم", "unknown"],
 ];
 for (const [question, id, slug, ctx] of cases) test(`assistant: ${question}`, () => {

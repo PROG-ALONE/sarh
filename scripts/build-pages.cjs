@@ -5,7 +5,7 @@ const fs = require("node:fs"), path = require("node:path"); const root = path.jo
 global.window = global.window || {}; require("../catalog.js"); const C = window.SarhCatalog;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const page = (item, b) => {
-  const title = item ? `${item.name} | صَرح` : "صَرح"; const text = item ? item.description : "منتج من صَرح.";
+  const title = item ? `${item.name} | Sarh` : "Sarh"; const text = item ? item.description : "منتج من صَرح.";
   const url = item && `https://sarh-site.vercel.app/products/${item.page || item.slug}.html`;
   const ld = item?.price && { "@context": "https://schema.org", "@type": "SoftwareApplication", name: item.name, applicationCategory: "WebApplication", operatingSystem: "Web", description: item.description };
   return `<!doctype html>
@@ -40,7 +40,7 @@ ${["assets/vendor/supabase.js", "supabase-config.js", "store-backend.js", "catal
 `; };
 const files = Object.fromEntries(C.items.map((item) => [`products/${item.page || item.slug}.html`, page(item, "../")])); files["product.html"] = page(null, "");
 /* دَرْب ونظام درجاتي اجتمعا في كُرّاس: الروابط القديمة تصل إليه. */
-for (const old of ["darb", "myschool"]) files[`products/${old}.html`] = `<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كُرّاس | صَرح</title><meta http-equiv="refresh" content="0; url=kurras.html"><link rel="canonical" href="https://sarh-site.vercel.app/products/kurras.html"></head><body><p>انتقل دَرْب ونظام درجاتي إلى <a href="kurras.html">كُرّاس</a>.</p></body></html>\n`;
+for (const old of ["darb", "myschool"]) files[`products/${old}.html`] = `<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كُرّاس | Sarh</title><meta http-equiv="refresh" content="0; url=kurras.html"><link rel="canonical" href="https://sarh-site.vercel.app/products/kurras.html"></head><body><p>انتقل دَرْب ونظام درجاتي إلى <a href="kurras.html">كُرّاس</a>.</p></body></html>\n`;
 /* المساعدة والسياسات */
 for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[file] = `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -48,9 +48,9 @@ for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[fi
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1738">
-  <title>${d.title} | صَرح</title>${d.noindex ? '\n  <meta name="robots" content="noindex">\n  <meta name="referrer" content="no-referrer">' : ""}
+  <title>${d.title} | Sarh</title>${d.noindex ? '\n  <meta name="robots" content="noindex">\n  <meta name="referrer" content="no-referrer">' : ""}
   <meta name="description" content="${esc(d.lead)}">
-  <meta property="og:title" content="${d.title} | صَرح">
+  <meta property="og:title" content="${d.title} | Sarh">
   <meta property="og:image" content="https://sarh-site.vercel.app/assets/brand/og.jpg">
   <link rel="canonical" href="https://sarh-site.vercel.app/${file}">
   <link rel="icon" href="assets/brand/arch.webp">
@@ -81,7 +81,7 @@ ${["assets/vendor/supabase.js", "supabase-config.js", "store-backend.js", "catal
 </body>
 </html>
 `;
-files["platform-admin.html"] = `<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>لوحة إدارة صَرح</title><meta http-equiv="refresh" content="0; url=admin.html"></head><body><p>انتقلت الإدارة إلى <a href="admin.html">اللوحة الموحدة</a>.</p></body></html>\n`;
+files["platform-admin.html"] = `<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sarh</title><meta http-equiv="refresh" content="0; url=admin.html"></head><body><p>انتقلت الإدارة إلى <a href="admin.html">اللوحة الموحدة</a>.</p></body></html>\n`;
 const today = "2026-12-24", locs = ["", "help.html", "contact.html", "refund.html", "privacy.html", "terms.html", ...C.items.map((i) => `products/${i.page || i.slug}.html`)];
 files["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.map((l) => `  <url><loc>https://sarh-site.vercel.app/${l}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 module.exports = { files };

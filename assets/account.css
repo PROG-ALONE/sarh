@@ -62,10 +62,10 @@
 #identityForm{margin-top:14px}.or+#identityForm{margin-top:14px}
 /* قبل الدخول: صفحة دخول وحدها، بلا قوائم ولا تذييل */
 .account:not(.in) :is([data-header],[data-footer],.bot-fab){display:none}.account:not(.in) .entry{min-height:100dvh}
-.entry-brand{display:inline-flex;align-items:center;gap:12px;margin-bottom:26px;text-decoration:none;color:var(--ink)}.entry-brand b{font:700 28px var(--display)}
+.entry-name{display:flex;align-items:center;margin-bottom:26px}.entry-brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}.entry-brand b{font:700 28px var(--display)}
 @media(max-width:860px){.account:not(.in) .entry{grid-template-rows:auto 1fr}.account:not(.in) .entry-form{align-items:start}}
 .entry [hidden]{display:none!important}
-@media(max-width:860px){.entry-brand{position:absolute;z-index:3;top:14px;inset-inline-start:18px;margin:0;color:#fff}.entry-brand img{width:38px;height:36px}.entry-brand b{font-size:22px}}
+@media(max-width:860px){.entry-name{position:absolute;z-index:6;top:10px;inset-inline-start:18px;margin:0;color:#fff}.entry-brand{color:#fff}.entry-brand img{width:38px;height:36px}.entry-brand b{font-size:22px}}
 #accountDashboard [hidden]{display:none!important}
 
 :root[data-theme=dark] .home{background:linear-gradient(180deg,#0b1230,#1a2a66 62%,#33488f)}:root[data-theme=dark] .home[data-sky=dusk]{background:linear-gradient(180deg,#0f1436,#2b2f6b 58%,#7d5568)}:root[data-theme=dark] .home[data-sky=dawn]{background:linear-gradient(180deg,#101a45,#3a4f96 62%,#9a7f63)}
@@ -104,6 +104,6 @@
 .thread summary small{display:flex;flex-wrap:wrap;gap:2px 14px}
 
 .arrive{display:none;gap:14px;margin-top:22px;font-size:19px;color:var(--muted)}.arrive b{font-weight:500}.arrive i{height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--act),transparent) 0 0/45% 100% no-repeat color-mix(in srgb,var(--act) 14%,transparent);animation:arrive 1.1s linear infinite}@keyframes arrive{from{background-position:-80% 0}to{background-position:180% 0}}
-.arriving .arrive{display:grid}.arriving .entry-in>:not(.entry-brand,h1,.arrive){display:none!important}.arriving .porch{visibility:hidden}
+.arriving .arrive{display:grid}.arriving .entry-in>:not(.entry-name,h1,.arrive){display:none!important}.arriving .porch{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.arrive i{animation:none;background-size:100% 100%}}
 .own[aria-busy=true] small{opacity:.5}

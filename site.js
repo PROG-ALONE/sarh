@@ -53,6 +53,22 @@
       ends && !Number.isNaN(ends.getTime()) && el("small", { text: `${t("ينتهي الخصم", "Ends")} ${ends.toLocaleDateString(lang === "en" ? "en-GB" : "ar-IQ", { day: "numeric", month: "long" })}` }));
   }
 
+  /* معنى الاسم: علامة استفهام بجانبه. المعنى من «الصحاح» للجوهري: الصرح القصر وكل بناء عالٍ، وصرّح بما في نفسه أظهره. */
+  function meaning(id) {
+    const card = el("div", { class: "mean", id, hidden: true, role: "note" },
+      el("div", { class: "mean-word" }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "" }), el("b", { lang: "ar", dir: "rtl", text: "صَرْح" }), el("span", { lang: "en", dir: "ltr", text: "Sarh" })),
+      el("p", {}, el("b", { text: t("البناء العالي", "A towering building") }), t("الصَّرح في العربية هو القصر، وكل بناء عالٍ.", "In Arabic, a sarh is a palace, or any tall building.")),
+      el("p", {}, el("b", { text: t("والوضوح", "And clarity") }), t("ومن أصله «صرّح بما في نفسه»، أي أظهره ولم يُخفِ منه شيئاً.", "The same root gives “to say it plainly”, with nothing hidden.")),
+      el("p", { class: "mean-end", text: t("لذلك هو بناء واحد، ولكل شأن في يومك باب فيه.", "So it is one building, with a door for each part of your day.") }),
+      el("small", { text: t("المعنى اللغوي من معجم «الصحاح» للجوهري", "Meaning from al-Jawhari’s dictionary, as-Sihah") }));
+    const mark = el("button", { class: "why", type: "button", "aria-label": t("ما معنى اسم صَرح؟", "What does Sarh mean?"), "aria-expanded": "false", "aria-controls": id, text: t("؟", "?"), onclick: () => show(card.hidden) });
+    const show = (open) => { card.hidden = !open; mark.setAttribute("aria-expanded", String(open)); };
+    document.addEventListener("click", (event) => { if (!card.hidden && !box.contains(event.target)) show(false); });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !card.hidden) { show(false); mark.focus(); } });
+    const box = el("span", { class: "why-box" }, mark, card); return box;
+  }
+  document.querySelectorAll("[data-meaning]").forEach((slot, i) => slot.replaceWith(meaning(`meaning${i}`)));
+
   /* الرأس */
   const header = document.querySelector("[data-header]");
   if (header) {
@@ -69,7 +85,7 @@
       icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon"));
     const cart = el("button", { class: "ib", type: "button", "data-cart-open": "", "aria-label": t("السلة", "Cart") }, icon("cart"), el("span", { class: "badge num", "data-cart-count": "", hidden: true, text: "0" }));
     header.append(el("div", { class: "wrap" },
-      el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { text: t("صَرح", "Sarh") })),
+      el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { lang: "en", text: "Sarh" })), meaning("brandMeaning"),
       nav, theme,
       el("button", { class: "ib lang", type: "button", "aria-label": t("English", "العربية"), text: t("EN", "ع"), onclick: () => window.SarhPrefs?.setLang(lang === "en" ? "ar" : "en") }),
       cart, el("a", { class: "me", href: `${base}account.html`, "data-short": t("حسابي", "Account"), "data-account-link": "" }, el("span", { text: t("دخول", "Sign in") })), burger));
@@ -91,7 +107,7 @@
     const ig = "https://www.instagram.com/sarh.1448/";
     footer.replaceChildren(el("div", { class: "wrap" },
       el("div", { class: "foot-top" },
-        el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { text: t("صَرح", "Sarh") })),
+        el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { lang: "en", text: "Sarh" })),
         el("div", { class: "foot-talk" }, el("a", { href: `${base}contact.html` }, icon("chat"), el("span", { text: t("راسل الإدارة", "Message us") })), el("a", { href: ig, target: "_blank", rel: "noopener noreferrer" }, icon("camera"), el("span", { dir: "ltr", text: "@sarh.1448" })))),
       el("nav", { class: "foot-apps", "aria-label": t("الأنظمة", "Apps") }, C.items.slice(0, 10).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, el("i", {}, el("img", { src: src(C.coverOf(item)), alt: "", loading: "lazy" })), el("span", { text: nameOf(item) })))),
       el("div", { class: "foot-end" }, link("help.html", t("المساعدة", "Help")), link("terms.html", t("الشروط", "Terms")), link("privacy.html", t("الخصوصية", "Privacy")), link("refund.html", t("الاسترجاع", "Refunds")),

@@ -46,7 +46,7 @@
       main.replaceChildren(section("", el("div", { class: "empty" }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "" }), el("h1", { text: t("هذا المنتج غير معروض", "This product is not listed") }), el("a", { class: "btn", href: `${base}index.html#systems`, text: t("تصفّح الأنظمة", "Browse apps") }))));
       return;
     }
-    document.title = `${nameOf(item)} | ${t("صَرح", "Sarh")}`;
+    document.title = `${nameOf(item)} | Sarh`;
     for (const [k, v] of Object.entries(vars(item))) main.style.setProperty(k, v);
     const book = item.kind === "book", cover = [{ src: C.coverOf(item), title: item.name }];
     const buy = () => window.SarhCart.button(item, "btn light"), open = item.url && item.buyable ? el("a", { class: "btn onnight", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("افتح التطبيق", "Open the app") }) : null;
