@@ -59,7 +59,8 @@ button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer}
 .home .top.stuck{background:rgba(12,23,56,.9);backdrop-filter:blur(12px)}
 .burger{display:none}
 @media(max-width:860px){.top nav{display:none;position:absolute;top:100%;inset-inline:0;flex-direction:column;padding:12px var(--gap) 20px;background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line)}.top nav.open{display:flex}.top nav a{padding:13px 8px;font-size:18px}.burger{display:grid}.top .lang{display:none}.top .wrap{gap:0}}
-@media(max-width:420px){.me span{display:none}.me::after{content:attr(data-short)}}
+@media(max-width:820px){button.link{padding-block:7px}}
+@media(max-width:420px){.me span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.me::after{content:attr(data-short)}}
 
 /* الواجهة: الرواق */
 .gate{position:relative;isolation:isolate;color:#fff;text-align:center;padding-top:clamp(110px,17vh,170px);background:linear-gradient(180deg,#0a1331 0%,#14245c 34%,#2c4796 62%,#7f97d8 86%,#c9d5f3 100%);overflow:hidden}
@@ -228,3 +229,11 @@ body[data-page="contact"] .bot-fab{display:none}@media(max-width:820px){.iga{ord
 .typing{display:flex;gap:5px;padding:14px 16px}.typing i{width:8px;height:11px;border-radius:5px 5px 1px 1px;background:var(--act);animation:lamp .5s ease-in-out infinite alternate}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 .bot .form h3{font:700 20px var(--display);margin:0}.bot .msg{overflow-wrap:anywhere}@media(prefers-reduced-motion:reduce){.plan li::before,.typing i{animation:none!important}}
 .pols{display:grid;gap:10px;margin-top:16px}.pol{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:0 18px}.pol summary{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;cursor:pointer;list-style:none}.pol summary::-webkit-details-marker{display:none}.pol summary b{font:700 20px var(--display)}.pol summary small{color:var(--muted);font-size:14px}.pol p{margin:0 0 12px}.pol .note{padding:9px 13px;border-radius:10px;background:var(--sunk)}
+
+/* الرواق المصوّر */
+.walk{position:relative;background:#0a1331;color:#fff;overflow:hidden;isolation:isolate}.walk-frame{position:relative}.walk video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:min(86vh,900px);object-fit:cover}
+.walk-top{padding:clamp(34px,6vw,72px) var(--gap) clamp(20px,3vw,34px);text-align:center}.walk-top h2{font-size:clamp(22px,3.6vw,42px)}
+.walk-doors{display:grid;grid-template-columns:repeat(5,1fr);background:#0c1738}.walk-doors a{padding:18px 14px 22px;text-align:center;text-decoration:none;color:#c6d2f2;border-top:3px solid transparent;transition:background .35s,border-color .35s,color .35s}.walk-doors b{display:block;font-family:var(--display);font-size:20px;color:#fff}.walk-doors small{display:block;font-size:14.5px;line-height:1.6}
+.walk-doors a.on,.walk-doors a:hover{background:#14245c;border-color:#e6c679;color:#fff}.walk-ctl{position:absolute;inset-block-end:16px;inset-inline-end:16px;z-index:2;min-height:40px;padding:6px 16px;border:0;border-radius:10px;background:rgba(8,15,44,.72);color:#fff;font:600 15px var(--body,inherit);cursor:pointer}
+@media(max-width:820px){.walk-doors{grid-template-columns:1fr;padding:12px var(--gap) 26px;gap:0}.walk-doors a{display:flex;align-items:baseline;gap:12px;text-align:start;padding:13px 12px;border-top:0;border-inline-start:3px solid transparent}.walk-doors small{flex:1}}
+@media(prefers-reduced-motion:reduce){.walk-doors a{transition:none}}

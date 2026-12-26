@@ -94,8 +94,23 @@
     $("faqList").replaceChildren(...list.map((item, i) => el("details", { open: i === 0 }, el("summary", { text: item.q }), el("p", { text: item.a }))));
   }
 
+  /* الرواق المصوّر: يُحمّل ويعمل مرة واحدة حين يصل إليه الزائر، واسم كل باب يضيء لحظة فتحه. */
+  function walk() {
+    const box = $("walk"); if (!box) return;
+    const video = box.querySelector("video"), ctl = $("walkCtl"), STEP = 44 / 24, saver = navigator.connection?.saveData === true;
+    const doors = ["khizana", "dhura", "mihwer", "myschool", "rukhba"].map((slug) => C.get(slug)).filter(Boolean).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, el("b", { text: nameOf(item) }), el("small", { text: taglineOf(item) })));
+    $("walkDoors").replaceChildren(...doors);
+    const label = () => { const [ar, en] = video.ended ? ["أعد المشهد", "Replay"] : video.paused ? ["تشغيل", "Play"] : ["إيقاف", "Pause"]; ctl.textContent = t(ar, en); };
+    const light = () => { const at = video.ended || video.currentTime >= STEP * 5.2 ? -1 : Math.floor(video.currentTime / STEP); doors.forEach((d, i) => d.classList.toggle("on", i === at)); };
+    const play = () => video.play().catch(() => {}); let asked = false;
+    ["play", "pause", "ended"].forEach((name) => video.addEventListener(name, () => { label(); light(); })); video.addEventListener("timeupdate", light);
+    ctl.addEventListener("click", () => { asked = true; if (video.paused) play(); else video.pause(); }); ctl.hidden = false; label();
+    if (calm || saver) return;
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { if (!asked && !video.ended) play(); } else if (!video.paused) video.pause(); }, { threshold: 0.45 }).observe(box);
+  }
+
   const all = () => { finder(); shelf(); bundle(); faq(); };
-  arcade(); all();
+  arcade(); walk(); all();
   document.addEventListener("sarh:catalog", () => { all(); });
 
   /* إعلان يكتبه المالك من لوحة الإدارة */
