@@ -57,9 +57,9 @@
 
     const enabled = window.SarhStore?.isCheckoutEnabled?.() === true;
     const applied = coupon?.key === [...q.payload].sort().join(",") ? coupon : null;
-    const total = applied ? applied.total_iqd : q.subtotal;
+    const total = applied ? applied.total_iqd : q.subtotal, free = Boolean(applied) && total === 0;
     const say = el("p", { class: "say", role: "status", "aria-live": "polite" });
-    const input = el("input", { id: "couponCode", placeholder: t("كود الخصم", "Discount code"), "aria-label": t("كود الخصم", "Discount code"), maxLength: 40, autocomplete: "off", dir: "ltr", value: applied?.code || "" });
+    const input = el("input", { id: "couponCode", placeholder: t("كود الخصم", "Discount code"), "aria-label": t("كود الخصم", "Discount code"), maxLength: 40, autocomplete: "off", dir: "ltr", value: applied?.code || kept() });
     const apply = el("button", { class: "btn line sm", type: "submit", text: t("تطبيق", "Apply") });
     const form = el("form", { class: "coupon", onsubmit: async (event) => {
       event.preventDefault();
@@ -67,21 +67,37 @@
       apply.disabled = true; say.textContent = t("جارٍ التحقق…", "Checking…"); say.dataset.state = "";
       try {
         const result = await window.SarhStore.validateCoupon(input.value, q.payload);
+        if (!result?.valid && !user) keep(input.value.trim());
         if (!result?.valid) throw new Error(result?.message || t("الكود غير صالح.", "This code is not valid."));
         if (result.subtotal_iqd !== q.subtotal || result.total_iqd !== result.subtotal_iqd - result.discount_iqd) throw new Error(t("تغيّرت الأسعار. حدّث الصفحة ثم أعد المحاولة.", "Prices changed. Refresh and try again."));
         coupon = { ...result, key: [...q.payload].sort().join(",") }; render();
       } catch (error) { say.textContent = error.message; say.dataset.state = "error"; } finally { apply.disabled = false; }
     } }, input, apply);
-    const pay = el("button", { class: "btn wide", type: "button", id: "checkoutBtn", disabled: !enabled || busy, text: !enabled ? t("الشراء يُفتح قريباً", "Checkout opens soon") : user ? t("المتابعة إلى الدفع", "Continue to payment") : t("سجّل الدخول للشراء", "Sign in to buy"), onclick: () => checkout(q, applied, say) });
+    const pay = el("button", { class: "btn wide", type: "button", id: "checkoutBtn", disabled: (!enabled && !free) || busy, text: free ? (user ? t("خذها مجاناً", "Get it free") : t("سجّل الدخول لتأخذها", "Sign in to get it")) : !enabled ? t("الشراء يُفتح قريباً", "Checkout opens soon") : user ? t("المتابعة إلى الدفع", "Continue to payment") : t("سجّل الدخول للشراء", "Sign in to buy"), onclick: () => (free ? claim(q, applied) : checkout(q, applied, say)) });
     foot.replaceChildren(form, say,
       ...(q.saving ? [el("p", { class: "kv ok" }, el("span", { text: q.complete ? t("توفير الباقة", "Bundle saving") : t("توفير الخصم", "Sale saving") }), el("span", { class: "num", text: `− ${money(q.saving)}` }))] : []),
       ...(applied ? [el("p", { class: "kv ok" }, el("span", { text: `${t("كود", "Code")} ${applied.code}` }), el("span", { class: "num", text: `− ${money(applied.discount_iqd)}` }))] : []),
-      el("p", { class: "kv big" }, el("span", { text: t("المجموع", "Total") }), el("span", { class: "num", id: "cartTotal", text: money(total) })), pay,
-      ...(enabled ? [] : [el("p", { class: "say", style: { "text-align": "center" }, text: t("سلتك محفوظة على هذا الجهاز إلى أن يُفتح الشراء.", "Your cart stays on this device until checkout opens.") })]));
+      el("p", { class: "kv big" }, el("span", { text: t("المجموع", "Total") }), el("span", { class: "num", id: "cartTotal", text: free ? t("مجاناً", "Free") : money(total) })), pay,
+      ...(enabled || free ? [] : [el("p", { class: "say", style: { "text-align": "center" }, text: t("سلتك محفوظة على هذا الجهاز إلى أن يُفتح الشراء.", "Your cart stays on this device until checkout opens.") })]));
+  }
+
+  /* كود يغطي السلة كلها: لا دفع ولا بوابة، تنفتح الأنظمة في الحساب مباشرة */
+  const kept = () => { try { return sessionStorage.getItem("sarh-coupon") || ""; } catch { return ""; } }, keep = (code) => { try { code ? sessionStorage.setItem("sarh-coupon", code) : sessionStorage.removeItem("sarh-coupon"); } catch { /* التخزين مغلق */ } };
+  async function claim(q, applied) {
+    if (!user) { keep(applied.code); location.assign(`${base}account.html?return=index.html`); return; }
+    busy = true; render();
+    try {
+      const cart = `free|${[...q.payload].sort().join(",")}|${applied.code}`;
+      let saved = null; try { saved = JSON.parse(sessionStorage.getItem("sarh-free-request")); } catch { /* لا طلب سابق */ }
+      const key = saved?.cart === cart ? saved.key : crypto.randomUUID(); sessionStorage.setItem("sarh-free-request", JSON.stringify({ cart, key }));
+      await window.SarhStore.claimFree(q.payload, applied.code, key);
+      sessionStorage.removeItem("sarh-free-request"); keep(""); slugs = []; coupon = null; save(); location.assign(`${base}account.html#purchases`);
+    } catch (error) { toast(error.message || t("تعذّر إكمال الطلب.", "Could not complete the order.")); }
+    finally { busy = false; render(); }
   }
 
   async function checkout(q, applied, say) {
-    if (!user) { location.assign(`${base}account.html?return=index.html`); return; }
+    if (!user) { keep(applied?.code || ""); location.assign(`${base}account.html?return=index.html`); return; }
     busy = true; render();
     try {
       const before = q.subtotal; C.merge(await window.SarhStore.getStoreCatalog()); const now = C.quote(slugs);

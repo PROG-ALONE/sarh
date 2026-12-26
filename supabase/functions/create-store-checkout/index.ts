@@ -135,6 +135,11 @@ Deno.serve(async (request) => {
       !Array.isArray(order.items)) {
     return jsonResponse(request, { error: "تعذّر قراءة بيانات الطلب المحفوظ." }, 500);
   }
+  // الطلب المجاني لا يمر من هنا: يؤخذ من القاعدة مباشرة (sarh_claim_free)، ولا يخرج منه شيء إلى Wayl.
+  if (order.total_iqd === 0) {
+    await service.rpc("cancel_store_order", { p_order_id: String(order.id), p_reason: "cancelled" });
+    return jsonResponse(request, { error: "سلتك مجانية بهذا الكود. حدّث الصفحة ثم خذها من السلة.", code: "free_order" }, 409);
+  }
   // المبلغ دائماً من سعر الإدارة في القاعدة. ما رآه المشتري للمقارنة فقط: إن اختلف لا نفتح دفعاً بمبلغ لم يره.
   if (expectedTotal !== undefined && expectedTotal !== order.total_iqd) {
     if (!order.checkout_url) await service.rpc("cancel_store_order", { p_order_id: String(order.id), p_reason: "cancelled" });

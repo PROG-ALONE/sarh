@@ -420,6 +420,12 @@
     });
   }
 
+  /* سلة صارت بصفر: تُفتح مباشرة في الحساب، بلا بوابة دفع */
+  async function claimFree(productSlugs, couponCode, key) {
+    return rpc("sarh_claim_free", { p_products: productSlugs, p_coupon: String(couponCode || "").trim(), p_key: key }, true);
+  }
+  const adminGiftCode = (email) => rpc("sarh_admin_gift_code", { p_email: String(email || "").trim() }, true);
+
   async function getMyAccount() {
     return functionRequest("store-account");
   }
@@ -760,7 +766,7 @@
     openRequest, myRequests, replyRequest, cancelRequest, requestsSeen, codeRetired, getPolicies, support, notifyRequest, recoverAccount, confirmEmail, signOutEverywhere, reach,
     adminRequests, adminCustomer, adminFreeze, adminPolicies, adminSavePolicy,
     adminOverview, adminAppStats, adminCatalog, adminSaveItem, adminSaveSale, adminGenerateCodes, adminCodes, adminSetCode,
-    adminOrders, adminVoidSale, adminSales, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
+    claimFree, adminGiftCode, adminOrders, adminVoidSale, adminSales, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
     getPlatformProducts,
     getPlatformPageSections,
     listPlatformProducts,
