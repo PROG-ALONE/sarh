@@ -186,7 +186,7 @@
       if (row.slug === "bundle") { bundle.price = row.price_iqd; bundle.final = row.final_price_iqd; bundle.saleLabel = row.sale_label || ""; bundle.saleEnds = row.sale_ends_at || ""; continue; }
       let item = items.find((x) => x.slug === row.slug);
       if (!item) { item = { slug: row.slug, builtin: false, bundle: false, shots: [], features: [], audience: [], faq: [], steps: [], keys: "", glow: "#f2d79b" }; items.push(item); }
-      const text = (key, from = key) => { if (typeof row[from] === "string" && row[from].trim()) item[key] = row[from].trim(); };
+      const text = (key, from = key) => { if (typeof row[from] === "string" && row[from].trim()) item[key] = row[from].trim().replaceAll("مِحوَر", "نَيْسَب"); }; // الاسم القديم ما زال في صف القاعدة
       ["name", "tagline", "description", "author"].forEach((key) => text(key));
       if (row.category) item.category = row.category; else if (!item.category) item.category = row.kind === "book" ? "books" : "planning";
       if (!item.builtin || !item.accent) item.accent = /^#[0-9a-f]{6}$/i.test(row.accent) ? row.accent : "#24408e";
