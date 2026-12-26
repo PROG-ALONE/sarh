@@ -167,6 +167,7 @@
       keys: "ركبه وتر رضفي اصابه تاهيل تمارين الم رياضه rukba knee tendon",
     },
   ];
+  items.splice(2, 2, items[3], items[2]); // ترتيب الأبواب نفسه في القاعدة، فلا تتبدل أماكنها بعد التحميل
   items.forEach((item, index) => { item.order = (index + 1) * 10; item.builtin = true; item.final = item.price; item.buyable = item.status === "published" && item.price > 0; });
 
   const shipped = [...items]; // نظام أُخفي ثم أُعيد نشره يرجع بمحتواه
