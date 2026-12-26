@@ -7,13 +7,13 @@ HEAD: `412e4ed6b8313309e87d15f5fba2c4ca40da0fca`
 
 ## Access scope
 
-The Supabase CLI is authenticated as `haidernassef4@gmail.com`. It can access one organization and two projects. The other two requested accounts/organizations were not accessible during this read-only audit. Those items are marked BLOCKED/NOT TESTED, not assumed absent.
+The Supabase CLI is authenticated as `[بريد المالك]`. It can access one organization and two projects. The other two requested accounts/organizations were not accessible during this read-only audit. Those items are marked BLOCKED/NOT TESTED, not assumed absent.
 
 ## Accessible organization
 
 - Organization name: `Sarh`
 - Organization ID: `ipcdfalqrlsyjjejwfsx`
-- Account: `haidernassef4@gmail.com`
+- Account: `[بريد المالك]`
 - Authentication method: email/password CLI login
 
 ## Accessible projects
@@ -90,7 +90,7 @@ The Supabase CLI is authenticated as `haidernassef4@gmail.com`. It can access on
 
 ### Organization B
 - Organization ID: `eblqbprfagzqchtuzdal`
-- Account: `sarh.1448.2026@gmail.com`
+- Account: `[بريد المالك]`
 - Expected projects: Khizana, SARH
 - Status: **BLOCKED** (not accessible with the current CLI login)
 

@@ -15,8 +15,16 @@ test("store prices match the catalog, the product pages and the database", () =>
 });
 
 test("the cart charges the bundle price for the four bundle apps, never more", () => {
+  const four = Object.keys(prices).map(C.get), was = four.map((i) => i.buyable); four.forEach((i) => { i.buyable = true; });
   const all = C.quote(Object.keys(prices)); assert.equal(all.total ?? all.subtotal, 115000);
-  assert.equal(C.quote(["khizana", "dhura"]).subtotal, 80000);
+  assert.equal(C.quote(["khizana", "dhura"]).subtotal, 80000); four.forEach((i, n) => { i.buyable = was[n]; });
+});
+
+test("an app that is not ready keeps its place only: no page details, no cart, no bundle", () => {
+  const { files } = require("./scripts/build-pages.cjs"), soon = C.items.filter(C.waiting); assert.deepEqual(soon.map((i) => i.slug), ["dhura"]);
+  assert.equal(C.waiting(C.get("rukhba")), false, "Rukba opens, so its page stays");
+  for (const i of soon) { const html = read(C.pageOf(i)); assert.ok(!html.includes(i.description) && !html.includes("application/ld+json") && html.includes("noindex") && html.includes("قريباً")); assert.ok(!files["sitemap.xml"].includes(i.slug)); assert.equal(C.quote([i.slug]).items.length, 0); }
+  assert.equal(C.bundleOpen(), false); assert.equal(C.quote(Object.keys(prices)).payload.includes("bundle"), false); assert.equal(C.quote(["khizana", "myschool", "mihwer"]).upgrade, null);
 });
 
 test("generated pages are in sync with the catalog", () => {

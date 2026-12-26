@@ -47,7 +47,7 @@
       video: { src: "assets/video/dhura-phone.mp4", poster: "assets/video/dhura-phone.jpg", chapters: [[0.0, "ورد اليوم", "التاريخ ووردك وخاطرة اليوم"], [3.6, "مساري", "كل مستوى يفتح الذي بعده"], [7.2, "المكتبة", "كتب مرتبة على المستويات"], [10.8, "اختباراتي", "أسئلة مما درسته فقط"]] },
       tagline: "تعلّم دينك بترتيب واضح",
       description: "مسار متدرج في العلوم الشرعية، مع المصحف ومكتبة كتب ومراجعة لما درسته.",
-      price: 35000, bundle: true, status: "published", accent: "#1a2350", glow: "#e7c15c", url: "",
+      price: 35000, bundle: true, status: "soon", accent: "#1a2350", glow: "#e7c15c", url: "",
       shots: shot("dhura", [
         ["today", "ورد اليوم", "التاريخ الهجري ووردك وخاطرة اليوم في صفحة واحدة."],
         ["path", "مساري", "مستويات متدرجة، كل مستوى يفتح الذي بعده."],
@@ -169,6 +169,7 @@
   ];
   items.forEach((item, index) => { item.order = (index + 1) * 10; item.builtin = true; item.final = item.price; item.buyable = item.status === "published" && item.price > 0; });
 
+  const shipped = [...items]; // نظام أُخفي ثم أُعيد نشره يرجع بمحتواه
   const bundle = { slug: "bundle", name: "الباقة الكاملة", en: "Full bundle", price: 115000, final: 115000 };
   const categories = { finance: "المال", learning: "التعلّم", study: "الدراسة", planning: "تنظيم اليوم", health: "الصحة", books: "الكتب" };
   const safeUrl = (value) => {
@@ -184,7 +185,7 @@
     for (const row of rows) {
       seen.add(row.slug);
       if (row.slug === "bundle") { bundle.price = row.price_iqd; bundle.final = row.final_price_iqd; bundle.saleLabel = row.sale_label || ""; bundle.saleEnds = row.sale_ends_at || ""; continue; }
-      let item = items.find((x) => x.slug === row.slug);
+      let item = items.find((x) => x.slug === row.slug); if (!item) { item = shipped.find((x) => x.slug === row.slug); if (item) items.push(item); }
       if (!item) { item = { slug: row.slug, builtin: false, bundle: false, shots: [], features: [], audience: [], faq: [], steps: [], keys: "", glow: "#f2d79b" }; items.push(item); }
       const text = (key, from = key) => { if (typeof row[from] === "string" && row[from].trim()) item[key] = row[from].trim().replaceAll("مِحوَر", "نَيْسَب"); }; // الاسم القديم ما زال في صف القاعدة
       ["name", "tagline", "description", "author"].forEach((key) => text(key));
@@ -208,6 +209,11 @@
   }
 
   const BUNDLE_SIZE = items.filter((item) => item.bundle).length;
+  /* قريباً: لم يُنشر بعد ولا رابط له. يظهر مكانه واسمه فقط، بلا صفحة تفاصيل ولا سلة. */
+  const waiting = (item) => item?.status === "soon" && !item.url;
+  const listed = () => items.filter((item) => !waiting(item));
+  /* الباقة تُعرض حين تكون كل أنظمتها متاحة وسعرها أقل من مجموعها */
+  const bundleOpen = () => { const parts = items.filter((item) => item.bundle && item.buyable); return parts.length === BUNDLE_SIZE && bundle.final < parts.reduce((total, item) => total + (item.final || 0), 0); };
   const get = (slug) => items.find((item) => item.slug === slug);
   const pageOf = (item) => item.builtin ? `products/${item.page || item.slug}.html` : `product.html?p=${encodeURIComponent(item.slug)}`;
   const coverOf = (item) => item.cover || item.shots?.[0]?.src || "assets/brand/arch.webp";
@@ -217,7 +223,7 @@
     const chosen = [...new Set(slugs)].map(get).filter((item) => item?.buyable);
     const inBundle = items.filter((item) => item.bundle && item.buyable);
     const picked = chosen.filter((item) => item.bundle);
-    const cheaper = inBundle.length === BUNDLE_SIZE && bundle.final < inBundle.reduce((total, item) => total + (item.final || 0), 0);
+    const cheaper = bundleOpen();
     const complete = cheaper && picked.length === BUNDLE_SIZE;
     const rest = chosen.filter((item) => !item.bundle);
     const sum = (list, key) => list.reduce((total, item) => total + (item[key] || 0), 0);
@@ -232,5 +238,5 @@
     };
   }
 
-  window.SarhCatalog = { items, bundle, categories, merge, get, pageOf, coverOf, quote, safeUrl };
+  window.SarhCatalog = { items, bundle, categories, merge, get, pageOf, coverOf, quote, safeUrl, waiting, listed, bundleOpen };
 })();

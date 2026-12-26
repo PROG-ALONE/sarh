@@ -5,7 +5,7 @@ Repository: `PROG-ALONE/SarhSite`
 
 ## Verified access
 
-- Current CLI account: `haidernassef4@gmail.com`
+- Current CLI account: `[بريد المالك]`
 - Accessible organization: `Sarh` (`ipcdfalqrlsyjjejwfsx`)
 - Accessible projects:
   - `rukba-v2` (`ldfnrizwmnqepvmcwqmm`)

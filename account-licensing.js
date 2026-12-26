@@ -34,18 +34,18 @@
     if (!ui) return Object.assign(document.createElement("p"), { textContent: `${name} ${line}` });
     const { el } = ui, on = ["lifetime", "trial_active"].includes(product.status), url = item?.url || window.SarhCatalog.safeUrl(product.app_url);
     const book = product.file_path && el("button", { class: "btn sm", type: "button", text: t("تنزيل الكتاب", "Download the book"), onclick: (event) => operate(event.currentTarget, async () => { window.SarhTrack?.(product.product_slug, "download"); location.assign(await window.SarhStore.bookLink(product.file_path)); }) });
-    const enter = on && !product.file_path && url, page = item && window.SarhCatalog.pageOf(item);
-    const arch = [el("span", { class: "arch" }, item && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" }), el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })];
+    const soon = !on && item && window.SarhCatalog.waiting(item), enter = on && !product.file_path && url, page = item && !soon && window.SarhCatalog.pageOf(item);
+    const arch = [el("span", { class: "arch" }, item && !soon && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" }), el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })];
     const entered = () => window.dispatchEvent(new CustomEvent("sarh:app-entered", { detail: product.product_slug }));
     const target = enter ? { href: url, target: "_blank", rel: "noopener noreferrer", onclick: entered } : page && { href: page };
-    const node = el("article", { class: `own${on ? " on" : ""}`, style: item ? ui.vars(item) : {} }, el(target ? "a" : "span", { class: "door", ...target, "aria-label": enter ? t(`افتح ${name}`, `Open ${name}`) : name }, arch),
+    const node = el("article", { class: `own${on ? " on" : soon ? " soon" : ""}`, style: item ? ui.vars(item) : {} }, el(target ? "a" : "span", { class: "door", ...target, "aria-label": enter ? t(`افتح ${name}`, `Open ${name}`) : name }, arch),
       el("b", { text: name }), el("small", { text: line }), book || (enter ? el("a", { class: "btn light sm", ...target, text: t("ادخل", "Enter") }) : page && el("a", { class: "link", href: page, text: on ? t("صفحته", "Its page") : t("تعرّف عليه", "Learn more") })));
-    setTimeout(() => node.querySelector(".door").classList.add(on ? "open" : "ajar"), 350); // المفتوح لك، والموارب تراه من الشق
+    setTimeout(() => node.querySelector(".door").classList.add(on ? "open" : soon ? "shut" : "ajar"), 350); // المفتوح لك، والموارب تراه من الشق
     return node;
   }
 
   /* أبواب بلا حالة تملأ المكان إلى أن تصل المكتبة */
-  function preview() { if (!byId("centralLicenses").children.length) byId("centralLicenses").replaceChildren(...window.SarhCatalog.items.filter((i) => i.builtin).map((i) => { const node = card({ product_slug: i.slug, status: "loading" }); node.setAttribute("aria-busy", "true"); return node; })); }
+  function preview() { if (!byId("centralLicenses").children.length) byId("centralLicenses").replaceChildren(...window.SarhCatalog.listed().filter((i) => i.builtin).map((i) => { const node = card({ product_slug: i.slug, status: "loading" }); node.setAttribute("aria-busy", "true"); return node; })); }
 
   async function load(expectedUserId, given = null) {
     if (userId !== expectedUserId) { reset(); userId = expectedUserId; }

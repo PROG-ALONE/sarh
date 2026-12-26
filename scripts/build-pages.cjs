@@ -5,9 +5,10 @@ const fs = require("node:fs"), path = require("node:path"); const root = path.jo
 global.window = global.window || {}; require("../catalog.js"); const C = window.SarhCatalog;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const page = (item, b) => {
-  const title = item ? `${item.name} | Sarh` : "Sarh"; const text = item ? item.description : "منتج من صَرح.";
+  const soon = item && C.waiting(item); // قريباً: الاسم فقط، ولا يدخل محركات البحث قبل نشره
+  const title = item ? `${item.name} | Sarh` : "Sarh"; const text = soon ? `${item.name}، قريباً على صَرح.` : item ? item.description : "منتج من صَرح.";
   const url = item && `https://sarh-site.vercel.app/products/${item.page || item.slug}.html`;
-  const ld = item?.price && { "@context": "https://schema.org", "@type": "SoftwareApplication", name: item.name, applicationCategory: "WebApplication", operatingSystem: "Web", description: item.description };
+  const ld = !soon && item?.price && { "@context": "https://schema.org", "@type": "SoftwareApplication", name: item.name, applicationCategory: "WebApplication", operatingSystem: "Web", description: item.description };
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -15,8 +16,8 @@ const page = (item, b) => {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="${item?.accent || "#0c1738"}">
   <title>${esc(title)}</title>
-  <meta name="description" content="${esc(text)}">
-  <meta property="og:title" content="${esc(item ? `${item.name}: ${item.tagline}` : title)}">
+  <meta name="description" content="${esc(text)}">${soon ? '\n  <meta name="robots" content="noindex">' : ""}
+  <meta property="og:title" content="${esc(item && !soon ? `${item.name}: ${item.tagline}` : title)}">
   <meta property="og:description" content="${esc(text)}">
   <meta property="og:image" content="https://sarh-site.vercel.app/assets/brand/og.jpg">${url ? `\n  <link rel="canonical" href="${url}">` : ""}
   <link rel="icon" href="${b}assets/brand/arch.webp">
@@ -25,7 +26,9 @@ const page = (item, b) => {
 </head>
 <body class="product"${b ? ` data-base="${b}"` : ""}${item ? ` data-product="${item.slug}"` : ""}>
   <header data-header></header>
-  <main>${item ? `
+  <main>${soon ? `
+    <section class="sec"><div class="wrap"><h1>${esc(item.name)}</h1><p class="lead">قريباً</p><p><a href="${b}index.html#systems">الأنظمة المتاحة</a>، <a href="${b}help.html">المساعدة</a></p></div></section>
+  ` : item ? `
     <section class="sec"><div class="wrap">
       <h1>${esc(item.name)}</h1><p class="lead">${esc(item.description)}</p>
       <p>${item.price ? "دفعة واحدة، بلا اشتراك. السعر الحالي يظهر بعد تحميل الصفحة." : "السعر يُعلن لاحقاً"}</p>
@@ -60,19 +63,19 @@ for (const [file, d] of Object.entries(require("./pages-content.cjs"))) files[fi
 <body class="doc" data-page="${file.replace(".html", "")}">
   <header data-header></header>
   <main>
-    <section class="dochead"><div class="wrap"><h1 data-en="${d.en}">${d.title}</h1><p>${d.lead}</p>${d.tools ? `
-      <form class="find" id="helpFind" role="search"><input class="inp" type="search" id="helpQuery" aria-label="ابحث في المساعدة" placeholder="اكتب سؤالك، مثل: كيف أفعّل الكود؟"><button class="btn light" type="submit" data-bot-open>اسأل المساعد</button></form>` : ""}</div></section>
+    <section class="dochead"><div class="wrap"><h1 data-en="${d.en}">${d.title}</h1><p${d.leadEn ? ` data-en="${d.leadEn}"` : ""}>${d.lead}</p>${d.date ? `
+      <p class="stamp"><span data-en="Last updated ${d.dateEn}">آخر تحديث ${d.date}</span><button class="link" type="button" data-print data-en="Print">اطبع الصفحة</button></p>` : ""}${d.tools ? `
+      <form class="find" id="helpFind" role="search"><input class="inp" type="search" id="helpQuery" aria-label="ابحث في المساعدة" placeholder="مثل: كيف أضيف جمعية؟"><button class="btn light" type="submit">اسأل المساعد</button></form>` : ""}</div></section>
     <div class="wrap docbody">${d.sections.length > 2 ? `
-      <nav class="toc" aria-label="في هذه الصفحة">${d.sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}${d.tools ? '<a href="#apps">أسئلة كل نظام</a>' : ""}${d.policy ? '<a href="#per-app">كل تطبيق على حدة</a>' : ""}</nav>` : ""}
+      <nav class="toc" aria-label="في هذه الصفحة">${d.tools ? '<a href="#apps" data-en="App guides">دليل كل نظام</a>' : ""}${d.sections.map(([id, t, , e]) => `<a href="#${id}"${e ? ` data-en="${e}"` : ""}>${t}</a>`).join("")}${d.policy ? '<a href="#per-app" data-en="Each app">كل تطبيق على حدة</a>' : ""}</nav>` : ""}
       <div class="doctext">${d.contact ? `
+        <fieldset class="gates" id="gates"><legend class="sr">موضوع رسالتك</legend></fieldset>
         <div class="talk">
-          <section class="box"><h2>رسالة إلى إدارة صَرح</h2><p>تصل إلى صندوق الرسائل في لوحة الإدارة، ونردّ عليك بالوسيلة التي تكتبها.</p><div data-contact-form></div></section>
-          <section class="box iga"><img src="assets/brand/arch.webp" alt=""><h2>صَرح على Instagram</h2><bdi dir="ltr">@sarh.1448</bdi><p>جديد الأنظمة وشروحها، وردّ على الرسائل.</p>
-            <a class="btn light" href="https://ig.me/m/sarh.1448" target="_blank" rel="noopener noreferrer">راسلنا على Instagram</a>
-            <a class="btn onnight" href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">افتح الصفحة</a>
-            <button class="link" type="button" data-copy="https://www.instagram.com/sarh.1448/">انسخ رابط الصفحة</button></section>
-        </div>` : d.sections.map(([id, t, html]) => `
-        <section id="${id}"><h2>${t}</h2>${html}</section>`).join("")}${d.policy ? `\n        <section id="per-app" data-policies="${d.policy}"><h2>${d.policy === "privacy" ? "خصوصية كل تطبيق" : "شروط كل تطبيق"}</h2><p>هذا النص هو المعتمد لكل تطبيق. حين يتغير، يظهر هنا وفي حساب من يملك التطبيق.</p><div class="pols" aria-live="polite"><p class="lead">جارٍ التحميل…</p></div></section>` : ""}${d.tools ? '\n        <section id="apps"><h2>أسئلة كل نظام</h2><div id="appFaq"></div></section>' : ""}
+          <section class="box" id="talkBox" hidden><div id="quick"></div><h2 data-en="Write to us">اكتب لنا</h2><div id="talkForm"></div></section>
+          <aside class="after"><h2 data-en="What happens next">ماذا بعد الإرسال؟</h2><ol class="path"><li><h3 data-en="A number">رقم لرسالتك</h3><p data-en="It appears at once. Keep it.">يظهر فوراً، فاحتفظ به.</p></li><li><h3 data-en="A person reads it">يقرؤها صاحب المنصة</h3><p data-en="No bots reply for us.">لا ردود آلية.</p></li><li><h3 data-en="The reply reaches you">يصلك الرد</h3><p data-en="On the contact you wrote, and in your account if you are signed in.">على الوسيلة التي كتبتها، وفي حسابك إن كنت داخلاً.</p></li></ol>
+            <a class="iglink" href="https://ig.me/m/sarh.1448" target="_blank" rel="noopener noreferrer"><b data-en="Or on Instagram">أو على Instagram</b><bdi dir="ltr">@sarh.1448</bdi></a></aside>
+        </div>` : (d.tools ? '\n        <section id="apps"><h2 data-en="App guides">دليل كل نظام</h2><div id="appFaq"></div></section>' : "") + d.sections.map(([id, t, html, e]) => `
+        <section id="${id}"><h2${e ? ` data-en="${e}"` : ""}>${t}</h2>${html}</section>`).join("")}${d.policy ? `\n        <section id="per-app" data-policies="${d.policy}"><h2>${d.policy === "privacy" ? "خصوصية كل تطبيق" : "شروط كل تطبيق"}</h2><p>هذا النص هو المعتمد لكل تطبيق. حين يتغير، يظهر هنا وفي حساب من يملك التطبيق.</p><div class="pols" aria-live="polite"><p class="lead">جارٍ التحميل…</p></div></section>` : ""}
       </div>
     </div>
   </main>
@@ -82,7 +85,7 @@ ${["assets/vendor/supabase.js", "supabase-config.js", "store-backend.js", "catal
 </html>
 `;
 files["platform-admin.html"] = `<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sarh</title><meta http-equiv="refresh" content="0; url=admin.html"></head><body><p>انتقلت الإدارة إلى <a href="admin.html">اللوحة الموحدة</a>.</p></body></html>\n`;
-const today = "2026-12-24", locs = ["", "help.html", "contact.html", "refund.html", "privacy.html", "terms.html", ...C.items.map((i) => `products/${i.page || i.slug}.html`)];
+const today = "2026-12-26", locs = ["", "help.html", "contact.html", "refund.html", "privacy.html", "terms.html", ...C.listed().map((i) => `products/${i.page || i.slug}.html`)];
 files["sitemap.xml"] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.map((l) => `  <url><loc>https://sarh-site.vercel.app/${l}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 module.exports = { files };
 if (require.main === module) for (const [file, html] of Object.entries(files)) fs.writeFileSync(path.join(root, file), html);

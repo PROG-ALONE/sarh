@@ -6,6 +6,7 @@
   const LOST = /(سرق|سروق|ضاع|ضايع|ضيع|فقد|انباك|باكو|باك |هكر|اختراق|خترق|احتيال|انصب|نصب علي)/, PHONE = /(هاتف|موبايل|جوال|تلفون|جهاز|ايفون|اندرويد|ايباد|لابتوب)/, MAIL = /(ايميل|بريد|جيميل|gmail|email)/, CODE = /(كود|اكواد|رمز|تفعيل|مفتاح)/;
   /* النص يصل بعد توحيد الحروف: بلا همزات ولا تشكيل */
   const RULES = [
+    ["owner", (t) => /(مبيعات|كم بعت|كم بعنا|زوار الموقع|كم زاير|كم زائر|ملخص اليوم|ملخص المتجر|احصاييات المتجر|احصاييات المنصه|الطلبات الجديده|ايراد اليوم|ايرادات)/.test(t)],
     ["redeem", (t, raw) => /\bsarh[\s-]*[a-z0-9]{4}[\s-]*[a-z0-9]{4}/i.test(raw)],
     ["signout", (t) => /(خروج|اخرج|اطلع|سجل خروج)/.test(t) && /(كل|جميع|باقي)/.test(t) && /(اجهز|جهاز|مكان)/.test(t)],
     ["phone", (t) => LOST.test(t) && PHONE.test(t)],
@@ -125,7 +126,7 @@
         const plan = ui.plan(["إرسال طلب الاسترجاع"]); await S.submitRefundRequest(order.id, why); plan.tick(); changed(); ui.say("وصل طلبك. تظهر نتيجته تحت الطلب نفسه في مشترياتك."); ui.chips([{ label: "مشترياتي", href: "account.html#purchases" }]);
       },
       async trouble(question, item) {
-        const slug = item?.slug || await ui.choose("في أي تطبيق المشكلة؟", C.items.filter((i) => i.builtin).map((i) => [i.name, i.slug]).concat([["في موقع صَرح", "sarh"]]));
+        const slug = item?.slug || await ui.choose("في أي تطبيق المشكلة؟", C.items.filter((i) => i.builtin).map((i) => [i.name, i.slug]).concat([["في موقع صَرح", "sarh"]]).filter(([, s]) => s === "sarh" || !C.waiting(C.get(s))));
         const kind = await ui.choose("ماذا يحدث؟", [["لا يفتح أو يعلّق", "open"], ["بياناتي اختفت", "data"], ["يطلب تفعيلاً وأنا اشتريته", "licence"], ["شيء آخر", "other"]]);
         const url = C.get(slug)?.url, plan = ui.plan(["اتصال جهازك بالإنترنت", ...(url ? [`وصول جهازك إلى ${name(slug)}`] : []), "حالة ترخيصك"]), found = [];
         const online = navigator.onLine; online ? plan.tick() : plan.fail(); found.push(online ? "الجهاز متصل" : "الجهاز غير متصل");
@@ -143,11 +144,18 @@
         const plan = ui.plan(["إرسال الرسالة", "إشعار الإدارة"]), saved = await S.openRequest({ kind: "question", reason: subject ? "problem" : "other", product: item?.slug || null, message: `${subject ? `${subject}: ` : ""}${text}${extra}`.slice(0, 2000) }); plan.tick(); await S.notifyRequest(saved.id); plan.tick(); cache = null;
         ui.say(`وصلت رسالتك، ورقمها ${saved.reference}. يصلك الرد ${saved.viaMessage ? "على بريدك" : "في حسابك وعلى بريدك"}.`); if (!saved.viaMessage) ui.chips(track());
       },
+      /* للمدير وحده، والخادم يفحص الصلاحية */
+      async owner() {
+        const me = await need("owner", "أرقام المتجر للإدارة."); if (!me.data.is_admin) return ui.say("أرقام المتجر تظهر للإدارة وحدها.");
+        const o = await S.adminOverview(7), T = o.totals, last = o.series.at(-1) || {}, m = (v) => window.SarhUI.money(v), wait = [[T.requests_open, "طلباً ينتظرك", "requests"], [T.messages_new, "رسالة جديدة", "messages"], [T.refunds_open, "طلب استرجاع", "refunds"], [T.reviews_pending, "تقييماً ينتظر النشر", "reviews"], [T.mail_failed, "رسالة كود لم تصل", "orders"]].filter(([n]) => n > 0), top = [...o.products].sort((a, b) => b.views - a.views)[0];
+        ui.say(`اليوم: ${last.visitors || 0} زائراً، و${last.orders || 0} طلباً بقيمة ${m(last.revenue || 0)}.\nآخر سبعة أيام: ${T.visitors} زائراً، ${T.accounts_new} حساباً جديداً، ${T.orders_paid} طلباً مكتملاً${T.orders_free ? ` منها ${T.orders_free} هدية` : ""}، والإيراد ${m(T.revenue_iqd)}.${top?.views ? `\nالأكثر مشاهدة: ${name(top.slug)}.` : ""}`);
+        ui.say(wait.length ? `ينتظرك:\n${wait.map(([n, w]) => `• ${n} ${w}`).join("\n")}` : "لا شيء ينتظر قرارك الآن."); ui.chips([...wait.slice(0, 3).map(([, w, tab]) => ({ label: `افتح: ${w}`, href: `admin.html#${tab}` })), { label: "لوحة الإدارة", href: "admin.html" }]);
+      },
       async choose() {
-        const slug = await ui.choose("ما أكثر شيء تريد ترتيبه الآن؟", NEEDS), item = C.get(slug); if (!item) return;
+        const slug = await ui.choose("ما أكثر شيء تريد ترتيبه الآن؟", NEEDS.filter(([, s]) => C.get(s) && !C.waiting(C.get(s)))), item = C.get(slug); if (!item) return;
         const also = await ui.choose("هل تحتاج شيئاً آخر معه؟", [["لا، هذا يكفي", ""], ...NEEDS.filter(([, s]) => s !== slug && C.get(s)?.buyable)]), other = also && C.get(also), sold = C.items.filter((i) => i.bundle), total = item.final + (other?.final || 0), bundle = C.bundle?.final;
-        ui.say(`أقترح ${item.name}: ${item.tagline}.${item.buyable ? ` سعره ${window.SarhUI.money(item.final)} مرة واحدة.` : " لم يُعلن سعره بعد."}${other ? `\nومعه ${other.name}: ${other.tagline}. المجموع ${window.SarhUI.money(total)}.${item.buyable && bundle && bundle - total < 40000 ? `\nالباقة الكاملة ${window.SarhUI.money(bundle)} وفيها ${sold.length} أنظمة، فقارن قبل أن تختار.` : ""}` : ""}`);
-        ui.chips([...(item.buyable ? [{ label: other ? "أضفهما إلى السلة" : "أضفه إلى السلة", run: () => { window.SarhCart.add(slug); if (other?.buyable) window.SarhCart.add(other.slug); ui.close(); } }] : []), { label: `شاهد ${item.name}`, href: C.pageOf(item) }, ...(other && item.buyable ? [{ label: "الباقة الكاملة", run: () => { window.SarhCart.addBundle(); ui.close(); } }] : [])]);
+        ui.say(`أقترح ${item.name}: ${item.tagline}.${item.buyable ? ` سعره ${window.SarhUI.money(item.final)} مرة واحدة.` : " لم يُعلن سعره بعد."}${other ? `\nومعه ${other.name}: ${other.tagline}. المجموع ${window.SarhUI.money(total)}.${item.buyable && C.bundleOpen() && bundle - total < 40000 ? `\nالباقة الكاملة ${window.SarhUI.money(bundle)} وفيها ${sold.length} أنظمة، فقارن قبل أن تختار.` : ""}` : ""}`);
+        ui.chips([...(item.buyable ? [{ label: other ? "أضفهما إلى السلة" : "أضفه إلى السلة", run: () => { window.SarhCart.add(slug); if (other?.buyable) window.SarhCart.add(other.slug); ui.close(); } }] : []), { label: `شاهد ${item.name}`, href: C.pageOf(item) }, ...(other && item.buyable && C.bundleOpen() ? [{ label: "الباقة الكاملة", run: () => { window.SarhCart.addBundle(); ui.close(); } }] : [])]);
       },
       async install(question, item) {
         const apps = C.items.filter((i) => i.url), slug = item?.url ? item.slug : await ui.choose("أي تطبيق تثبّت؟", apps.map((i) => [i.name, i.slug])), app = C.get(slug), on = platform();
@@ -159,11 +167,12 @@
         try { await TASKS[task](question, item); }
         catch (error) { if (["stop", "cancelled"].includes(error?.message)) return; ui.stuck(); ui.say(H.human(error, "تعذّر إكمال هذه الخطوة الآن، ولم أؤكد نجاحها. أعد المحاولة بعد قليل.")); ui.chips([{ label: "أعد المحاولة", task }, { label: "راسل الإدارة", task: "talk" }]); }
       },
+      isOwner: async () => (await account().catch(() => null))?.data.is_admin === true,
       /* عند الفتح: ما الذي ينتظرك فعلاً */
       async hello() {
         const me = await account().catch(() => null); if (!me) return null;
         const first = (me.data.profile?.username && me.data.profile.username !== "مستخدم" ? me.data.profile.username : me.user.user_metadata?.full_name || "").split(/\s+/)[0], unread = me.requests.filter((r) => r.unread).length, ready = me.codes.filter((l) => l.status !== "activated" && me.access[l.product_slug]?.status !== "lifetime" && !me.access[l.product_slug]?.frozen);
-        return { text: `أهلاً${first ? ` ${first}` : ""}. ${unread ? "وصلك رد جديد من الإدارة. " : ""}${ready.length ? `كود ${ready.map((l) => name(l.product_slug)).join(" و")} جاهز للتفعيل. ` : ""}${unread || ready.length ? "" : "أقرأ حسابك وأنفّذ ما تحتاجه."}`.trim(), chips: [...(unread ? [{ label: "اقرأ الرد", href: "account.html#requests" }] : []), ...(ready.length ? [{ label: "فعّل الكود", task: "mycode" }] : []), { label: "ضاع هاتفي", task: "phone" }, { label: "طلباتي", task: "status" }, { label: "عندي مشكلة", task: "trouble" }, { label: "راسل الإدارة", task: "talk" }] };
+        return { owner: me.data.is_admin === true, text: `أهلاً${first ? ` ${first}` : ""}. ${unread ? "وصلك رد جديد من الإدارة. " : ""}${ready.length ? `كود ${ready.map((l) => name(l.product_slug)).join(" و")} جاهز للتفعيل. ` : ""}${unread || ready.length ? "" : "أقرأ حسابك وأنفّذ ما تحتاجه."}`.trim(), chips: [...(unread ? [{ label: "اقرأ الرد", href: "account.html#requests" }] : []), ...(ready.length ? [{ label: "فعّل الكود", task: "mycode" }] : []), { label: "ضاع هاتفي", task: "phone" }, { label: "طلباتي", task: "status" }, { label: "عندي مشكلة", task: "trouble" }, { label: "راسل الإدارة", task: "talk" }] };
       },
     };
   }

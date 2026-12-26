@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1738">
   <title>تواصل معنا | Sarh</title>
-  <meta name="description" content="اختر الطريقة الأسهل لك.">
+  <meta name="description" content="اختر بابك، ونصل إلى حلّه أسرع.">
   <meta property="og:title" content="تواصل معنا | Sarh">
   <meta property="og:image" content="https://sarh-site.vercel.app/assets/brand/og.jpg">
   <link rel="canonical" href="https://sarh-site.vercel.app/contact.html">
@@ -16,15 +16,14 @@
 <body class="doc" data-page="contact">
   <header data-header></header>
   <main>
-    <section class="dochead"><div class="wrap"><h1 data-en="Contact us">تواصل معنا</h1><p>اختر الطريقة الأسهل لك.</p></div></section>
+    <section class="dochead"><div class="wrap"><h1 data-en="Contact us">تواصل معنا</h1><p data-en="Pick a door and we get to it faster.">اختر بابك، ونصل إلى حلّه أسرع.</p></div></section>
     <div class="wrap docbody">
       <div class="doctext">
+        <fieldset class="gates" id="gates"><legend class="sr">موضوع رسالتك</legend></fieldset>
         <div class="talk">
-          <section class="box"><h2>رسالة إلى إدارة صَرح</h2><p>تصل إلى صندوق الرسائل في لوحة الإدارة، ونردّ عليك بالوسيلة التي تكتبها.</p><div data-contact-form></div></section>
-          <section class="box iga"><img src="assets/brand/arch.webp" alt=""><h2>صَرح على Instagram</h2><bdi dir="ltr">@sarh.1448</bdi><p>جديد الأنظمة وشروحها، وردّ على الرسائل.</p>
-            <a class="btn light" href="https://ig.me/m/sarh.1448" target="_blank" rel="noopener noreferrer">راسلنا على Instagram</a>
-            <a class="btn onnight" href="https://www.instagram.com/sarh.1448/" target="_blank" rel="noopener noreferrer">افتح الصفحة</a>
-            <button class="link" type="button" data-copy="https://www.instagram.com/sarh.1448/">انسخ رابط الصفحة</button></section>
+          <section class="box" id="talkBox" hidden><div id="quick"></div><h2 data-en="Write to us">اكتب لنا</h2><div id="talkForm"></div></section>
+          <aside class="after"><h2 data-en="What happens next">ماذا بعد الإرسال؟</h2><ol class="path"><li><h3 data-en="A number">رقم لرسالتك</h3><p data-en="It appears at once. Keep it.">يظهر فوراً، فاحتفظ به.</p></li><li><h3 data-en="A person reads it">يقرؤها صاحب المنصة</h3><p data-en="No bots reply for us.">لا ردود آلية.</p></li><li><h3 data-en="The reply reaches you">يصلك الرد</h3><p data-en="On the contact you wrote, and in your account if you are signed in.">على الوسيلة التي كتبتها، وفي حسابك إن كنت داخلاً.</p></li></ol>
+            <a class="iglink" href="https://ig.me/m/sarh.1448" target="_blank" rel="noopener noreferrer"><b data-en="Or on Instagram">أو على Instagram</b><bdi dir="ltr">@sarh.1448</bdi></a></aside>
         </div>
       </div>
     </div>
@@ -40,5 +39,6 @@
   <script src="account-support.js" defer></script>
   <script src="assistant-agent.js" defer></script>
   <script src="assistant.js" defer></script>
+  <script src="contact.js" defer></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
     box.replaceChildren(el("a", { class: "btn light", href: item.url, target: "_blank", rel: "noopener noreferrer", onclick: () => dispatchEvent(new CustomEvent("sarh:app-entered", { detail: item.slug })), text: t(`تابع في ${nameOf(item)}`, `Continue in ${nameOf(item)}`) }), el("small", { text: t(`آخر دخول ${ago(last.at)}`, `Last opened ${ago(last.at)}`) }));
   }
   function tip({ owned }) {
-    const mine = owned.map((p) => C.get(p.product_slug)).filter(Boolean), pool = (mine.length ? mine : C.items.filter((i) => i.builtin)).flatMap((item) => (item.shots || []).filter((s) => s.text).map((s) => ({ item, ...s })));
+    const mine = owned.map((p) => C.get(p.product_slug)).filter(Boolean), pool = (mine.length ? mine : C.listed().filter((i) => i.builtin)).flatMap((item) => (item.shots || []).filter((s) => s.text).map((s) => ({ item, ...s })));
     const box = $("homeTip"); box.hidden = !pool.length; if (!pool.length) return;
     const pick = pool[(Math.floor(Date.now() / DAY) * 7 + offset * 3 + offset) % pool.length], has = mine.includes(pick.item);
     box.style.setProperty("--accent", pick.item.accent); box.style.setProperty("--glow", pick.item.glow);
@@ -69,7 +69,7 @@
     show(false);
   }
   function bundle({ owned, sold }) {
-    const box = $("homeBundle"), full = sold.filter((i) => i.bundle).reduce((a, i) => a + i.price, 0), price = C.bundle?.price; box.hidden = owned.length > 0 || !price || price >= full; if (box.hidden) return;
+    const box = $("homeBundle"), full = sold.filter((i) => i.bundle).reduce((a, i) => a + i.price, 0), price = C.bundle?.price; box.hidden = owned.length > 0 || !C.bundleOpen(); if (box.hidden) return;
     box.replaceChildren(el("div", {}, el("b", { text: t(`كل الأبواب بـ${money(price)}`, `Every door for ${money(price)}`) }), el("p", { text: t(`بدل ${money(full)} لو اشتريتها منفردة. توفّر ${money(full - price)}.`, `Instead of ${money(full)} separately. You save ${money(full - price)}.`) })), el("a", { class: "btn sm", href: "index.html#bundle", text: t("شاهد الباقة", "See the bundle") }));
   }
   function draw(next) { state = next; tally(next); resume(next); tip(next); steps(next); journey(next); bundle(next); news(next); }

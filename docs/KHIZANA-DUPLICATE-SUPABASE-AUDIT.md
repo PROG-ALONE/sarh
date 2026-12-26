@@ -9,15 +9,15 @@ Mode: READ ONLY. No project transfer, creation, deletion, migration, Auth, RLS, 
 
 This audit inspects every Khizana-related Supabase project across the three accounts defined in the target allocation:
 
-1. Organization `ipcdfalqrlsyjjejwfsx` — account `haidernassef4@gmail.com` (email/password CLI).
-2. Organization `eblqbprfagzqchtuzdal` — account `sarh.1448.2026@gmail.com`.
+1. Organization `ipcdfalqrlsyjjejwfsx` — account `[بريد المالك]` (email/password CLI).
+2. Organization `eblqbprfagzqchtuzdal` — account `[بريد المالك]`.
 3. GitHub-authenticated Supabase account — Dhura and Mihwer.
 
-Evidence sources: Supabase CLI (authenticated as `haidernassef4@gmail.com`), linked-project files in `khizana-sarh` and `SarhSite`, Vercel project metadata, migration files, backup artifacts, and prior read-only reports. No secrets, keys, tokens, OTPs, or passwords are recorded.
+Evidence sources: Supabase CLI (authenticated as `[بريد المالك]`), linked-project files in `khizana-sarh` and `SarhSite`, Vercel project metadata, migration files, backup artifacts, and prior read-only reports. No secrets, keys, tokens, OTPs, or passwords are recorded.
 
 ## 2. Phase 1 — Read-only inventory
 
-### 2.1 Account A — Organization `ipcdfalqrlsyjjejwfsx` (`haidernassef4@gmail.com`)
+### 2.1 Account A — Organization `ipcdfalqrlsyjjejwfsx` (`[بريد المالك]`)
 
 CLI access: PASS. Organization list returns exactly one organization: `Sarh` (`ipcdfalqrlsyjjejwfsx`).
 
@@ -33,7 +33,7 @@ Current projects returned by `supabase projects list`:
 - Exact project name: `khizana-sarh`
 - Exact project ref: `mvwvozsxgofppjjdcavt`
 - Organization ID: `ipcdfalqrlsyjjejwfsx`
-- Account identity / login method: `haidernassef4@gmail.com` (email/password CLI; keychain session)
+- Account identity / login method: `[بريد المالك]` (email/password CLI; keychain session)
 - Region: Northeast Asia (Tokyo) (`ap-northeast-1`)
 - Status: ACTIVE_HEALTHY
 - Creation date: 2026-12-11 18:27:19 UTC
@@ -64,7 +64,7 @@ Current projects returned by `supabase projects list`:
 - Exact project name (recorded): `khizana-staging`
 - Exact project ref: `vmyceieitfxunmcphrhk`
 - Organization ID (recorded in `khizana-sarh/supabase/.temp/linked-project.json`): `ipcdfalqrlsyjjejwfsx`
-- Account identity / login method: `haidernassef4@gmail.com` (CLI session used for staging work)
+- Account identity / login method: `[بريد المالك]` (CLI session used for staging work)
 - Region (recorded): Northeast Asia (Tokyo)
 - Status: REMOVED. Evidence:
   - `supabase db query --remote vmyceieitfxunmcphrhk --read-only "select 1;"` returns `unexpected status 404: {"message":"Resource has been removed"}`.
@@ -82,7 +82,7 @@ Current projects returned by `supabase projects list`:
 - Secrets (names only, per inventory): none listed for staging (NOT VERIFIED)
 - Latest verified backup / restore evidence: staging restore drill precedent ~10.2s (40/40) recorded in production backup report. Durable staging backup: NOT VERIFIED (snapshot dir absent).
 
-### 2.2 Account B — Organization `eblqbprfagzqchtuzdal` (`sarh.1448.2026@gmail.com`)
+### 2.2 Account B — Organization `eblqbprfagzqchtuzdal` (`[بريد المالك]`)
 
 CLI access: BLOCKED. This account/organization is not authenticated in the current CLI session and was not accessible during any prior audit.
 

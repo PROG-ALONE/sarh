@@ -9,14 +9,14 @@ Mode: READ ONLY. No transfers, creation, deletion, migrations, Auth, RLS, grants
 ### Account 1 — Organization A
 - Organization ID: `ipcdfalqrlsyjjejwfsx`
 - Organization name: `Sarh`
-- Account: `haidernassef4@gmail.com`
+- Account: `[بريد المالك]`
 - Login method: email/password (Supabase CLI, keychain session)
 - Access status: PASS (accessible in current CLI session)
 - Target projects: Rakba, Dhura
 
 ### Account 2 — Organization B
 - Organization ID: `eblqbprfagzqchtuzdal`
-- Account: `sarh.1448.2026@gmail.com`
+- Account: `[بريد المالك]`
 - Login method: email/password (not authenticated in this session)
 - Access status: BLOCKED
 - Target projects: Khizana, SARH
@@ -59,9 +59,9 @@ No project inventory available. Expected projects: Dhura, Mihwer.
 
 | Project name | Project Ref | Current Org | Account | Purpose | Status |
 |---|---|---|---|---|---|
-| khizana-sarh | `mvwvozsxgofppjjdcavt` | `ipcdfalqrlsyjjejwfsx` (Org A) | `haidernassef4@gmail.com` | Khizana Production | EXISTS — must transfer to Org B |
-| khizana-staging | `vmyceieitfxunmcphrhk` | `ipcdfalqrlsyjjejwfsx` (Org A) (recorded) | `haidernassef4@gmail.com` | Khizana Staging | REMOVED (404/NXDOMAIN) |
-| Khizana (Org B) | NOT VERIFIED | `eblqbprfagzqchtuzdal` (Org B) | `sarh.1448.2026@gmail.com` | Expected Khizana | NOT VERIFIED / BLOCKED |
+| khizana-sarh | `mvwvozsxgofppjjdcavt` | `ipcdfalqrlsyjjejwfsx` (Org A) | `[بريد المالك]` | Khizana Production | EXISTS — must transfer to Org B |
+| khizana-staging | `vmyceieitfxunmcphrhk` | `ipcdfalqrlsyjjejwfsx` (Org A) (recorded) | `[بريد المالك]` | Khizana Staging | REMOVED (404/NXDOMAIN) |
+| Khizana (Org B) | NOT VERIFIED | `eblqbprfagzqchtuzdal` (Org B) | `[بريد المالك]` | Expected Khizana | NOT VERIFIED / BLOCKED |
 
 ## 4. Target mapping table
 
@@ -76,8 +76,8 @@ No project inventory available. Expected projects: Dhura, Mihwer.
 
 ## 5. Desired final allocation
 
-- Organization A (`ipcdfalqrlsyjjejwfsx`, `haidernassef4@gmail.com`): Rakba (`ldfnrizwmnqepvmcwqmm`), Dhura.
-- Organization B (`eblqbprfagzqchtuzdal`, `sarh.1448.2026@gmail.com`): Khizana (`mvwvozsxgofppjjdcavt` after approved transfer), SARH (`skdnerwznbdvmzxofngv`).
+- Organization A (`ipcdfalqrlsyjjejwfsx`, `[بريد المالك]`): Rakba (`ldfnrizwmnqepvmcwqmm`), Dhura.
+- Organization B (`eblqbprfagzqchtuzdal`, `[بريد المالك]`): Khizana (`mvwvozsxgofppjjdcavt` after approved transfer), SARH (`skdnerwznbdvmzxofngv`).
 - GitHub-authenticated account: Dhura, Mihwer (independent identity and project ownership preserved; no cross-product SSO with SARH).
 
 ## 6. Khizana placement rule

@@ -422,7 +422,9 @@
 
   /* سلة صارت بصفر: تُفتح مباشرة في الحساب، بلا بوابة دفع */
   async function claimFree(productSlugs, couponCode, key) {
-    return rpc("sarh_claim_free", { p_products: productSlugs, p_coupon: String(couponCode || "").trim(), p_key: key }, true);
+    const result = await rpc("sarh_claim_free", { p_products: productSlugs, p_coupon: String(couponCode || "").trim(), p_key: key }, true);
+    if (result?.error) throw new Error(result.error);
+    return result;
   }
   const adminGiftCode = (email) => rpc("sarh_admin_gift_code", { p_email: String(email || "").trim() }, true);
 
@@ -616,6 +618,7 @@
   const adminSavePolicy = (p) => rpc("sarh_admin_save_policy", { p_product: p.product, p_kind: p.kind, p_body: p.body, p_note: p.note || "", p_published: p.published !== false }, true);
   const adminVoidSale = (id, reason) => rpc("sarh_admin_void_sale", { p_order: id, p_reason: reason || "" }, true);
   const adminOrders = (slug = null, query = null, limit = 200) => rpc("sarh_admin_orders", { p_product: slug, p_limit: limit, ...(query ? { p_query: query } : {}) }, true);
+  const adminBackup = () => rpc("sarh_admin_backup", {}, true);
   const adminSales = (days) => rpc("sarh_admin_sales", { p_days: Number(days) || 30 }, true);
   const adminMessages = (slug = null) => rpc("sarh_admin_messages", { p_status: null, p_product: slug }, true);
   const adminUpdateMessage = (id, status, note = null) => rpc("sarh_admin_update_message", { p_id: id, p_status: status, p_note: note }, true);
@@ -766,7 +769,7 @@
     openRequest, myRequests, replyRequest, cancelRequest, requestsSeen, codeRetired, getPolicies, support, notifyRequest, recoverAccount, confirmEmail, signOutEverywhere, reach,
     adminRequests, adminCustomer, adminFreeze, adminPolicies, adminSavePolicy,
     adminOverview, adminAppStats, adminCatalog, adminSaveItem, adminSaveSale, adminGenerateCodes, adminCodes, adminSetCode,
-    claimFree, adminGiftCode, adminOrders, adminVoidSale, adminSales, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
+    claimFree, adminGiftCode, adminOrders, adminVoidSale, adminSales, adminBackup, adminMessages, adminUpdateMessage, adminAssistantGaps, adminResolveGap, adminUpload,
     getPlatformProducts,
     getPlatformPageSections,
     listPlatformProducts,

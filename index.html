@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1738">
   <title>Sarh</title>
-  <meta name="description" content="خِزانة وذُرى وكُرّاس ونَيْسَب ورُكبة: أنظمة عربية بدفعة واحدة وبلا اشتراك.">
+  <meta name="description" content="خِزانة وكُرّاس ونَيْسَب ورُكبة: أنظمة عربية بدفعة واحدة وبلا اشتراك.">
   <meta property="og:title" content="Sarh">
   <meta property="og:description" content="أنظمة عربية لمالك ودراستك ويومك. دفعة واحدة، بلا اشتراك.">
   <meta property="og:type" content="website">
@@ -30,7 +30,7 @@
         <p class="lead" data-en="Arabic-first apps for your money, your studies and your day. Pay once, no subscription.">أنظمة عربية لمالك ودراستك ويومك. تدفع مرة واحدة، بلا اشتراك.</p>
         <div class="acts">
           <a class="btn light" href="#systems" data-en="Find your app">اختر ما يناسبك</a>
-          <a class="btn onnight" href="#film" data-en="Watch the tour">شاهد الجولة</a>
+          <button class="btn onnight" type="button" data-bot-open data-en="Ask the assistant">اسأل المساعد</button>
         </div>
       </div>
       <div class="arcade" id="arcade" aria-label="الأنظمة"></div>
@@ -58,18 +58,7 @@
       <nav class="walk-doors" id="walkDoors" aria-label="أبواب الأنظمة"></nav>
     </section>
 
-    <section class="sec sunk" id="film">
-      <div class="wrap">
-        <h2 data-en="A tour of the apps">جولة في الأنظمة</h2>
-        <p class="lead" data-en="Real screens with sample data.">شاشات حقيقية ببيانات تجريبية.</p>
-        <div class="film" data-film style="margin-top:30px">
-          <video src="assets/video/sarh-tour.mp4" poster="assets/video/sarh-tour.jpg" preload="none" playsinline></video>
-          <button class="play" type="button" aria-label="تشغيل الجولة"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"/></svg></span></button>
-        </div>
-      </div>
-    </section>
-
-    <section class="sec pack" id="bundle">
+    <section class="sec pack" id="bundle" hidden>
       <div class="wrap">
         <div>
           <h2 data-en="Take them all and pay less">خذها كلها وادفع أقل</h2>
@@ -84,7 +73,7 @@
       <div class="wrap">
         <h2 data-en="From choosing to using">من الاختيار إلى الاستخدام</h2>
         <ol class="steps">
-          <li><h3 data-en="Choose">اختر</h3><p data-en="Add one app or the full bundle to your cart.">أضف نظاماً واحداً أو الباقة كاملة إلى سلتك.</p></li>
+          <li><h3 data-en="Choose">اختر</h3><p id="howPick">أضف ما تحتاجه إلى سلتك، نظاماً واحداً أو أكثر.</p></li>
           <li><h3 data-en="Sign in">ادخل</h3><p data-en="With your email and a code, or Google. No password.">ببريدك ورمز يصلك، أو بحساب Google. بلا كلمة مرور.</p></li>
           <li><h3 data-en="Pay once">ادفع مرة</h3><p data-en="Through the official payment page only. Opening soon.">عبر صفحة الدفع الرسمية فقط، وتُفتح قريباً.</p></li>
           <li><h3 data-en="Activate">فعّل</h3><p data-en="Your code appears in your account. Enter it and start.">كودك يظهر في حسابك. أدخله وابدأ.</p></li>

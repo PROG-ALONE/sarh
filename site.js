@@ -73,8 +73,9 @@
   const header = document.querySelector("[data-header]");
   if (header) {
     header.className = "top";
+    const packLink = el("a", { href: `${base}index.html#bundle`, text: t("الباقة", "Bundle"), hidden: !C.bundleOpen() }); document.addEventListener("sarh:catalog", () => { packLink.hidden = !C.bundleOpen(); });
     const nav = el("nav", { id: "siteNav", "aria-label": t("التنقل", "Navigation") },
-      el("a", { href: `${base}index.html#systems`, text: t("الأنظمة", "Apps") }), el("a", { href: `${base}index.html#bundle`, text: t("الباقة", "Bundle") }),
+      el("a", { href: `${base}index.html#systems`, text: t("الأنظمة", "Apps") }), packLink,
       el("a", { href: `${base}index.html#how`, text: t("كيف تشتري", "How it works") }), el("a", { href: `${base}index.html#faq`, text: t("الأسئلة", "Questions") }),
       el("a", { href: `${base}contact.html`, text: t("تواصل", "Contact") }));
     const burger = el("button", { class: "ib burger", type: "button", "aria-label": t("القائمة", "Menu"), "aria-expanded": "false", "aria-controls": "siteNav",
@@ -93,6 +94,7 @@
     stuck(); addEventListener("scroll", stuck, { passive: true });
   }
 
+  document.querySelectorAll("[data-print]").forEach((node) => node.addEventListener("click", () => print()));
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]"); if (!button) return;
     try { await navigator.clipboard.writeText(button.dataset.copy); toast(t("نُسخ الرابط", "Link copied")); } catch { toast(button.dataset.copy); }
@@ -109,7 +111,7 @@
       el("div", { class: "foot-top" },
         el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { lang: "en", text: "Sarh" })),
         el("div", { class: "foot-talk" }, el("a", { href: `${base}contact.html` }, icon("chat"), el("span", { text: t("راسل الإدارة", "Message us") })), el("a", { href: ig, target: "_blank", rel: "noopener noreferrer" }, icon("camera"), el("span", { dir: "ltr", text: "@sarh.1448" })))),
-      el("nav", { class: "foot-apps", "aria-label": t("الأنظمة", "Apps") }, C.items.slice(0, 10).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, el("i", {}, el("img", { src: src(C.coverOf(item)), alt: "", loading: "lazy" })), el("span", { text: nameOf(item) })))),
+      el("nav", { class: "foot-apps", "aria-label": t("الأنظمة", "Apps") }, C.listed().slice(0, 10).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, el("i", {}, el("img", { src: src(C.coverOf(item)), alt: "", loading: "lazy" })), el("span", { text: nameOf(item) })))),
       el("div", { class: "foot-end" }, link("help.html", t("المساعدة", "Help")), link("terms.html", t("الشروط", "Terms")), link("privacy.html", t("الخصوصية", "Privacy")), link("refund.html", t("الاسترجاع", "Refunds")),
         el("a", { href: "#", text: t("English", "العربية"), onclick: (event) => { event.preventDefault(); window.SarhPrefs?.setLang(lang === "en" ? "ar" : "en"); } }))));
   }
@@ -129,9 +131,13 @@
   if (!window.SarhStore?.isConfigured?.()) { C.live = true; document.documentElement.classList.add("priced"); } // معاينة بلا قاعدة
   window.SarhReady = (async () => {
     if (window.SarhStore?.isConfigured()) {
+      /* آخر نسخة وصلت تظهر فوراً، ثم تُحدَّث من القاعدة. إن تعطلت القاعدة بقي الموقع بآخر أسعار صحيحة. */
+      const KEY = "sarh-catalog-1", apply = (rows) => { C.merge(rows); renderFooter(); document.dispatchEvent(new Event("sarh:catalog")); };
+      let kept = ""; try { const box = JSON.parse(localStorage.getItem(KEY)); if (box && Date.now() - box.at < 864e5) { kept = JSON.stringify(box.rows); apply(box.rows); } } catch { /* بلا نسخة محفوظة */ }
       try {
-        const rows = await Promise.race([window.SarhStore.getStoreCatalog(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 5000))]);
-        C.merge(rows); renderFooter(); document.dispatchEvent(new Event("sarh:catalog"));
+        const rows = await Promise.race([window.SarhStore.getStoreCatalog(), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 8000))]);
+        if (JSON.stringify(rows) !== kept) apply(rows);
+        if (Array.isArray(rows) && rows.length) try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rows })); } catch { /* التخزين مغلق */ }
       } catch (error) { console.info("تُعرض بيانات الكتالوج المدمجة.", error?.message || ""); }
       window.SarhStore.currentUser().then((session) => {
         if (session?.user) document.querySelectorAll("[data-account-link] span").forEach((node) => { node.textContent = t("حسابي", "Account"); });

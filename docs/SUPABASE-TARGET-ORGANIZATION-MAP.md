@@ -7,12 +7,12 @@ Repository: `PROG-ALONE/SarhSite`
 
 ### Organization A
 - Organization ID: `ipcdfalqrlsyjjejwfsx`
-- Account: `haidernassef4@gmail.com`
+- Account: `[بريد المالك]`
 - Required projects: Rakba, Dhura
 
 ### Organization B
 - Organization ID: `eblqbprfagzqchtuzdal`
-- Account: `sarh.1448.2026@gmail.com`
+- Account: `[بريد المالك]`
 - Required projects: Khizana, SARH
 
 ### GitHub-authenticated account

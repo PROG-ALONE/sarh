@@ -39,6 +39,13 @@
     return el("div", { class: "reel" }, el("div", { class: "phone" }, video, play), el("ol", {}, marks));
   }
 
+  /* نظام لم يُنشر بعد: بابه مغلق، واسمه، وكلمة واحدة. */
+  function waitingPage(item) {
+    document.title = `${nameOf(item)} | Sarh`; for (const [k, v] of Object.entries(vars(item))) main.style.setProperty(k, v);
+    main.replaceChildren(el("section", { class: "ph waiting" }, el("div", { class: "wrap" }, el("div", { class: "door shut" }, el("span", { class: "arch" }, el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })),
+      el("h1", { text: nameOf(item) }), el("p", { class: "tag", text: t("قريباً", "Coming soon") }), el("a", { class: "btn light", href: `${base}index.html#systems`, text: t("شاهد الأنظمة المتاحة", "See what is ready") }))));
+  }
+
   function render() {
     clearInterval(timer);
     const item = C.get(slug);
@@ -46,11 +53,12 @@
       main.replaceChildren(section("", el("div", { class: "empty" }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "" }), el("h1", { text: t("هذا المنتج غير معروض", "This product is not listed") }), el("a", { class: "btn", href: `${base}index.html#systems`, text: t("تصفّح الأنظمة", "Browse apps") }))));
       return;
     }
+    if (C.waiting(item)) { waitingPage(item); return; }
     document.title = `${nameOf(item)} | Sarh`;
     for (const [k, v] of Object.entries(vars(item))) main.style.setProperty(k, v);
     const book = item.kind === "book", cover = [{ src: C.coverOf(item), title: item.name }];
     const buy = () => window.SarhCart.button(item, "btn light"), open = item.url && item.buyable ? el("a", { class: "btn onnight", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("افتح التطبيق", "Open the app") }) : null;
-    const others = C.items.filter((x) => x.slug !== slug).slice(0, 4);
+    const others = C.listed().filter((x) => x.slug !== slug).slice(0, 4);
     main.replaceChildren(
       el("section", { class: "ph" }, el("div", { class: "wrap" },
         el("div", { class: "copy" }, el("h1", { text: nameOf(item) }), el("p", { class: "tag", text: taglineOf(item) }), el("p", { class: "lead", text: item.description }),
@@ -84,7 +92,7 @@
   }
 
   /* السعر لمحركات البحث يأتي من القاعدة أيضاً */
-  document.addEventListener("sarh:catalog", () => { const item = C.get(slug), node = document.querySelector('script[type="application/ld+json"]'); if (!item?.buyable || !node) return; try { node.textContent = JSON.stringify({ ...JSON.parse(node.textContent), offers: { "@type": "Offer", price: item.final, priceCurrency: "IQD" } }); } catch { /* بلا بيانات */ } });
+  const offer = () => { const item = C.get(slug), node = document.querySelector('script[type="application/ld+json"]'); if (!item?.buyable || !node) return; try { node.textContent = JSON.stringify({ ...JSON.parse(node.textContent), offers: { "@type": "Offer", price: item.final, priceCurrency: "IQD" } }); } catch { /* بلا بيانات */ } }; document.addEventListener("sarh:catalog", offer); if (C.live) offer();
   if (C.get(slug)) render(); else window.SarhReady.then(render);
   document.addEventListener("sarh:catalog", render);
   if (C.get(slug)) window.SarhTrack?.(slug, "view"); else window.SarhReady.then(() => C.get(slug) && window.SarhTrack?.(slug, "view"));

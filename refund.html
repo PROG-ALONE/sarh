@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0c1738">
   <title>الاسترجاع والإلغاء | Sarh</title>
-  <meta name="description" content="كيف تطلب، وكم يعود إليك، ومتى.">
+  <meta name="description" content="كيف تطلب، وكم يعود إليك.">
   <meta property="og:title" content="الاسترجاع والإلغاء | Sarh">
   <meta property="og:image" content="https://sarh-site.vercel.app/assets/brand/og.jpg">
   <link rel="canonical" href="https://sarh-site.vercel.app/refund.html">
@@ -16,14 +16,15 @@
 <body class="doc" data-page="refund">
   <header data-header></header>
   <main>
-    <section class="dochead"><div class="wrap"><h1 data-en="Refunds">الاسترجاع والإلغاء</h1><p>كيف تطلب، وكم يعود إليك، ومتى.</p></div></section>
+    <section class="dochead"><div class="wrap"><h1 data-en="Refunds">الاسترجاع والإلغاء</h1><p data-en="How to ask, and how much comes back.">كيف تطلب، وكم يعود إليك.</p>
+      <p class="stamp"><span data-en="Last updated 26 December 2026">آخر تحديث 26 كانون الأول 2026</span><button class="link" type="button" data-print data-en="Print">اطبع الصفحة</button></p></div></section>
     <div class="wrap docbody">
-      <nav class="toc" aria-label="في هذه الصفحة"><a href="#how">كيف تطلب</a><a href="#amount">المبلغ</a><a href="#time">المدة</a><a href="#trial">إلغاء التجربة</a></nav>
+      <nav class="toc" aria-label="في هذه الصفحة"><a href="#how" data-en="The path">مسار الطلب</a><a href="#amount" data-en="How much comes back?">كم يعود إليك؟</a><a href="#time" data-en="Timing">المدة</a><a href="#trial" data-en="Trials and gifts">التجربة والهدية</a></nav>
       <div class="doctext">
-        <section id="how"><h2>كيف تطلب</h2><ul class="dots"><li>ادخل إلى حسابك وافتح الطلب المدفوع.</li><li>اضغط «طلب استرجاع» واكتب السبب.</li><li>تتابع حالة الطلب من المكان نفسه.</li></ul></section>
-        <section id="amount"><h2>المبلغ</h2><p>السقف 70% من المبلغ الذي دفعته فعلاً بعد الخصم. عند إتمام الاسترجاع بهذا السقف يُسحب ترخيص النظام.</p></section>
-        <section id="time"><h2>المدة</h2><p>تُراجع الطلبات يدوياً، ولا يُعدّ الاسترجاع مكتملاً إلا بعد تنفيذ التحويل وتسجيل مرجعه. المدة القصوى للتقديم والرد تُعلن هنا قبل فتح الشراء.</p></section>
-        <section id="trial"><h2>إلغاء التجربة</h2><p>التجربة تنتهي وحدها ولا يُخصم منك شيء.</p></section>
+        <section id="how"><h2 data-en="The path">مسار الطلب</h2><ol class="path"><li><h3 data-en="You ask">تطلب</h3><p data-en="In your account, under the paid order, press refund and write why.">من حسابك، تحت الطلب المدفوع، تضغط «طلب استرجاع» وتكتب السبب.</p></li><li><h3 data-en="We review">نراجع</h3><p data-en="A person reads it, and the result appears under the order.">تقرأ الإدارة طلبك بنفسها، وتظهر النتيجة تحت الطلب نفسه.</p></li><li><h3 data-en="We transfer">نحوّل</h3><p data-en="It is complete only once the transfer is made and its reference is in your account.">لا يُعدّ مكتملاً إلا بعد تنفيذ التحويل وتسجيل مرجعه في حسابك.</p></li><li><h3 data-en="The licence closes">يُغلق الترخيص</h3><p data-en="At the full limit the licence stops. Your data stays on your device.">عند الاسترجاع بالسقف الكامل يتوقف ترخيص النظام. بياناتك تبقى على جهازك.</p></li></ol></section>
+        <section id="amount"><h2 data-en="How much comes back?">كم يعود إليك؟</h2><p data-en="Up to 70% of what you actually paid after discounts.">السقف 70% من المبلغ الذي دفعته فعلاً بعد الخصم.</p><div id="refundCalc" class="calc"></div></section>
+        <section id="time"><h2 data-en="Timing">المدة</h2><p data-en="The time limits are published here before checkout opens. It is closed now, so nothing has been charged.">المدة القصوى للتقديم والرد تُعلن هنا قبل فتح الشراء. الشراء مغلق حالياً، فلا يوجد مبلغ مدفوع ينتظر.</p></section>
+        <section id="trial"><h2 data-en="Trials and gifts">التجربة والهدية</h2><p data-en="A trial ends by itself and charges nothing. A gifted app has no payment to refund.">التجربة تنتهي وحدها ولا يُخصم منك شيء. والنظام الذي وصلك هدية بلا دفع لا مبلغ فيه يُسترجع.</p></section>
       </div>
     </div>
   </main>
@@ -38,5 +39,6 @@
   <script src="account-support.js" defer></script>
   <script src="assistant-agent.js" defer></script>
   <script src="assistant.js" defer></script>
+  <script src="refund.js" defer></script>
 </body>
 </html>

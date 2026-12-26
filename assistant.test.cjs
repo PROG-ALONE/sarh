@@ -25,7 +25,7 @@ test("assistant never promises open checkout or a price for rukhba", () => {
   assert.ok(!answer("كم سعر ركبة").chips.some((c) => c.action === "add"));
 });
 test("assistant uses merged database prices", () => {
-  const c = context.window.SarhCatalog; const rows = c.items.map((i) => ({ slug: i.slug, kind: i.kind, status: i.status, price_iqd: i.price || 0, final_price_iqd: i.slug === "khizana" ? 36000 : i.price || 0, buyable: i.buyable, sort_order: i.order }));
+  const c = context.window.SarhCatalog; const rows = c.items.map((i) => ({ slug: i.slug, kind: i.kind, status: i.price ? "published" : i.status, price_iqd: i.price || 0, final_price_iqd: i.slug === "khizana" ? 36000 : i.price || 0, buyable: !!i.price, sort_order: i.order }));
   rows.push({ slug: "atr", kind: "book", status: "published", name: "كتاب العطر", tagline: "اختر عطرك بمعرفة", description: "كتاب عملي.", price_iqd: 15000, final_price_iqd: 15000, buyable: true, sort_order: 90, accent: "#7a3b1d", app_url: "javascript:alert(1)", gallery: [{ src: "data:text/html,x" }] });
   c.merge(rows); assert.match(answer("كم سعر خزانة").text, /36,000 د\.ع بدل 45,000/);
   const book = answer("كم سعر كتاب العطر"); assert.equal(book.slug, "atr"); assert.match(book.text, /15,000/);
