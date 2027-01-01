@@ -5,6 +5,7 @@
   "use strict";
   if (window.SarhKit) return;
   const SITE = "https://sarh-site.vercel.app", local = location.hostname === "127.0.0.1", API = local && window.SARH_API || "https://skdnerwznbdvmzxofngv.supabase.co/functions/v1/sarh-apps";
+  const PUB = "sb_publishable_qmt-HtXJcK_zAcSf6FOBwA_0FzSbE3h"; // مفتاح عام: يمرّر الطلب فقط، والهوية تُفحص بجلسة التطبيق
   const A = () => window.SARH_APP || {};
   const h = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "text") n.textContent = v; else if (k === "html") n.innerHTML = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v); } n.append(...kids.flat().filter((x) => x != null && x !== false)); return n; };
   const ua = navigator.userAgent, pad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -16,13 +17,13 @@
   /* ---- الوصل بصَرح ---- */
   async function call(action, data) {
     const who = await A().token?.(); if (!who?.token) throw new Error("سجّل الدخول أولاً.");
-    let r; try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, product: A().product, token: who.token, key: who.key, name: who.name || "", data }) }); } catch { throw new Error("لا اتصال الآن. أعد المحاولة بعد لحظة."); }
+    let r; try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", apikey: PUB, Authorization: `Bearer ${PUB}` }, body: JSON.stringify({ action, product: A().product, token: who.token, key: who.key, name: who.name || "", data }) }); } catch { throw new Error("لا اتصال الآن. أعد المحاولة بعد لحظة."); }
     const body = await r.json().catch(() => ({})); if (!r.ok) throw new Error(body.error || "تعذّر الإرسال."); return body;
   }
   let last = "", state = null, busy = false;
   async function hello() {
     if (busy || document.hidden || A().demo || !A().product) return state; busy = true;
-    try { state = await call("hello", { ...device, ...(A().trial?.() || {}) }); if (state.status !== last) { last = state.status; A().onAccess?.(state.status, state); } document.documentElement.toggleAttribute("data-sarh-admin", !!state.admin); dispatchEvent(new CustomEvent("sarh-kit:state", { detail: state })); } catch { /* التطبيق يعمل بلا صَرح */ } finally { busy = false; }
+    try { state = await call("hello", { ...device, ...(A().trial?.() || {}) }); if (state.status !== last) { last = state.status; A().onAccess?.(state.status, state); } document.documentElement.toggleAttribute("data-sarh-admin", !!state.admin); dispatchEvent(new CustomEvent("sarh-kit:state", { detail: state })); nudge(state); } catch { /* التطبيق يعمل بلا صَرح */ } finally { busy = false; }
     return state;
   }
   setTimeout(hello, 2500); setInterval(hello, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(hello, 800); });
@@ -48,6 +49,8 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
 .thx{text-align:center;display:grid;justify-items:center;gap:12px;padding:8px 0}.thx h2{font-size:25px}.thx p{max-width:36ch}.rose{width:170px;height:190px}.rose .p{transform-box:fill-box;transform-origin:50% 88%;animation:open 1s cubic-bezier(.2,.9,.25,1.15) both}.rose .stem{stroke-dasharray:120;animation:grow .7s ease-out both}.rose .leaf{transform-box:fill-box;transform-origin:0 100%;animation:open .6s .5s both}@keyframes open{from{transform:scale(0) rotate(-22deg);opacity:0}}@keyframes grow{from{stroke-dashoffset:120}}
 .mine{display:grid;gap:10px}.mine article{border:1.5px solid var(--ln);border-radius:14px;padding:13px;display:grid;gap:6px}.mine b{font-weight:700}.mine .st{font-size:14px;color:var(--a);font-weight:600}:host([dark]) .mine .st{color:var(--g)}.mine .re{background:var(--soft);border-radius:10px;padding:9px 12px;color:var(--ink)}
 .pts{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:14px}.pts b{font-size:28px;font-weight:800;color:var(--a);line-height:1}:host([dark]) .pts b{color:var(--g)}
+.pop{position:absolute;inset-inline:12px;top:calc(12px + env(safe-area-inset-top));margin:auto;width:min(420px,calc(100% - 24px));display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:18px;padding:12px 14px;box-shadow:0 14px 40px rgba(8,13,30,.28);pointer-events:auto;animation:dn .3s cubic-bezier(.2,.8,.2,1)}@keyframes dn{from{transform:translateY(-120%)}}.pop b,.nt b,.sw b{display:block;font-weight:700}.pop small,.nt small,.sw small{color:var(--mut);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt{display:flex;gap:12px;align-items:center}.nt .ic{width:38px;height:38px;border-radius:11px}.nw{border-color:var(--a)!important}.sw{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;background:var(--soft);border-radius:16px;padding:13px 16px;margin-bottom:12px}.sw i{flex:none;width:50px;height:30px;border-radius:15px;background:#9aa3ba;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.sw[aria-checked=true] i{background:#1f8a4c}.sw[aria-checked=true] i::after{inset-inline-start:23px}
 .about{display:grid;gap:14px;justify-items:center;text-align:center}.about img{width:96px;height:96px;object-fit:contain}.about blockquote{border-block:1px solid var(--ln);padding:14px 4px;line-height:2;color:var(--ink)}.about cite{display:block;font-size:14px;color:var(--mut);font-style:normal}.about nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.about nav a{border:1.5px solid var(--ln);border-radius:12px;padding:9px 16px;text-decoration:none;font-weight:600;min-height:44px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
   const IC = { review: '<path d="M12 3l2.7 5.6 6.1.8-4.500 4.300 1.100 6.100L12 16.900 6.600 19.800l1.100-6.100L3.200 9.400l6.100-.8z"/>', problem: '<path d="M12 8v5M12 16.500v.01"/><path d="M10.300 4.200L2.800 17.500A2 2 0 0 0 4.500 20.500h15a2 2 0 0 0 1.700-3L13.700 4.200a2 2 0 0 0-3.400 0z"/>', idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.600 10.800c.7.600 1.100 1.300 1.100 2.200h5c0-.9.400-1.600 1.100-2.200A6 6 0 0 0 12 3z"/>', spot: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', mail: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>' };
@@ -56,6 +59,7 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
   function mount() {
     const top = [...document.querySelectorAll("dialog[open]")].pop() || document.body; // داخل النافذة المفتوحة، وإلا لا تُلمس
     if (!host) { host = h("div", { id: "sarh-kit" }); root = host.attachShadow({ mode: "open" }); root.append(h("style", { text: CSS })); host.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") close(); }); }
+    for (const [k, v] of Object.entries({ position: 'fixed', inset: '0', 'z-index': '2147483000', visibility: 'visible', display: 'block', 'pointer-events': 'none', transform: 'none', opacity: '1' })) host.style.setProperty(k, v, 'important'); // التطبيق قد يخفي ما لا يعرفه
     if (host.parentNode !== top) top.append(host);
     host.style.setProperty("--sarh-accent", A().accent || "#24408e"); host.style.setProperty("--sarh-font", getComputedStyle(document.body).fontFamily);
     const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)?.map(Number) || [255, 255, 255, 0]; const dark = (m[3] === undefined || m[3] > 0) ? (m[0] * .3 + m[1] * .59 + m[2] * .11) < 110 : matchMedia("(prefers-color-scheme:dark)").matches; host.toggleAttribute("dark", dark);
@@ -98,9 +102,10 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
     problem: { t: "مشكلة", s: "شيء لا يعمل، أو خطأ في المحتوى", title: "المشكلة في جملة", ph: "مثال: الزر لا يستجيب", q: [["happened", "ماذا حدث؟", "ما ضغطته، وما ظهر لك"], ["expected", "ماذا كان يجب أن يحدث؟", ""]], chips: ["often", "هل تتكرر؟", ["كل مرة", "أحياناً", "مرة واحدة"]] },
     idea: { t: "اقتراح", s: "مميزة تريدها، أو تعديل يحسّن شيئاً", title: "الاقتراح في جملة", ph: "مثال: تقرير أسبوعي", q: [["need", "ما الذي تحتاجه؟", "الموقف الذي احتجتها فيه"], ["how", "كيف تتخيلها؟", ""]], chips: ["pay", "لو كانت لها تكلفة شهرية مثل الذكاء الاصطناعي؟", [["yes", "أدفعها"], ["unsure", "حسب المبلغ"], ["no", "لا"]]] },
   };
-  function voice(kind, draft = { fields: {} }) {
+  async function voice(kind, draft = { fields: {} }) {
     back ||= document.activeElement; const name = A().name || "التطبيق";
-    if (!kind) return sheet(`ساعدنا نحسّن ${name}`, h("div", { class: "kinds" }, Object.entries(K).map(([k, v]) => h("button", { type: "button", onclick: () => voice(k) }, ic(k), h("span", {}, h("b", { text: v.t }), h("small", { text: v.s })))), h("button", { type: "button", onclick: mine }, ic("mail"), h("span", {}, h("b", { text: "رسائلي ونقاطي" }), h("small", { text: "ما أرسلته، والردود عليه" })))));
+    if (!kind && !A().demo) { const ok = await A().token?.().catch(() => null); if (!ok?.token) return sheet(`رأيك في ${name}`, h("p", { text: "ادخل بحسابك أولاً، حتى نرد عليك وتصلك نقاطك." })); }
+    if (!kind) return sheet(`ساعدنا نحسّن ${name}`, h("div", { class: "kinds" }, Object.entries(K).map(([k, v]) => h("button", { type: "button", onclick: () => voice(k) }, ic(k), h("span", {}, h("b", { text: v.t }), h("small", { text: v.s })))), !A().demo && h("button", { type: "button", onclick: notices }, ic("bell"), h("span", {}, h("b", { text: "إشعاراتي" }), h("small", { text: "الردود والتفعيل والنقاط، وتوصيلها إلى هاتفك" }))), h("button", { type: "button", onclick: mine }, ic("mail"), h("span", {}, h("b", { text: "رسائلي ونقاطي" }), h("small", { text: "ما أرسلته، والردود عليه" })))));
     const c = K[kind], err = h("p", { class: "err", role: "alert" }), send = h("button", { class: "go", type: "submit", text: "أرسل" }); let rate = draft.rating || 0;
     const read = () => { draft.title = f.elements.title.value; c.q.forEach(([k]) => { draft.fields[k] = f.elements[k].value; }); draft.rating = rate; };
     const spot = h("button", { type: "button", class: `spot${draft.target ? " ok" : ""}`, onclick: () => { read(); pick((t) => { if (t) draft.target = t; voice(kind, draft); }); } }, ic("spot"), h("span", {}, h("b", { text: draft.target ? draft.target.text : "حدّد المكان على الشاشة" }), h("small", { text: draft.target ? `في ${draft.target.view}. اضغط لتغييره` : "تتنقل في التطبيق وتلمس الزر أو الفقرة نفسها" })));
@@ -128,11 +133,49 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
     try { const d = await call("voice", { do: "mine" }); p.replaceWith(h("div", {}, h("div", { class: "pts" }, h("b", { text: String(d.points) }), h("span", { text: "نقطة في حسابك" })), h("div", { class: "mine" }, d.feedback.length ? d.feedback.map((f) => h("article", {}, h("span", { class: "st", text: `${K[f.kind].t}، ${ST[f.status]}` }), h("b", { text: f.title }), f.reply && h("p", { class: "re", text: f.reply }), f.status === "quoted" && h("p", { text: `التكلفة: ${[f.cost_once && `${f.cost_once.toLocaleString("en-US")} د.ع مرة واحدة`, f.cost_month && `${f.cost_month.toLocaleString("en-US")} د.ع كل شهر`].filter(Boolean).join("، و")}. توافق أو ترفض من حسابك في صَرح.` }))) : h("p", { text: "لم ترسل شيئاً بعد." })), h("button", { class: "alt", type: "button", text: "رسالة جديدة", onclick: () => voice() }))); } catch (e) { p.textContent = e.message; }
   }
 
+  /* ---- الإشعارات ---- */
+  const NI = { access: '<path d="M5 11h14v10H5z"/><path d="M8 11V7a4 4 0 0 1 7.500-2"/>', points: IC.review, reply: IC.mail, request: IC.mail, message: IC.mail, admin: '<path d="M6 10a6 6 0 1 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7z"/><path d="M10 20a2 2 0 0 0 4 0"/>' };
+  Object.assign(IC, { bell: NI.admin, ...Object.fromEntries(Object.entries(NI).map(([k, v]) => ["n_" + k, v])) });
+  const ago = (t) => { const m = Math.round((Date.now() - Date.parse(t)) / 6e4); return m < 2 ? "الآن" : m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.round(m / 60)} س` : new Date(t).toLocaleDateString("ar-IQ-u-nu-latn", { day: "numeric", month: "long" }); };
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* */ } } };
+  // إشعار جديد والتطبيق مفتوح: بطاقة صغيرة أعلى الشاشة، تختفي وحدها، ولا تقاطع نافذة مفتوحة
+  function pop(n, act) {
+    if (host?.isConnected || document.querySelector("dialog[open]")) return false; mount(); clear();
+    const t = h("button", { type: "button", class: "pop", onclick: () => { close(); act(); } }, ic("n_" + n.kind in IC ? "n_" + n.kind : "bell"), h("span", {}, h("b", { text: n.title }), n.body && h("small", { text: n.body })));
+    root.append(h("div", { role: "status" }, t)); setTimeout(() => { if (t.isConnected) close(); }, 7000); return true;
+  }
+  function nudge(st) {
+    const n = st.notices?.last; if (n?.new && n.id > +(store.get("sarh.notice") || 0) && pop(n, notices)) { store.set("sarh.notice", n.id); return; }
+    const end = Date.parse(A().trial?.()?.trial_end || ""), left = end - Date.now(), k = `sarh.end.${end}`;
+    if (st.status !== "active" && left > 0 && left < 6 * 36e5 && !store.get(k) && pop({ kind: "access", title: `بقي ${Math.max(1, Math.round(left / 36e5))} س من تجربتك`, body: "بياناتك تبقى محفوظة، وتفتحها برمز التفعيل." }, () => window.open(`${SITE}/product.html?slug=${A().product}`, "_blank", "noopener"))) store.set(k, 1);
+  }
+  const canPush = () => "Notification" in window && "PushManager" in window && "serviceWorker" in navigator && !A().ownPush;
+  const sub = async () => (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  const b64 = (v) => Uint8Array.from(atob(v.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - v.length % 4) % 4)), (c) => c.charCodeAt(0));
+  async function pushOn() {
+    if (await Notification.requestPermission() !== "granted") throw new Error("المتصفح يمنع الإشعارات. اسمح بها من إعدادات الموقع ثم أعد المحاولة.");
+    const reg = await navigator.serviceWorker.ready, { key } = await call("push", { key: true });
+    const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), j = s.toJSON(); await call("push", { endpoint: s.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+  }
+  async function pushOff() { const s = await sub(); if (s) { await call("push", { endpoint: s.endpoint, off: true }); await s.unsubscribe(); } }
+  async function notices() {
+    back ||= document.activeElement; const list = h("div", { class: "mine" }, h("p", { text: "لحظة…" })), sw = h("div", {}), err = h("p", { class: "err", role: "alert" }); sheet("إشعاراتي", sw, list);
+    if (canPush()) { const draw = async () => { const on = Notification.permission === "granted" && !!await sub().catch(() => null); sw.replaceChildren(h("button", { type: "button", class: "sw", role: "switch", "aria-checked": String(on), onclick: async (e) => { const b = e.currentTarget; b.disabled = true; err.textContent = ""; try { await (on ? pushOff() : pushOn()); } catch (x) { err.textContent = x.message; } draw(); } }, h("span", {}, h("b", { text: "وصّلها إلى هذا الجهاز" }), h("small", { text: "حتى والتطبيق مغلق. للمهم فقط: تفعيل، رد، نقاط." })), h("i", {})), err); }; draw(); }
+    else if (/iPhone|iPad/.test(ua) && !navigator.standalone && !A().ownPush) sw.append(h("p", { text: "لتصلك على الآيفون والتطبيق مغلق: أضف التطبيق إلى الشاشة الرئيسية وافتحه منها." }));
+    try { const d = await call("notices", { read: true }); if (d.items[0]) store.set("sarh.notice", d.items[0].id);
+      list.replaceChildren(...(d.items.length ? d.items.map((n) => h("article", { class: n.new ? "nw" : "" }, h("span", { class: "nt" }, ic("n_" + n.kind), h("span", {}, h("b", { text: n.title }), h("small", { text: ago(n.at) }))), n.body && h("p", { text: n.body }))) : [h("p", { text: "لا إشعارات بعد. يصلك هنا كل رد وتفعيل ونقاط." })])); } catch (x) { list.replaceChildren(h("p", { class: "err", text: x.message })); }
+  }
+  const atHash = () => { if (location.hash === "#sarh-notices") { history.replaceState(null, "", location.pathname); setTimeout(notices, 900); } }; atHash(); addEventListener("hashchange", atHash);
+
+  /* ---- سرعة الضغط: لا انتظار لنقرة ثانية، ورد فوري تحت الإصبع ---- */
+  document.head.append(h("style", { text: "button,a,[role=button],[data-a],[data-act],label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}@media(hover:none){button:active,[role=button]:active,[data-act]:active{opacity:.72;transition:opacity 0s}}" }));
+
   /* ---- بطاقة صَرح في الإعدادات ---- */
   function about() {
     back ||= document.activeElement;
     sheet("عن صَرح", h("div", { class: "about" }, h("p", { text: `${A().name || "هذا التطبيق"} من صَرح: أنظمة عربية لمالك ودراستك ويومك، بدفعة واحدة وبلا اشتراك.` }),
       h("blockquote", {}, "إن نفعك هذا التطبيق فادعُ لمن بناه بظهر الغيب، ولك مثل ما دعوت.", h("cite", { text: "قال ﷺ: «دَعْوَةُ الْمَرْءِ الْمُسْلِمِ لِأَخِيهِ بِظَهْرِ الْغَيْبِ مُسْتَجَابَةٌ». صحيح مسلم 2733" })),
+      !A().demo && h("button", { type: "button", class: "alt", text: "إشعاراتي", onclick: notices }),
       h("nav", {}, [["موقع صَرح", SITE], ["إنستغرام sarh.1448", "https://instagram.com/sarh.1448"], ["اكتب لنا", `${SITE}/contact.html`]].map(([t, u]) => h("a", { href: u, target: "_blank", rel: "noopener", text: t })))));
   }
 
@@ -143,5 +186,5 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
     if (d.type === "sarh:voice" && A().demo) voice(); if (d.type === "sarh:go" && A().demo) A().go?.(String(d.view || ""));
   });
   const ready = () => { if (window.top !== window && A().demo) window.parent.postMessage({ type: "sarh:ready", product: A().product }, "*"); };
-  addEventListener("sarh-app:ready", ready); window.SarhKit = { voice, about, mine, hello, call, close, ready, device, redeem: (code) => call("redeem", { code }), admin: (data) => call("admin", data), get state() { return state; } };
+  addEventListener("sarh-app:ready", ready); window.SarhKit = { voice, about, notices, mine, hello, call, close, ready, device, redeem: (code) => call("redeem", { code }), admin: (data) => call("admin", data), get state() { return state; } };
 })();
