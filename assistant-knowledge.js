@@ -277,3 +277,11 @@ window.SarhKnowledge = {
     ]
   },
 };
+
+/* نَيْسَب ينشر أجوبة رفيق الرسمية بنفسه، فيبقى هذا المساعد على آخر إصدار منه بلا تعديل هنا.
+   أجوبة عن طريقة العمل فقط، بلا بيانات مستخدمين. وإن تعذّر الجلب بقي ما فوق كما هو. */
+if (typeof fetch === "function") fetch("https://naysab.vercel.app/rafiq.json").then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (d?.app !== "naysab" || !Array.isArray(d.qa)) return; const now = window.SarhKnowledge, text = (x, n) => String(x || "").slice(0, n);
+  const list = d.qa.slice(0, 80).filter((x) => x?.ar?.t && x.ar.a).map((x) => [text(x.ar.t, 80), text(x.ar.a, 600), `${text(x.k, 200)} ؛ نيسب رفيق`]);
+  if (list.length) window.SarhKnowledge = { ...now, mihwer: { "رفيق يجيب": list, ...now.mihwer } };
+}).catch(() => { /* يكفي ما هو مكتوب */ });
