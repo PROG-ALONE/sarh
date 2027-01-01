@@ -168,6 +168,8 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
   }
   const atHash = () => { if (location.hash === "#sarh-notices") { history.replaceState(null, "", location.pathname); setTimeout(notices, 900); } }; atHash(); addEventListener("hashchange", atHash);
 
+  if (window.top !== window) document.head.append(h("style", { text: "html,body,*{scrollbar-width:none}::-webkit-scrollbar{display:none}" })); // داخل الهاتف في موقع صَرح
+
   /* ---- سرعة الضغط: لا انتظار لنقرة ثانية، ورد فوري تحت الإصبع ---- */
   document.head.append(h("style", { text: "button,a,[role=button],[data-a],[data-act],label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}@media(hover:none){button:active,[role=button]:active,[data-act]:active{opacity:.72;transition:opacity 0s}}" }));
 
