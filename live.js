@@ -78,7 +78,7 @@
         el("div", { class: "live-chat" }, el("b", {}, icon("chat"), t(`تكلّم مع ${item.live.bot}`, `Talk to the ${nameOf(item)} assistant`)), el("p", { text: t("يقرأ بيانات هذه التجربة ويجيبك بأرقامها على شاشة الهاتف.", "It reads the sample data and answers on the phone screen.") }),
           el("div", { class: "live-chips" }, item.live.ask.map((q) => el("button", { type: "button", text: q, onclick: () => say(q) }))),
           el("form", { onsubmit: (e) => { e.preventDefault(); say(input.value); } }, input, el("button", { class: "btn sm", type: "submit", "aria-label": t("أرسل", "Send") }, icon("send")))),
-        el("div", { class: "live-buy" }, window.SarhUI.priceNode(item), el("div", { class: "row" }, item.buyable && window.SarhCart.button(item, "btn"), el("a", { class: "btn line", href: base + C.pageOf(item), text: t("كل التفاصيل", "All details") }))), item.notice && el("p", { class: "note", text: item.notice }));
+        el("div", { class: "live-buy" }, window.SarhUI.priceNode(item), el("div", { class: "row" }, item.buyable && window.SarhCart.button(item, "btn"), el("a", { class: "btn line", href: base + C.pageOf(item), text: t("كل التفاصيل", "All details") }))), item.notice ? el("p", { class: "note", text: item.notice }) : "");
       for (const [k, v] of Object.entries(vars(item))) box.style.setProperty(k, v);
     };
   }
