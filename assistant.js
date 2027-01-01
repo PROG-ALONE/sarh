@@ -167,7 +167,20 @@
   let panel = null, log = null, hints = null, lastQuestion = "";
   /* المعرفة والأدوات تُحمّل عند أول فتح، فلا تُثقل الصفحة على من لا يحتاجها */
   let brain = null; const load = (file) => new Promise((ok, no) => document.head.append(el("script", { src: src(file), onload: ok, onerror: no })));
-  const think = () => (brain ||= window.SarhBrain ? Promise.resolve() : load("assistant-knowledge.js").then(() => load("assistant-tools.js")).catch(() => { brain = null; }));
+  /* كُرّاس ينشر وصف مزاياه العام في ملف، فيعرف المساعد الجديد منه دون نسخه هنا. نص فقط، بلا حسابات ولا بيانات، وإن تعذّر بقيت المعرفة المكتوبة */
+  const feed = async () => {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 2500);
+    try {
+      const answer = await fetch("https://kurras-rose.vercel.app/assistant.json", { signal: stop.signal, credentials: "omit", referrerPolicy: "no-referrer" }), { app, facts } = await answer.json(), base = window.SarhKnowledge, next = {};
+      if (!answer.ok || app !== "kurras" || !facts || typeof facts !== "object") return;
+      const clean = (x, n) => typeof x === "string" ? x.replace(/[<>]/g, "").slice(0, n).trim() : "";
+      for (const [name, rows] of Object.entries(facts).slice(0, 12)) if (Array.isArray(rows)) next[clean(name, 40)] = rows.slice(0, 30).filter(Array.isArray).map((r) => [clean(r[0], 80), clean(r[1], 500), clean(r[2], 200)]).filter((r) => r[0] && r[1]);
+      const known = new Set(Object.values(next).flat().map((r) => r[0]));
+      for (const [name, rows] of Object.entries(base.myschool)) next[name] = [...(next[name] || []), ...rows.filter((r) => !known.has(r[0]))];
+      window.SarhKnowledge = { ...base, myschool: next };
+    } catch { /* المعرفة المكتوبة تكفي */ } finally { clearTimeout(timer); }
+  };
+  const think = () => (brain ||= window.SarhBrain ? Promise.resolve() : load("assistant-knowledge.js").then(feed).then(() => load("assistant-tools.js")).catch(() => { brain = null; }));
   window.SarhThink = think;
   /* المحادثة تنتقل معك بين الصفحات في التبويب نفسه، بلا بريد ولا أرقام طويلة. ما يُقرأ من حسابك لا يُحفظ. */
   const clean = (x) => x.replace(/\S+@\S+/g, "[بريد]").replace(/\d{7,}/g, "[رقم]"), past = () => { try { return JSON.parse(sessionStorage.getItem("sarh-chat")) || []; } catch { return []; } };
