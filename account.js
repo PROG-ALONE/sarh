@@ -3,7 +3,7 @@
   "use strict";
   const { el, t, money, lang } = window.SarhUI, store = window.SarhStore, $ = (id) => document.getElementById(id);
   const ready = store?.isConfigured() === true;
-  const entry = $("entry"), dash = $("accountDashboard"), status = $("accountStatus"), scene = $("scene"), door = scene.querySelector(".bigdoor"), stars = [...scene.querySelectorAll(".stars i")];
+  const entry = $("entry"), dash = $("accountDashboard"), status = $("accountStatus"), scene = $("scene"), device = scene.querySelector(".device"), stars = [...scene.querySelectorAll(".stars i")];
   const otp = $("accountOtp"), cells = document.querySelector(".cells"), identity = $("accountIdentity"), password = $("accountPassword");
   const keep = { get: () => { try { return sessionStorage.getItem("sarh-return"); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem("sarh-return", v) : sessionStorage.removeItem("sarh-return"); } catch { /* التخزين مغلق */ } } };
   const arrival = window.SARH_ARRIVAL || {}, returnTo = (new URLSearchParams(location.search).get("return") || (arrival.back && keep.get())) === "index.html" ? "index.html" : null;
@@ -31,31 +31,31 @@
       : t("بضغطة واحدة تدخل. أول مرة هنا؟ حسابك يُنشأ معها.", "One tap and you are in. First time? Your account is created with it.");
   }
 
-  /* الباب: يعرض الأنظمة، ويُغلق حين نرسل الرمز، ويفتحه الرمز. السماء تقترب من النهار مع كل خطوة. */
-  const apps = window.SarhCatalog.items.filter((i) => i.builtin && i.video), clip = $("doorClip"), line = $("doorLine"), picks = $("doorPicks");
+  /* الهاتف: يعرض الأنظمة تعمل، ويظهر شعار صَرح حين ننتظر الرمز. السماء تقترب من النهار مع كل خطوة. */
+  const apps = window.SarhCatalog.listed().filter((i) => i.builtin && i.video), clip = $("sceneClip"), line = $("sceneLine"), picks = $("scenePicks"), cover = $("sceneCover"), brand = () => el("img", { src: "assets/brand/arch.webp", alt: "" });
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let shown = -1, tour = 0, swap = 0;
   const sky = (value) => scene.style.setProperty("--day", value);
   const caption = (title, textValue) => { line.children[0].textContent = title; line.children[1].textContent = textValue; };
   function visit(index) {
-    if (index === shown && door.classList.contains("open")) return;
-    shown = index; const item = apps[index]; door.classList.remove("open"); clearTimeout(swap);
+    if (index === shown && device.classList.contains("open")) return;
+    shown = index; const item = apps[index]; device.classList.remove("open"); cover.replaceChildren(window.SarhUI.logo(item, 120)); clearTimeout(swap);
     [...picks.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
     caption(window.SarhUI.nameOf(item), window.SarhUI.taglineOf(item));
     swap = setTimeout(() => {
-      for (const [k, v] of Object.entries(window.SarhUI.vars(item))) door.style.setProperty(k, v);
+      for (const [k, v] of Object.entries(window.SarhUI.vars(item))) device.style.setProperty(k, v);
       clip.poster = item.video.poster; clip.src = item.video.src; if (!calm) clip.play().catch(() => {});
-      door.classList.add("open");
-    }, calm || !door.dataset.seen ? 60 : 900); door.dataset.seen = "1";
+      device.classList.add("open");
+    }, calm ? 60 : 1100);
   }
   const stopTour = () => { clearInterval(tour); tour = 0; };
-  picks.append(...apps.map((item, i) => el("button", { type: "button", "aria-pressed": "false", "aria-label": window.SarhUI.nameOf(item), title: window.SarhUI.nameOf(item), style: window.SarhUI.vars(item), onclick: () => { stopTour(); visit(i); } })));
-  function shut(title, textValue) { stopTour(); clearTimeout(swap); door.classList.remove("open"); clip.pause(); shown = -1; picks.hidden = true; caption(title, textValue); }
+  picks.append(...apps.map((item, i) => el("button", { type: "button", "aria-pressed": "false", "aria-label": window.SarhUI.nameOf(item), title: window.SarhUI.nameOf(item), onclick: () => { stopTour(); visit(i); } }, window.SarhUI.logo(item, 48))));
+  function shut(title, textValue) { stopTour(); clearTimeout(swap); device.classList.remove("open"); cover.replaceChildren(brand()); clip.pause(); shown = -1; picks.hidden = true; caption(title, textValue); }
   function lobby() { picks.hidden = false; sky(0); visit(0); stopTour(); if (!calm) tour = setInterval(() => { if (!document.hidden) visit((shown + 1) % apps.length); }, 7500); }
   identity.addEventListener("focus", stopTour);
   identity.addEventListener("input", () => sky(identity.value.includes("@") && identity.checkValidity() ? 0.25 : 0));
 
-  /* ست نجوم فوق الباب، تضيء كل واحدة مع رقم */
+  /* ست نجوم، تضيء كل واحدة مع رقم */
   function paint() {
     otp.value = otp.value.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "").slice(0, 8);
     const value = otp.value, count = Math.max(6, value.length);
@@ -72,7 +72,7 @@
     tick(); waitTimer = setInterval(tick, 1000);
   }
   function showOtp() {
-    shut(t("الباب ينتظر رمزك", "The door awaits your code"), t("كل رقم يضيء نجمة", "Each digit lights a star"));
+    shut(t("بقي الرمز وحده", "Just the code now"), t("كل رقم يضيء نجمة", "Each digit lights a star"));
     const mail = { "gmail.com": ["Gmail", "https://mail.google.com/"], "outlook.com": ["Outlook", "https://outlook.live.com/mail/"], "hotmail.com": ["Outlook", "https://outlook.live.com/mail/"], "yahoo.com": ["Yahoo", "https://mail.yahoo.com/"] }[identity.value.trim().toLowerCase().split("@")[1]];
     $("entryLead").hidden = true; $("openMail").hidden = !mail; if (mail) { $("openMail").href = mail[1]; $("openMail").textContent = t(`افتح ${mail[0]}`, `Open ${mail[0]}`); }
     $("identityStep").hidden = true; $("verifyForm").hidden = false; $("verifyHint").textContent = t(`أرسلنا رمزاً إلى ${identity.value.trim()}`, `We sent a code to ${identity.value.trim()}`);
@@ -100,7 +100,7 @@
     event.preventDefault(); clearTimeout(autoTimer); if ($("verifyOtpBtn").disabled) return;
     if (otp.value.length < 6) { say(t("الرمز ستة أرقام على الأقل.", "The code has at least six digits."), "error"); otp.focus(); return; }
     await busy($("verifyOtpBtn"), t("نتحقق…", "Checking…"), async () => {
-      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); door.classList.add("open"); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, calm ? 0 : 450)); fresh.set(true); await signedIn(user); }
+      try { const user = await store.verifyOtp(otp.value); clip.removeAttribute("src"); clip.removeAttribute("poster"); clip.load(); sky(1); caption(t("أهلاً بك", "Welcome"), ""); say(t("أهلاً بك", "Welcome"), "success"); await new Promise((ok) => setTimeout(ok, calm ? 0 : 450)); fresh.set(true); await signedIn(user); }
       catch (error) { console.error(error); otp.value = ""; paint(); say(human(error, t("تعذّر تأكيد الرمز.", "Could not confirm the code.")), "error"); otp.focus(); }
     });
   });
@@ -127,7 +127,7 @@
     const mail = el("button", { class: "link", type: "button", text: t("أرسله إلى بريدي", "Email it to me"), onclick: async () => { mail.disabled = true; try { await store.resendActivationEmail(l.id); mail.textContent = t("أُرسل إلى بريدك", "Sent"); } catch (error) { mail.disabled = false; window.SarhUI.toast(human(error, t("تعذّر الإرسال.", "Could not send."))); } } });
     const url = item?.url, use = el("button", { class: "btn sm", type: "button", text: t("فعّله الآن", "Activate now"), onclick: () => { $("centralActivationCode").value = l.activation_code; $("centralRedeemForm").requestSubmit(); $("centralRedeemForm").scrollIntoView({ block: "center" }); } });
     if (!l.activation_code) { copy.disabled = true; use.disabled = true; }
-    return el("article", { class: "ticket", style: item ? window.SarhUI.vars(item) : {} }, el("span", { class: "pic" }, item && el("img", { src: window.SarhUI.src(window.SarhCatalog.coverOf(item)), alt: "" })),
+    return el("article", { class: "ticket", style: item ? window.SarhUI.vars(item) : {} }, el("span", { class: "pic" }, item && window.SarhUI.logo(item, 64)),
       el("div", { class: "what" }, el("h3", { text: name }), el("p", { class: `state ${frozen ? "bad" : live ? "ok" : "warn"}`, text: frozen ? t("متوقف حتى تنتهي مراجعة طلبك", "Locked while we review your request") : live ? t("مفعّل في حسابك", "Active in your account") : t("جاهز للتفعيل", "Ready to activate") }), el("small", { text: t(`صدر ${day(l.issued_at)}`, `Issued ${day(l.issued_at)}`) })),
       el("div", { class: "code" }, el("small", { text: t("كود التفعيل", "Activation code") }), el("code", { text: l.activation_code || (l.failed ? t("تعذّر عرضه. اضغط «تحديث»", "Could not load. Press Refresh") : "SARH-····-····-····") }), el("div", { class: "row" }, copy, mail)),
       el("div", { class: "do" }, ready && !frozen ? use : live && url ? el("a", { class: "btn sm", href: url, target: "_blank", rel: "noopener noreferrer", text: t("ادخل", "Enter"), onclick: () => dispatchEvent(new CustomEvent("sarh:app-entered", { detail: l.product_slug })) }) : null, el("button", { class: "link", type: "button", text: t("استبدل الكود", "Replace code"), onclick: () => window.SarhSupport.show("code", { product: l.product_slug }) })));
@@ -135,7 +135,7 @@
   function codes(account, licensing) {
     const access = Object.fromEntries((licensing?.products || []).map((p) => [p.product_slug, p])), list = (account.orders || []).flatMap((o) => o.entitlements || []), seen = new Set(list.map((l) => l.product_slug));
     const gifts = (licensing?.licenses || []).filter((l) => l.status !== "revoked" && !seen.has(l.product_slug) && window.SarhCatalog.get(l.product_slug));
-    $("accountCodes").replaceChildren(...list.map((l) => ticket(l, access[l.product_slug])), ...gifts.map((l) => { const item = window.SarhCatalog.get(l.product_slug), frozen = access[l.product_slug]?.frozen; return el("article", { class: "ticket", style: window.SarhUI.vars(item) }, el("span", { class: "pic" }, el("img", { src: window.SarhUI.src(window.SarhCatalog.coverOf(item)), alt: "" })), el("div", { class: "what" }, el("h3", { text: window.SarhUI.nameOf(item) }), el("p", { class: `state ${frozen ? "bad" : "ok"}`, text: frozen ? t("متوقف حتى تنتهي مراجعة طلبك", "Locked while we review your request") : t("مفعّل في حسابك", "Active in your account") }), el("small", { text: t("فُتح بكود وصلك من الإدارة", "Opened with a code from us") })), el("div", { class: "do" }, item.url && !frozen && el("a", { class: "btn sm", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("ادخل", "Enter") }), el("button", { class: "link", type: "button", text: t("ضاع جهازي", "I lost my device"), onclick: () => window.SarhSupport.show("code", { product: l.product_slug }) }))); }),
+    $("accountCodes").replaceChildren(...list.map((l) => ticket(l, access[l.product_slug])), ...gifts.map((l) => { const item = window.SarhCatalog.get(l.product_slug), frozen = access[l.product_slug]?.frozen; return el("article", { class: "ticket", style: window.SarhUI.vars(item) }, el("span", { class: "pic" }, window.SarhUI.logo(item, 64)), el("div", { class: "what" }, el("h3", { text: window.SarhUI.nameOf(item) }), el("p", { class: `state ${frozen ? "bad" : "ok"}`, text: frozen ? t("متوقف حتى تنتهي مراجعة طلبك", "Locked while we review your request") : t("مفعّل في حسابك", "Active in your account") }), el("small", { text: t("فُتح بكود وصلك من الإدارة", "Opened with a code from us") })), el("div", { class: "do" }, item.url && !frozen && el("a", { class: "btn sm", href: item.url, target: "_blank", rel: "noopener noreferrer", text: t("ادخل", "Enter") }), el("button", { class: "link", type: "button", text: t("ضاع جهازي", "I lost my device"), onclick: () => window.SarhSupport.show("code", { product: l.product_slug }) }))); }),
       ...(list.length || gifts.length ? [] : [el("p", { class: "lead", text: t("حين تشتري تطبيقاً تجد بطاقته وكوده هنا، ونسخة منهما في بريدك.", "Your apps and their codes will appear here, with a copy in your email.") }), el("a", { class: "btn line sm", href: "index.html#systems", text: t("تصفّح الأنظمة", "Browse the apps") })]));
   }
   function refundForm(order, done) {
@@ -166,8 +166,8 @@
     const codeName = code && (window.SarhCatalog.get(code.product_slug)?.name || code.product_slug);
     $("homeNext").textContent = code ? t(`كود ${codeName} جاهز في مشترياتك. فعّله بضغطة.`, `Your ${codeName} code is ready in your orders.`)
       : pending ? t("لديك طلب ينتظر الدفع، تجده في طلباتك.", "An order is waiting for payment.")
-      : !owned.size ? t("خمسة أبواب تنتظرك. انظر من شقّها، وافتح ما يناسبك.", "Five doors await. Peek inside and open what suits you.")
-      : owned.size < sold.length ? t("أبوابك المفتوحة أولاً. اضغط على الباب وادخل.", "Your open doors come first. Tap one to enter.") : t("كل الأبواب مفتوحة لك.", "Every door is open to you.");
+      : !owned.size ? t("جرّب أي نظام هنا، ثم افتح ما يناسبك.", "Try any app here, then open what suits you.")
+      : owned.size < sold.length ? t("أنظمتك أولاً. اضغط وادخل.", "Your apps come first. Tap one to enter.") : t("كل الأنظمة مفتوحة لك.", "Every app is open to you.");
   }
   const fresh = { get: () => { try { return sessionStorage.getItem("sarh-fresh") === "1"; } catch { return false; } }, set: (on) => { try { on ? sessionStorage.setItem("sarh-fresh", "1") : sessionStorage.removeItem("sarh-fresh"); } catch { /* التخزين مغلق */ } } };
   async function load() {
@@ -179,7 +179,7 @@
     if (currentUser?.id !== user || mine !== generation) return;
     showName(nameNow(account.profile?.username));
     $("accountAdminLink").hidden = !account.is_admin;
-    codes(account, licensing); orders(account); facts(account, licensing); window.SarhSupport.load({ email: currentUser.email || "", owned: [...new Set([...(account.orders || []).flatMap((o) => o.entitlements || []), ...(licensing?.licenses || []).filter((l) => l.status !== "revoked")].map((l) => l.product_slug))] }); window.SarhHome.render({ user: currentUser, account, licensing, named: !!account.profile?.username && account.profile.username !== "مستخدم", edit: () => { editing(true); location.hash = "#security"; setTimeout(() => $("accountUsername").focus(), 60); } }); store.recordStoreVisit().catch(() => {});
+    codes(account, licensing); orders(account); facts(account, licensing); window.SarhSupport.load({ email: currentUser.email || "", owned: [...new Set([...(account.orders || []).flatMap((o) => o.entitlements || []), ...(licensing?.licenses || []).filter((l) => l.status !== "revoked")].map((l) => l.product_slug))] }); window.SarhHome.render({ user: currentUser, account, licensing, named: !!account.profile?.username && account.profile.username !== "مستخدم", edit: () => { editing(true); location.hash = "#security"; setTimeout(() => $("accountUsername").focus(), 60); } }); store.recordStoreVisit().catch(() => {}); window.SarhVoice.load(currentUser, licensing, nameNow(account.profile?.username));
     if (!account.full && (account.orders || []).some((o) => o.entitlements?.length)) reveal(account, licensing, user, mine);
   }
   /* نص الكود لا يخرج إلا من الخادم، فيصل بعد الصفحة لا قبلها */
@@ -195,11 +195,11 @@
   $("nameForm").addEventListener("submit", (event) => { event.preventDefault(); const name = $("accountUsername").value.trim(); if (name.length < 2) return $("accountUsername").focus();
     busy($("saveNameBtn"), t("لحظة…", "One moment…"), async () => { try { await store.updateUsername(name); showName(name); editing(false); load().catch(() => {}); window.SarhUI.toast(t("حُفظ اسمك.", "Name saved.")); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الحفظ.", "Could not save."))); } }); });
   /* أقسام الحساب: لكل قسم رابطه، فيصل إليه البريد والمساعد مباشرة */
-  const PANES = ["today", "purchases", "requests", "security"];
+  const PANES = ["today", "purchases", "voice", "requests", "security"];
   function pane(move) {
     const name = location.hash.slice(1), at = PANES.includes(name) ? name : name === "licenses" || !name ? "today" : "today";
     PANES.forEach((p) => { $(`pane-${p}`).hidden = p !== at; }); $("accNav").querySelectorAll("a").forEach((a) => { const on = a.hash === `#${at}`; a.toggleAttribute("aria-current", on); if (on) a.setAttribute("aria-current", "page"); });
-    if (at === "requests") window.SarhSupport.seen();
+    if (at === "requests") window.SarhSupport.seen(); if (at === "voice") window.SarhVoice.open();
     if (move && PANES.includes(name)) { const top = $("accNav").parentElement.getBoundingClientRect().top + scrollY - 71; if (scrollY > top || at !== "today") scrollTo({ top, behavior: "instant" }); }
   }
   addEventListener("hashchange", () => { if (currentUser) pane(true); });
@@ -212,7 +212,7 @@
     try { await load(); dispatchEvent(new Event("sarh:signed-in")); }
     catch (error) { if (currentUser?.id !== user.id || mine !== generation) return; console.error(error); $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("تعذّر تحميل طلباتك الآن. اضغط «تحديث» بعد قليل.", "Could not load your orders. Press Refresh shortly.") })); }
   }
-  function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); window.SarhHome.reset(); window.SarhSupport.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); door.classList.remove("open"); showIdentity(); say(message, state); }
+  function signedOut(message = "", state = "") { currentUser = null; generation++; window.SarhLicensingUI.reset(); window.SarhHome.reset(); window.SarhSupport.reset(); window.SarhVoice.reset(); dash.hidden = true; entry.hidden = false; document.body.classList.remove("in"); showIdentity(); say(message, state); }
   $("signOutBtn").addEventListener("click", () => busy($("signOutBtn"), t("لحظة…", "One moment…"), async () => { try { await store.signOut(); signedOut(t("خرجت من حسابك.", "Signed out."), "success"); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر الخروج.", "Could not sign out."))); } }));
   $("refreshAccountBtn").addEventListener("click", () => busy($("refreshAccountBtn"), t("لحظة…", "One moment…"), async () => { try { await load(); } catch (error) { window.SarhUI.toast(human(error, t("تعذّر التحديث.", "Could not refresh."))); } }));
 

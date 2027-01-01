@@ -85,7 +85,7 @@
     const found = product(list, question), named = found?.score >= 5 ? found.item : null;
     const item = found?.item || (context.slug ? C.get(context.slug) : null);
 
-    if (/(معني|يعني|تعني|لماذا سمي|ليش سمي|سبب التسميه|سبب الاسم)/.test(norm(question)) && /(صرح|اسم|sarh)/.test(norm(question))) return { id: "meaning", known: true, text: "الصَّرح في العربية هو القصر، وكل بناء عالٍ. ومن أصله «صرّح بما في نفسه»، أي أظهره بوضوح.\nلذلك هو بناء واحد، ولكل شأن في يومك باب فيه: مالك، ودراستك، ويومك، وصحتك.", chips: [say("ما الأنظمة؟"), say("ساعدني أختار")] };
+    if (/(معني|يعني|تعني|لماذا سمي|ليش سمي|سبب التسميه|سبب الاسم)/.test(norm(question)) && /(صرح|اسم|sarh)/.test(norm(question))) return { id: "meaning", known: true, text: "الصَّرح في العربية هو القصر، وكل بناء عالٍ. ومن أصله «صرّح بما في نفسه»، أي أظهره بوضوح.\nلذلك نريده بناءً واحداً يجمع شؤونك: مالك، ودراستك، ويومك، وصحتك.", chips: [say("ما الأنظمة؟"), say("ساعدني أختار")] };
     const need = !/(سعر|بكم|كم سعر|كود|تفعيل|استرجاع)/.test(norm(question)) && NEEDS.find((n) => n.re.test(norm(question))), fit = need && C.get(need.slug);
     if (named && C.waiting(named)) return { id: "soon", known: true, slug: named.slug, text: `${named.name} قريباً على صَرح. لم يُفتح بعد، وسيظهر في مكانه حين يجهز.`, chips: productChips(named) };
     if (fit && (!named || named === fit)) return { id: "need", known: true, slug: fit.slug, text: need.text, chips: productChips(fit) };

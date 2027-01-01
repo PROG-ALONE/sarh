@@ -5,7 +5,7 @@ const HOSTS: Record<string, string> = {
   sarh: Deno.env.get("SUPABASE_URL")!, khizana: "https://mvwvozsxgofppjjdcavt.supabase.co", mihwer: "https://dyklkyllobqmrxocofmr.supabase.co",
   myschool: "https://atvtavawyolvfxpszjfk.supabase.co", rukhba: "https://ldfnrizwmnqepvmcwqmm.supabase.co",
 };
-const ORIGINS = ["https://khizana.vercel.app", "https://naysab.vercel.app", "https://kurras.vercel.app", "https://rukhba.vercel.app", "https://rukba-v2.vercel.app", "https://sarh-site.vercel.app"];
+const ORIGINS = ["https://khizana.vercel.app", "https://naysab.vercel.app", "https://kurras-rose.vercel.app", "https://rukhba.vercel.app", "https://rukba-v2.vercel.app", "https://sarh-site.vercel.app"];
 const extra = (Deno.env.get("SARH_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
 const test = Deno.env.get("SARH_APPS_TEST_URL") ?? ""; // للاختبار المحلي وحده
 const BASE = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

@@ -723,6 +723,8 @@
   }
 
   window.SarhStore = Object.freeze({
+    call: (name, payload = {}) => rpc(name, payload, true), // دوال صاحب الحساب والإدارة: القاعدة تتحقق من الصلاحية في كل نداء
+    publicReviews: () => rpc("get_public_reviews", {}),
     isConfigured,
     isCheckoutEnabled,
     getProductUrl,

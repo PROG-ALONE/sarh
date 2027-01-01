@@ -22,7 +22,7 @@
   }
   let last = "", state = null, busy = false;
   async function hello() {
-    if (busy || document.hidden || A().demo || !A().product) return state; busy = true;
+    if (busy || document.hidden || A().demo || !A().product || A().product === "sarh") return state; busy = true;
     try { state = await call("hello", { ...device, ...(A().trial?.() || {}) }); if (state.status !== last) { last = state.status; A().onAccess?.(state.status, state); } document.documentElement.toggleAttribute("data-sarh-admin", !!state.admin); dispatchEvent(new CustomEvent("sarh-kit:state", { detail: state })); nudge(state); } catch { /* التطبيق يعمل بلا صَرح */ } finally { busy = false; }
     return state;
   }
@@ -49,6 +49,7 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
 .thx{text-align:center;display:grid;justify-items:center;gap:12px;padding:8px 0}.thx h2{font-size:25px}.thx p{max-width:36ch}.rose{width:170px;height:190px}.rose .p{transform-box:fill-box;transform-origin:50% 88%;animation:open 1s cubic-bezier(.2,.9,.25,1.15) both}.rose .stem{stroke-dasharray:120;animation:grow .7s ease-out both}.rose .leaf{transform-box:fill-box;transform-origin:0 100%;animation:open .6s .5s both}@keyframes open{from{transform:scale(0) rotate(-22deg);opacity:0}}@keyframes grow{from{stroke-dashoffset:120}}
 .mine{display:grid;gap:10px}.mine article{border:1.5px solid var(--ln);border-radius:14px;padding:13px;display:grid;gap:6px}.mine b{font-weight:700}.mine .st{font-size:14px;color:var(--a);font-weight:600}:host([dark]) .mine .st{color:var(--g)}.mine .re{background:var(--soft);border-radius:10px;padding:9px 12px;color:var(--ink)}
 .pts{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:12px 16px;margin-bottom:14px}.pts b{font-size:28px;font-weight:800;color:var(--a);line-height:1}:host([dark]) .pts b{color:var(--g)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.nums span{background:var(--soft);border-radius:14px;padding:10px 6px;text-align:center;font-size:14px;color:var(--mut)}.nums b{display:block;font-size:24px;font-weight:800;line-height:1.3;color:var(--ink)}.nums .on b{color:#1f9d55}.mine .on{display:inline-block;width:9px;height:9px;border-radius:50%;background:#25c46a;margin-inline-end:7px}.chips+.err{margin:10px 0;color:var(--a)}
 .pop{position:absolute;inset-inline:12px;top:calc(12px + env(safe-area-inset-top));margin:auto;width:min(420px,calc(100% - 24px));display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:18px;padding:12px 14px;box-shadow:0 14px 40px rgba(8,13,30,.28);pointer-events:auto;animation:dn .3s cubic-bezier(.2,.8,.2,1)}@keyframes dn{from{transform:translateY(-120%)}}.pop b,.nt b,.sw b{display:block;font-weight:700}.pop small,.nt small,.sw small{color:var(--mut);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .nt{display:flex;gap:12px;align-items:center}.nt .ic{width:38px;height:38px;border-radius:11px}.nw{border-color:var(--a)!important}.sw{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;background:var(--soft);border-radius:16px;padding:13px 16px;margin-bottom:12px}.sw i{flex:none;width:50px;height:30px;border-radius:15px;background:#9aa3ba;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.sw[aria-checked=true] i{background:#1f8a4c}.sw[aria-checked=true] i::after{inset-inline-start:23px}
 .about{display:grid;gap:14px;justify-items:center;text-align:center}.about img{width:96px;height:96px;object-fit:contain}.about blockquote{border-block:1px solid var(--ln);padding:14px 4px;line-height:2;color:var(--ink)}.about cite{display:block;font-size:14px;color:var(--mut);font-style:normal}.about nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.about nav a{border:1.5px solid var(--ln);border-radius:12px;padding:9px 16px;text-decoration:none;font-weight:600;min-height:44px}
@@ -170,6 +171,31 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
   /* ---- سرعة الضغط: لا انتظار لنقرة ثانية، ورد فوري تحت الإصبع ---- */
   document.head.append(h("style", { text: "button,a,[role=button],[data-a],[data-act],label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}@media(hover:none){button:active,[role=button]:active,[data-act]:active{opacity:.72;transition:opacity 0s}}" }));
 
+  /* ---- لوحة الإدارة داخل التطبيق: لمالك صَرح ببريده، ولمن خوّله لهذا النظام. الخادم يفحص الصلاحية في كل طلب ---- */
+  let door = null;
+  function manage(on) {
+    if (!on || A().demo) { door?.remove(); door = null; return; } if (door?.isConnected) return;
+    door = h("button", { type: "button", id: "sarh-manage", "aria-label": "إدارة التطبيق", text: "إدارة", onclick: () => admin() }); door.style.cssText = "position:fixed;inset-inline-start:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2147482000;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#131b33;color:#f0cf8e;font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);visibility:visible!important"; document.body.append(door);
+  }
+  addEventListener("sarh-kit:state", (e) => manage(e.detail?.admin));
+  const AC = { active: "مفعّل", trial: "في التجربة", ended: "انتهت تجربته", stopped: "موقوف", none: "لم يبدأ" }, CO = { ready: "جاهز", partly: "استُعمل بعضه", used: "استُعمل", expired: "انتهى", disabled: "معطّل" };
+  const hm = (m) => m > 59 ? `${Math.floor(m / 60)} س ${Math.round(m % 60)} د` : `${Math.round(m)} د`;
+  async function admin(tab = "people", q = "") {
+    back ||= document.activeElement; const body = h("div", {}, h("p", { text: "لحظة…" })); sheet(`إدارة ${A().name}`, body);
+    let d; try { d = await call("admin", { do: "home" }); } catch (x) { return body.replaceChildren(h("p", { class: "err", text: x.message })); }
+    const err = h("p", { class: "err", role: "status" }), list = h("div", { class: "mine" }), one = (r) => r.apps?.[0] || {}, cnt = (k) => d.people.filter((r) => r.access === k).length;
+    const grant = async (email, b) => { b.disabled = true; err.textContent = ""; try { await call("admin", { do: "grant", email }); err.textContent = `فُعّل لـ${email}.`; const r = d.people.find((x) => x.email === email); if (r) r.access = "active"; draw(); } catch (x) { err.textContent = x.message; b.disabled = false; } };
+    const V = {
+      people: () => { const f = h("input", { type: "search", placeholder: "اسم أو بريد، أو بريد جديد تفعّل له", value: q, dir: "auto", oninput: (e) => { q = e.target.value.trim().toLowerCase(); rows(); } }), box = h("div", { class: "mine" });
+        const rows = () => { const l = d.people.filter((r) => !q || `${r.name} ${r.email}`.toLowerCase().includes(q)).slice(0, 80); box.replaceChildren(...l.map((r) => h("article", {}, h("b", {}, r.online ? h("i", { class: "on" }) : "", r.name || r.email), h("span", { class: "st", text: `${r.email}` }), h("p", { text: [AC[r.access], one(r).trial_end && r.access !== "active" && `التجربة إلى ${new Date(one(r).trial_end).toLocaleString("ar-IQ-u-nu-latn", { dateStyle: "medium", timeStyle: "short" })}`, `استعمله ${hm(r.seconds / 60)}`, one(r).device].filter(Boolean).join("، ") }), r.access !== "active" && h("button", { type: "button", class: "go", text: "فعّله الآن", onclick: (e) => grant(r.email, e.currentTarget) }))), /^\S+@\S+\.\S+$/.test(q) && !d.people.some((r) => r.email === q) ? h("button", { type: "button", class: "go", text: `فعّل لـ${q}`, onclick: (e) => grant(q, e.currentTarget) }) : l.length ? "" : h("p", { text: "لا أحد بهذا الاسم." })); }; rows(); return [f, box]; },
+      codes: () => [h("button", { type: "button", class: "go", text: "ولّد 5 أكواد", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { const r = await call("admin", { do: "code", count: 5 }), t = (r.codes.codes || r.codes).join("\n"); b.replaceWith(h("textarea", { readonly: true, rows: 6, dir: "ltr", text: t })); await navigator.clipboard?.writeText(t).catch(() => {}); err.textContent = "نُسخت. احفظها، فلا تظهر كاملة مرة ثانية."; } catch (x) { err.textContent = x.message; b.disabled = false; } } }), ...d.codes.slice(0, 100).map((c) => h("article", {}, h("span", { class: "st", text: CO[c.state] }), h("b", { dir: "ltr", text: `SARH-…-${c.preview}` }), h("p", { text: [c.to_emails?.join("، "), c.used_at && new Date(c.used_at).toLocaleDateString("ar-IQ-u-nu-latn"), c.note].filter(Boolean).join("، ") || "لم يستعمله أحد" })))],
+      voice: () => d.voice.length ? d.voice.slice(0, 120).map((f) => h("article", {}, h("span", { class: "st", text: `${K[f.kind].t}، ${ST[f.status]}${f.rating ? `، ${f.rating} من 5` : ""}` }), h("b", { text: f.title }), f.target?.text && h("p", { class: "re", text: `${f.target.view || ""}: ${f.target.text}` }), Object.values(f.fields || {}).map((v) => h("p", { text: v })), h("p", { text: f.name || f.email }))) : [h("p", { text: "لا آراء بعد." })],
+    };
+    const draw = () => { list.replaceChildren(...V[tab]()); tabs.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === tab))); };
+    const tabs = h("div", { class: "chips" }, [["people", `الناس ${d.people.length}`], ["codes", `الأكواد ${d.codes.length}`], ["voice", `الآراء ${d.voice.length}`]].map(([t, x]) => h("button", { type: "button", "data-t": t, text: x, onclick: () => { tab = t; draw(); } })));
+    body.replaceChildren(h("div", { class: "nums" }, [[d.online, "متصل الآن", "on"], [cnt("active"), "مفعّل"], [cnt("trial"), "في التجربة"], [cnt("ended"), "انتهت"]].map(([v, t, c]) => h("span", { class: c || "" }, h("b", { text: String(v) }), t))), tabs, err, list, h("a", { class: "alt", href: `${SITE}/admin.html#stats`, target: "_blank", rel: "noopener", text: "اللوحة الكاملة في صَرح" })); draw();
+  }
+
   /* ---- بطاقة صَرح في الإعدادات ---- */
   function about() {
     back ||= document.activeElement;
@@ -186,5 +212,5 @@ form{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}label smal
     if (d.type === "sarh:voice" && A().demo) voice(); if (d.type === "sarh:go" && A().demo) A().go?.(String(d.view || ""));
   });
   const ready = () => { if (window.top !== window && A().demo) window.parent.postMessage({ type: "sarh:ready", product: A().product }, "*"); };
-  addEventListener("sarh-app:ready", ready); window.SarhKit = { voice, about, notices, mine, hello, call, close, ready, device, redeem: (code) => call("redeem", { code }), admin: (data) => call("admin", data), get state() { return state; } };
+  addEventListener("sarh-app:ready", ready); window.SarhKit = { voice, about, notices, rose, mine, hello, call, close, ready, device, redeem: (code) => call("redeem", { code }), admin, get state() { return state; } };
 })();

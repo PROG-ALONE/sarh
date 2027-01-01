@@ -23,40 +23,20 @@
   <header data-header></header>
 
   <main>
-    <section class="gate" aria-labelledby="heroTitle">
+    <section class="hero" id="systems" aria-labelledby="heroTitle">
       <canvas class="sky" id="sky" aria-hidden="true"></canvas>
       <div class="wrap">
-        <h1 id="heroTitle" data-en="A door for every matter">لكلّ شأنٍ باب</h1>
-        <p class="lead" data-en="Arabic-first apps for your money, your studies and your day. Pay once, no subscription.">أنظمة عربية لمالك ودراستك ويومك. تدفع مرة واحدة، بلا اشتراك.</p>
-        <div class="acts">
-          <a class="btn light" href="#systems" data-en="Find your app">اختر ما يناسبك</a>
-          <button class="btn onnight" type="button" data-bot-open data-en="Ask the assistant">اسأل المساعد</button>
+        <div class="hero-say">
+          <h1 id="heroTitle" data-en="Use it before you buy it">استخدمه قبل أن تشتريه</h1>
+          <p class="lead" data-en="Arabic-first apps for your money, studies and day. Pick a logo and the real app opens here, no account needed.">أنظمة عربية لمالك ودراستك ويومك. اضغط شعاراً، ويعمل التطبيق نفسه أمامك الآن، بلا تسجيل.</p>
+          <div class="dock" id="dock" role="group" aria-label="الأنظمة"></div>
         </div>
-      </div>
-      <div class="arcade" id="arcade" aria-label="الأنظمة"></div>
-    </section>
-
-    <section class="sec" id="systems">
-      <div class="wrap">
-        <h2 data-en="What do you want to sort out?">ما الذي تريد ترتيبه؟</h2>
-        <p class="lead" data-en="Pick what is on your mind and see the app built for it, with real screens.">اختر ما يشغلك، وشاهد النظام الذي صُمم له بشاشاته الحقيقية.</p>
-        <div class="finder">
-          <div class="asks" id="asks" role="tablist" aria-label="اختر ما يشغلك"></div>
-          <div class="stage" id="stage" role="tabpanel" aria-live="polite"></div>
-        </div>
-        <div id="moreBlock" hidden>
-          <h2 style="margin-top:80px" data-en="Books and new arrivals">كتب وإضافات جديدة</h2>
-          <div class="shelf" id="shelf"></div>
-        </div>
+        <div class="live" id="live"></div>
+        <div class="live-panel" id="livePanel" aria-live="polite"></div>
       </div>
     </section>
 
-    <section class="walk" id="walk" aria-labelledby="walkTitle">
-      <div class="walk-top"><h2 id="walkTitle" data-en="Behind every door, a finished system">خلف كل باب نظام كامل</h2></div>
-      <div class="walk-frame"><video src="assets/video/sarh-walk.mp4" poster="assets/video/sarh-walk.jpg" width="1280" height="720" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-      <button class="walk-ctl" id="walkCtl" type="button" hidden></button></div>
-      <nav class="walk-doors" id="walkDoors" aria-label="أبواب الأنظمة"></nav>
-    </section>
+    <section class="sec" id="moreBlock" hidden><div class="wrap"><h2 data-en="Books and new arrivals">كتب وإضافات جديدة</h2><div class="shelf" id="shelf"></div></div></section>
 
     <section class="sec pack" id="bundle" hidden>
       <div class="wrap">
@@ -71,13 +51,24 @@
 
     <section class="sec" id="how">
       <div class="wrap">
-        <h2 data-en="From choosing to using">من الاختيار إلى الاستخدام</h2>
+        <h2 data-en="From trying to owning">من التجربة إلى الملك</h2>
         <ol class="steps">
+          <li><h3 data-en="Try">جرّب</h3><p data-en="Here on this page, or for 48 hours in the app with your own data.">هنا في هذه الصفحة، أو 48 ساعة في التطبيق ببياناتك أنت.</p></li>
           <li><h3 data-en="Choose">اختر</h3><p id="howPick">أضف ما تحتاجه إلى سلتك، نظاماً واحداً أو أكثر.</p></li>
-          <li><h3 data-en="Sign in">ادخل</h3><p data-en="With your email and a code, or Google. No password.">ببريدك ورمز يصلك، أو بحساب Google. بلا كلمة مرور.</p></li>
-          <li><h3 data-en="Pay once">ادفع مرة</h3><p data-en="Through the official payment page only. Opening soon.">عبر صفحة الدفع الرسمية فقط، وتُفتح قريباً.</p></li>
-          <li><h3 data-en="Activate">فعّل</h3><p data-en="Your code appears in your account. Enter it and start.">كودك يظهر في حسابك. أدخله وابدأ.</p></li>
+          <li><h3 data-en="Pay once">ادفع مرة</h3><p><span data-en="Through Wayl’s payment page only. Opening soon.">عبر صفحة «ويل» للدفع فقط، وتُفتح قريباً.</span> <a class="link" href="pay.html" data-en="Who are they?">من هم؟</a></p></li>
+          <li><h3 data-en="Activate">فعّل</h3><p data-en="Enter your code here or inside the app. Your trial data stays.">اكتب رمزك هنا أو داخل التطبيق، وتبقى بيانات تجربتك كما هي.</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section class="sec want" id="want">
+      <div class="wrap">
+        <div><h2 data-en="Missing something? Ask for it">ينقصك شيء؟ اطلبه</h2>
+          <p class="lead" data-en="Describe the feature you want in any app. We reply with yes or no, and the cost if there is one. Nothing starts before you agree.">صف الميزة التي تريدها في أي تطبيق. نرد عليك بنعم أو لا، وبالتكلفة إن كانت لها تكلفة. ولا يبدأ شيء قبل موافقتك.</p>
+          <div class="row"><a class="btn" href="account.html#voice" data-en="Request a feature">اطلب ميزة</a><a class="btn line" href="reviews.html" data-en="What people say">آراء المستخدمين</a></div></div>
+        <div class="want-eg"><b data-en="An example in Kurras">مثال من كُرّاس</b>
+          <p data-en="“I want to photograph my answer and have it checked against the model solution.”">«أريد أن أصوّر حلّي فيطابقه مع الحل النموذجي».</p>
+          <ul><li data-en="Possible: an AI model reads the photo and compares it step by step.">ممكن: نموذج ذكاء اصطناعي يقرأ الصورة ويقارنها خطوة بخطوة.</li><li data-en="It costs money each month, because the AI provider charges per photo.">له تكلفة شهرية، لأن مزود الذكاء يحاسب على كل صورة.</li><li data-en="The student pays it, and sees the amount and limits before switching it on.">يتحملها الطالب الذي يريدها، ويرى المبلغ والحدود قبل تشغيلها.</li></ul></div>
       </div>
     </section>
 
@@ -85,7 +76,7 @@
       <div class="wrap">
         <h2 data-en="Before you buy">قبل أن تشتري</h2>
         <div class="pills" id="faqPills" role="group" aria-label="اختر موضوع الأسئلة"></div>
-        <div class="faq" id="faqList"></div>
+        <div class="qs" id="faqList"></div>
         <p style="margin-top:28px"><span data-en="Did not find your answer?">لم تجد جوابك؟</span> <button class="link" type="button" data-bot-open data-en="Ask the assistant">اسأل المساعد</button> <span data-en="or">أو</span> <a class="link" href="contact.html" data-en="write to us">اكتب لنا</a></p>
       </div>
     </section>
@@ -102,6 +93,7 @@
   <script src="account-support.js" defer></script>
   <script src="assistant-agent.js" defer></script>
   <script src="assistant.js" defer></script>
+  <script src="live.js" defer></script>
   <script src="store-home.js" defer></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-/* الصفحة الرئيسية: الرواق، والمستعرض، والباقة، والأسئلة. */
+/* الصفحة الرئيسية: الشعارات والتجربة الحية، والباقة، والأسئلة. */
 (() => {
   "use strict";
-  const { el, t, money, src, base, nameOf, taglineOf, vars, priceNode } = window.SarhUI;
+  const { el, t, icon, logo, money, src, base, nameOf, taglineOf, vars } = window.SarhUI;
   const C = window.SarhCatalog, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
 
@@ -29,46 +29,19 @@
   new ResizeObserver(sizeSky).observe(sky);
   new IntersectionObserver(([entry]) => { cancelAnimationFrame(raf); if (entry.isIntersecting && !calm) raf = requestAnimationFrame(drawSky); }).observe(sky);
 
-  /* الرواق */
+  /* الشعارات، والتجربة الحية */
+  const live = window.SarhLive.mount($("live"), { onApp: (item) => { paint(item); document.querySelectorAll("#dock button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.slug === item.slug))); } }), paint = window.SarhLive.panel($("livePanel"), live);
   let drawn = "";
-  function arcade() {
-    if (drawn === C.items.map((item) => item.slug + C.waiting(item)).join()) return;
-    const doors = C.items.filter((item) => item.kind === "app").slice(0, 6).map((item) => C.waiting(item)
-      ? el("div", { class: "door shut", style: vars(item) }, el("span", { class: "arch" }, el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" }), el("b", { text: nameOf(item) }), el("small", { text: t("قريباً", "Coming soon") }))
-      : el("a", { class: "door", href: base + C.pageOf(item), style: vars(item) },
-        el("span", { class: "arch" }, el("img", { src: src(C.coverOf(item)), alt: "", width: 660, height: 1430 }), el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" }),
-        el("b", { text: nameOf(item) }), el("small", { text: taglineOf(item) })));
-    $("arcade").replaceChildren(...doors);
-    doors.filter((door) => !door.classList.contains("shut")).forEach((door, i) => { if (drawn) door.classList.add("open"); else setTimeout(() => door.classList.add("open"), calm ? 0 : 350 + i * 190); });
-    drawn = C.items.map((item) => item.slug + C.waiting(item)).join();
+  function dock() {
+    const apps = C.items.filter((item) => item.kind === "app"), key = apps.map((i) => i.slug + !!i.live + i.final + i.buyable).join(); if (key === drawn) return;
+    apps.sort((a, b) => !!b.live - !!a.live);
+    $("dock").replaceChildren(...apps.map((item) => item.live
+      ? el("button", { type: "button", "data-slug": item.slug, "aria-pressed": "false", onclick: () => { live.open(item, true); if (innerWidth < 900) $("live").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }); } }, logo(item, 72), el("b", { text: nameOf(item) }))
+      : C.waiting(item) ? el("span", { class: "soon" }, logo(item, 72), el("b", { text: nameOf(item) }), el("small", { text: t("قريباً", "Soon") })) : el("a", { href: base + C.pageOf(item) }, logo(item, 72), el("b", { text: nameOf(item) }))));
+    const first = live.app && C.get(live.app.slug) || apps.find((i) => i.live); if (!drawn && first) live.open(first); else if (first) { paint(first); document.querySelector(`#dock [data-slug="${first.slug}"]`)?.setAttribute("aria-pressed", "true"); }
+    drawn = key;
   }
 
-  /* المستعرض */
-  /* الطلب الواحد قد يقود إلى النظام نفسه من جهتين: الطالب والمعلم في كُرّاس */
-  const WANTS = [["khizana", 0, "أين يذهب راتبي؟", "Where does my salary go?"], ["myschool", 0, "أستعد للامتحان الوزاري", "I am preparing for final exams"], ["mihwer", 0, "مهامي وعاداتي مبعثرة", "My tasks and habits are scattered"], ["myschool", 5, "درجات طلابي على الورق", "My students' grades are on paper"], ["dhura", 0, "أريد أن أتعلم ديني بترتيب", "I want to study Islam step by step"], ["rukhba", 0, "وتر ركبتي يؤلمني", "My patellar tendon hurts"]];
-  let current = 0, asks = [], shotTimer = 0;
-  function show(index, focus) {
-    current = index; clearInterval(shotTimer); const { item, from } = asks[index];
-    $("asks").querySelectorAll(".ask").forEach((node) => { const on = Number(node.dataset.i) === index; node.setAttribute("aria-selected", String(on)); node.tabIndex = on ? 0 : -1; if (on && focus) { node.focus(); node.scrollIntoView({ block: "nearest", inline: "center", behavior: calm ? "auto" : "smooth" }); } });
-    const stage = $("stage"); for (const [k, v] of Object.entries(vars(item))) stage.style.setProperty(k, v);
-    const images = item.shots.slice(from, from + 5).map((s, i) => el("img", { src: src(s.src), alt: `${nameOf(item)}: ${s.title}`, class: i ? "" : "on", loading: i ? "lazy" : "eager" }));
-    stage.replaceChildren(el("div", {}, el("h3", { text: nameOf(item) }), el("p", { text: t(item.description, item.enTagline) }),
-      el("ul", { class: "ticks" }, item.features.slice(0, 3).map((f) => el("li", { text: f.title }))), priceNode(item), item.notice && el("p", { class: "note", text: item.notice }),
-      el("div", { class: "row" }, window.SarhCart.button(item, "btn light"), el("a", { class: "btn onnight", href: base + C.pageOf(item), text: t("التفاصيل", "Details") }))),
-      el("div", { class: "phone" }, images));
-    if (!calm && images.length > 1) { let i = 0; shotTimer = setInterval(() => { if (document.hidden) return; images[i].classList.remove("on"); i = (i + 1) % images.length; images[i].classList.add("on"); }, 3200); }
-  }
-  function finder() {
-    asks = WANTS.map(([slug, from, ar, en]) => ({ item: C.get(slug), from, label: t(ar, en) })).filter((ask) => ask.item && !C.waiting(ask.item));
-    C.items.filter((item) => item.kind === "app" && !item.builtin && !C.waiting(item)).slice(0, 4).forEach((item) => asks.push({ item, from: 0, label: taglineOf(item) || nameOf(item) }));
-    if (!asks.length) return;
-    $("asks").replaceChildren(...asks.map((ask, i) => el("button", { class: "ask", type: "button", role: "tab", "data-i": String(i), "aria-controls": "stage", text: ask.label, onclick: () => show(i) })));
-    show(Math.min(current, asks.length - 1));
-    $("asks").onkeydown = (event) => {
-      const step = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: document.dir === "rtl" ? 1 : -1, ArrowRight: document.dir === "rtl" ? -1 : 1 }[event.key]; if (!step) return;
-      event.preventDefault(); show((current + step + asks.length) % asks.length, true);
-    };
-  }
   function shelf() {
     const extra = C.listed().filter((item) => item.kind === "book" || !item.builtin);
     $("moreBlock").hidden = !extra.length;
@@ -87,37 +60,36 @@
   }
   $("takeBundle").addEventListener("click", () => window.SarhCart.addBundle());
 
-  const GENERAL = [
-    ["هل أدفع كل شهر؟", "لا. تدفع مرة واحدة لكل نظام، بلا اشتراك.", "Do I pay every month?", "No. One payment per app, no subscription."],
-    ["متى يُفتح الشراء؟", "الشراء مغلق حالياً إلى أن يكتمل اعتماد بوابة الدفع. تستطيع تجهيز سلتك الآن وتبقى محفوظة على جهازك.", "When does checkout open?", "It is closed until the payment gateway is approved. You can prepare your cart now; it stays on your device."],
-    ["كيف أفعّل النظام بعد الشراء؟", "يظهر كود يبدأ بـ SARH في حسابك. أدخله في خانة التفعيل فيرتبط الترخيص بك.", "How do I activate after buying?", "A code starting with SARH appears in your account. Enter it to attach the licence to you."],
-    ["على كم جهاز يعمل الترخيص؟", "جهاز نشط واحد لكل نظام، ويمكن نقله إلى جهاز آخر بعد التحقق منك.", "How many devices?", "One active device per app, transferable after we verify you."],
-    ["هل أشتري نظاماً واحداً فقط؟", "نعم، كل نظام يُشترى وحده.", "Can I buy one app?", "Yes, each app is sold on its own.", "والباقة أوفر لمن يحتاج أكثر من نظامين.", "The bundle is cheaper once you need more than two."],
-    ["هل أستعيد المبلغ؟", "تقدّم الطلب من حسابك ويُراجع يدوياً. الشروط النهائية تُنشر قبل فتح الشراء.", "Can I get a refund?", "Request it from your account; it is reviewed manually. Final terms are published before checkout opens."],
+  const TOPICS = [
+    ["الشراء والدفع", "Buying", [
+      ["هل أدفع كل شهر؟", "لا. تدفع مرة واحدة لكل نظام، بلا اشتراك. الاستثناء الوحيد ميزة تطلبها أنت وتحتاج خدمة مدفوعة من غيرنا، ونخبرك بتكلفتها قبل تشغيلها.", "Do I pay every month?", "No. One payment per app. The only exception is an optional feature you request that needs a paid outside service; you see its cost before it starts."],
+      ["متى يُفتح الشراء؟", "الشراء مغلق إلى أن تعتمد «ويل» حسابنا. جهّز سلتك الآن وتبقى محفوظة على جهازك.", "When does checkout open?", "Once Wayl approves our account. You can prepare your cart now; it stays on your device."],
+      ["من يستلم بطاقتي؟", "لا نحن. تكتب بطاقتك في صفحة «ويل»، ولا يصلنا منها رقم. يصلنا خبر الدفع ورقم الطلب فقط.", "Who sees my card?", "Not us. You type it on Wayl’s page. We only receive the payment result and order number."],
+      ["هل أستعيد المبلغ؟", "تقدّم الطلب من حسابك ويُراجع يدوياً. الشروط النهائية تُنشر قبل فتح الشراء.", "Can I get a refund?", "Request it from your account; it is reviewed manually. Final terms are published before checkout opens."],
+      ["هل أشتري نظاماً واحداً فقط؟", "نعم، كل نظام يُشترى وحده.", "Can I buy one app?", "Yes, each app is sold on its own."],
+    ]],
+    ["التجربة والتفعيل", "Trial", [
+      ["كم مدة التجربة؟", "48 ساعة من أول دخول إلى التطبيق، بكل مميزاته.", "How long is the trial?", "48 hours from your first sign-in, with everything open."],
+      ["ماذا يحدث لبياناتي بعد انتهائها؟", "تبقى في حسابك. يطلب التطبيق رمز التفعيل، وحين تكتبه يفتح على ما تركته.", "What happens to my data after it ends?", "It stays in your account. The app asks for a code, then opens where you left off."],
+      ["أين أكتب الرمز؟", "داخل التطبيق نفسه، أو في حسابك هنا. الاثنان يفتحان الشيء نفسه إذا كان البريد واحداً.", "Where do I enter the code?", "Inside the app or in your account here. Both work when the email is the same."],
+      ["على كم جهاز يعمل؟", "جهاز نشط واحد لكل نظام، ويُنقل إلى جهاز آخر بعد التحقق منك.", "How many devices?", "One active device per app, transferable after we verify you."],
+    ]],
+    ["حسابك وبياناتك", "Your data", [
+      ["كيف أدخل؟", "ببريدك ورمز يصلك عليه، أو بحساب Google. لا كلمة مرور تحفظها.", "How do I sign in?", "With your email and a code, or Google. No password."],
+      ["هل ترون ما أكتبه في التطبيق؟", "لوحتنا تعرض عدد المستخدمين والدقائق ونوع الجهاز، لا مالك ولا درجاتك ولا مهامك.", "Do you see what I write?", "Our dashboard shows counts, minutes and device type, never your money, grades or tasks."],
+      ["كيف أحذف حسابي؟", "من «الإعدادات» في حسابك تطلب الحذف. تراجعه الإدارة ثم تنفذه، ولا يعود بعدها.", "How do I delete my account?", "Ask from Settings in your account. We review it, then delete it for good."],
+    ]],
   ];
-  function faq(slug = "") {
-    const list = slug ? C.get(slug).faq : GENERAL.map(([q, a, eq, ea, more, emore]) => ({ q: t(q, eq), a: t(a, ea) + (more && C.bundleOpen() ? ` ${t(more, emore)}` : "") }));
-    $("faqPills").replaceChildren(...[["", t("الشراء والتفعيل", "Buying")], ...C.listed().filter((item) => item.faq?.length).map((item) => [item.slug, nameOf(item)])].map(([key, label]) => el("button", { class: "pill", type: "button", "aria-pressed": String(key === slug), text: label, onclick: () => faq(key) })));
-    $("faqList").replaceChildren(...list.map((item, i) => el("details", { open: i === 0 }, el("summary", { text: item.q }), el("p", { text: item.a }))));
+  const card = el("dialog", { class: "qa", "aria-labelledby": "qaT", onclick: (e) => { if (e.target === card) card.close(); } }); document.body.append(card);
+  const answer = (q, a) => { card.replaceChildren(el("button", { class: "ib", type: "button", "aria-label": t("إغلاق", "Close"), onclick: () => card.close() }, icon("close")), el("h3", { id: "qaT", text: q }), el("p", { text: a }), el("button", { class: "link", type: "button", "data-bot-open": "", text: t("عندي سؤال آخر", "I have another question"), onclick: () => card.close() })); card.showModal(); };
+  function faq(key = 0) {
+    const apps = C.listed().filter((item) => item.faq?.length), groups = [...TOPICS.map(([ar, en, list]) => [t(ar, en), list.map(([q, a, eq, ea]) => [t(q, eq), t(a, ea)])]), ...apps.map((item) => [nameOf(item), item.faq.map((f) => [f.q, f.a])])];
+    $("faqPills").replaceChildren(...groups.map(([label], i) => el("button", { class: "pill", type: "button", "aria-pressed": String(i === key), text: label, onclick: () => faq(i) })));
+    $("faqList").replaceChildren(...groups[key][1].map(([q, a]) => el("button", { type: "button", "aria-haspopup": "dialog", text: q, onclick: () => answer(q, a) })));
   }
 
-  /* الرواق المصوّر: يُحمّل ويعمل مرة واحدة حين يصل إليه الزائر، واسم كل باب يضيء لحظة فتحه. */
-  function walk() {
-    const box = $("walk"); if (!box) return;
-    const video = box.querySelector("video"), ctl = $("walkCtl"), STEP = 44 / 24, saver = navigator.connection?.saveData === true;
-    const doors = ["khizana", "dhura", "mihwer", "myschool", "rukhba"].map((slug) => C.get(slug)).filter(Boolean).map((item) => C.waiting(item) ? el("span", { style: vars(item) }, el("b", { text: nameOf(item) }), el("small", { text: t("قريباً", "Coming soon") })) : el("a", { href: base + C.pageOf(item), style: vars(item) }, el("b", { text: nameOf(item) }), el("small", { text: taglineOf(item) })));
-    $("walkDoors").replaceChildren(...doors);
-    const label = () => { const [ar, en] = video.ended ? ["أعد المشهد", "Replay"] : video.paused ? ["تشغيل", "Play"] : ["إيقاف", "Pause"]; ctl.textContent = t(ar, en); };
-    const light = () => { const at = video.ended || video.currentTime >= STEP * 5.2 ? -1 : Math.floor(video.currentTime / STEP); doors.forEach((d, i) => d.classList.toggle("on", i === at)); };
-    const play = () => video.play().catch(() => {}); let asked = false;
-    ["play", "pause", "ended"].forEach((name) => video.addEventListener(name, () => { label(); light(); })); video.addEventListener("timeupdate", light);
-    ctl.addEventListener("click", () => { asked = true; if (video.paused) play(); else video.pause(); }); ctl.hidden = false; label();
-    if (calm || saver) return;
-    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { if (!asked && !video.ended) play(); } else if (!video.paused) video.pause(); }, { threshold: 0.45 }).observe(box);
-  }
-
-  const all = () => { arcade(); finder(); shelf(); bundle(); faq(); };
-  walk(); all();
+  const all = () => { dock(); shelf(); bundle(); faq(); };
+  all();
   document.addEventListener("sarh:catalog", () => { all(); });
 
   /* إعلان يكتبه المالك من لوحة الإدارة */

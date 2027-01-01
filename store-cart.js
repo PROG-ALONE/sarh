@@ -46,7 +46,7 @@
         el("a", { class: "btn", href: `${base}index.html#systems`, text: t("تصفّح الأنظمة", "Browse apps"), onclick: close })));
       return;
     }
-    const lines = q.items.map((item) => el("div", { class: "cartline" }, el("span", { class: "th", style: vars(item) }, el("img", { src: src(C.coverOf(item)), alt: "" })),
+    const lines = q.items.map((item) => el("div", { class: "cartline" }, el("span", { class: "th", style: vars(item) }, el("img", { src: src(C.iconOf(item)), alt: "" })),
       el("div", {}, el("b", { text: nameOf(item) }), el("small", { text: item.kind === "book" ? t("كتاب رقمي", "Digital book") : t("ترخيص دائم لحسابك", "Lifetime licence") }), el("button", { type: "button", text: t("إزالة", "Remove"), "aria-label": `${t("إزالة", "Remove")} ${nameOf(item)}`, onclick: () => remove(item.slug) })),
       el("div", { class: "num" }, item.final < item.price && el("s", { text: money(item.price) }), el("div", { text: money(item.final) }))));
     const hint = q.upgrade == null ? null : el("div", { class: "hint" },

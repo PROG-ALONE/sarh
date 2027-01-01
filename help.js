@@ -8,7 +8,7 @@
     const apps = C.listed().filter((i) => i.faq?.length || window.SarhKnowledge?.[i.slug]); app = apps.some((i) => i.slug === app) ? app : apps[0]?.slug; const item = C.get(app); if (!item) return;
     const sections = Object.entries(window.SarhKnowledge?.[app] || {}), list = el("div", { class: "guide" });
     list.append(...sections.map(([name, rows]) => el("details", { class: "part" }, el("summary", {}, el("b", { text: name }), el("small", { class: "num", text: String(rows.length) })), el("div", { class: "faq" }, rows.map((r) => entry(r))))), ...(item.faq?.length ? [el("details", { class: "part", open: !sections.length }, el("summary", {}, el("b", { text: t("أسئلة عامة", "General questions") }), el("small", { class: "num", text: String(item.faq.length) })), el("div", { class: "faq" }, item.faq.map((f) => entry([f.q, f.a]))))] : []));
-    box.replaceChildren(el("div", { class: "app-tabs", role: "group", "aria-label": t("اختر النظام", "Choose an app") }, apps.map((i) => el("button", { type: "button", "aria-pressed": String(i.slug === app), style: vars(i), onclick: () => { app = i.slug; draw(); } }, el("i", {}, el("img", { src: src(C.coverOf(i)), alt: "" })), el("b", { text: nameOf(i) })))), list);
+    box.replaceChildren(el("div", { class: "app-tabs", role: "group", "aria-label": t("اختر النظام", "Choose an app") }, apps.map((i) => el("button", { type: "button", "aria-pressed": String(i.slug === app), style: vars(i), onclick: () => { app = i.slug; draw(); } }, el("i", {}, el("img", { src: src(C.iconOf(i)), alt: "" })), el("b", { text: nameOf(i) })))), list);
   }
   const norm = (s) => window.SarhWords.norm(s);
   function filter() {

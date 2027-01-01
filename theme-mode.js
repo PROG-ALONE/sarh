@@ -45,7 +45,7 @@
       location.reload();
     }
   };
-  /* عائد من Google أو صاحب جلسة محفوظة: نعرض «نفتح بابك» فوراً بدل نموذج الدخول */
+  /* عائد من Google أو صاحب جلسة محفوظة: نعرض «نفتح حسابك» فوراً بدل نموذج الدخول */
   if (/account(\.html)?$/.test(location.pathname)) {
     const parts = location.hash.split("#").filter(Boolean), last = parts[parts.length - 1] || "", back = /(^|&)(access_token|error)=/.test(last);
     if (back && parts.length > 1) history.replaceState(null, "", location.pathname + location.search + "#" + last); // رابط بعلامتي # يُضيع الجلسة

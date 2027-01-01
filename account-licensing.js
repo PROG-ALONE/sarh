@@ -35,16 +35,14 @@
     const { el } = ui, on = ["lifetime", "trial_active"].includes(product.status), url = item?.url || window.SarhCatalog.safeUrl(product.app_url);
     const book = product.file_path && el("button", { class: "btn sm", type: "button", text: t("تنزيل الكتاب", "Download the book"), onclick: (event) => operate(event.currentTarget, async () => { window.SarhTrack?.(product.product_slug, "download"); location.assign(await window.SarhStore.bookLink(product.file_path)); }) });
     const soon = !on && item && window.SarhCatalog.waiting(item), enter = on && !product.file_path && url, page = item && !soon && window.SarhCatalog.pageOf(item);
-    const arch = [el("span", { class: "arch" }, item && !soon && el("img", { src: ui.src(window.SarhCatalog.coverOf(item)), alt: "" }), el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })];
     const entered = () => window.dispatchEvent(new CustomEvent("sarh:app-entered", { detail: product.product_slug }));
     const target = enter ? { href: url, target: "_blank", rel: "noopener noreferrer", onclick: entered } : page && { href: page };
-    const node = el("article", { class: `own${on ? " on" : soon ? " soon" : ""}`, style: item ? ui.vars(item) : {} }, el(target ? "a" : "span", { class: "door", ...target, "aria-label": enter ? t(`افتح ${name}`, `Open ${name}`) : name }, arch),
-      el("b", { text: name }), el("small", { text: line }), book || (enter ? el("a", { class: "btn light sm", ...target, text: t("ادخل", "Enter") }) : page && el("a", { class: "link", href: page, text: on ? t("صفحته", "Its page") : t("تعرّف عليه", "Learn more") })));
-    setTimeout(() => node.querySelector(".door").classList.add(on ? "open" : soon ? "shut" : "ajar"), 350); // المفتوح لك، والموارب تراه من الشق
+    const node = el("article", { class: `own${on ? " on" : soon ? " soon" : ""}`, style: item ? ui.vars(item) : {} }, el(target ? "a" : "span", { class: "own-logo", ...target, "aria-label": enter ? t(`افتح ${name}`, `Open ${name}`) : name }, item && ui.logo(item, 96)),
+      el("b", { text: name }), el("small", { text: line }), book || (enter ? el("a", { class: "btn light sm", ...target, text: t("ادخل", "Enter") }) : page && el("a", { class: "link", href: page, text: on ? t("صفحته", "Its page") : t("جرّبه", "Try it") })));
     return node;
   }
 
-  /* أبواب بلا حالة تملأ المكان إلى أن تصل المكتبة */
+  /* بطاقات بلا حالة تملأ المكان إلى أن تصل المكتبة */
   function preview() { if (!byId("centralLicenses").children.length) byId("centralLicenses").replaceChildren(...window.SarhCatalog.listed().filter((i) => i.builtin).map((i) => { const node = card({ product_slug: i.slug, status: "loading" }); node.setAttribute("aria-busy", "true"); return node; })); }
 
   async function load(expectedUserId, given = null) {
@@ -56,7 +54,8 @@
     if (version !== generation || userId !== expectedUserId) return;
     const receivedAt = window.performance.now();
     const rank = { lifetime: 0, trial_active: 1 };
-    const products = [...account.products].sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2));
+    const soon = (p) => { const item = window.SarhCatalog?.get(p.product_slug); return item && window.SarhCatalog.waiting(item) ? 1 : 0; };
+    const products = [...account.products].sort((a, b) => (rank[a.status] ?? 2 + soon(a)) - (rank[b.status] ?? 2 + soon(b)));
     byId("centralLicenses").replaceChildren(...products.map(card));
     owned = new Set(products.filter((p) => p.status === "lifetime").map((p) => p.product_slug));
     const events = byId("centralLicenseEvents"); events.replaceChildren();
@@ -86,12 +85,14 @@
       status(t("جارٍ التفعيل…", "Activating…"));
       const result = await request("redeem", { code });
       if (version !== generation) return;
-      if (!result.valid && await window.SarhStore.codeRetired?.(code).catch(() => false)) throw new Error(t("هذا الكود أُلغي وصدر بدله كود جديد. تجده في مشترياتك وفي بريدك.", "This code was replaced. The new one is in your purchases and email."));
+      if (!result.valid && result.why !== "other" && await window.SarhStore.codeRetired?.(code).catch(() => false)) throw new Error(t("هذا الكود أُلغي وصدر بدله كود جديد. تجده في مشترياتك وفي بريدك.", "This code was replaced. The new one is in your purchases and email."));
       if (!result.valid) throw new Error(result.message || t("الكود غير صحيح.", "This code is not valid."));
-      const granted = result.granted || [result.product_slug], had = granted.length > 0 && granted.every((slug) => owned.has(slug));
+      const granted = result.granted || [result.product_slug], had = result.already === true;
       input.value = ""; await load(owner); window.dispatchEvent(new Event("sarh:licence-changed"));
-      const names = granted.map((slug) => window.SarhCatalog?.get(slug)?.name || slug).filter(Boolean).join(" و");
-      if (version === generation) status(had ? t(`${names}: مفعّل في حسابك من قبل، ولا تحتاج كوداً آخر.`, `${names} is already active in your account.`) : t(`تم التفعيل: ${names}. تجده في مكتبتك.`, `Activated: ${names}. It is in your library.`));
+      if (version !== generation) return;
+      const items = granted.map((slug) => window.SarhCatalog?.get(slug)).filter(Boolean), names = items.map((i) => i.name).join(" و");
+      status(had ? t(`${names}: مفعّل في حسابك من قبل، فلم نستعمل الكود. أعطه لغيرك إن شئت.`, `${names} is already active, so this code was not used.`) : t(`فُتح لك ${names}. ادخله بالبريد نفسه فتجده مفعّلاً، وبياناتك كما تركتها.`, `${names} is open. Sign in with the same email and your data is there.`));
+      const first = items.find((i) => i.url); if (first) byId("centralLicenseStatus").append(" ", window.SarhUI.el("a", { class: "btn sm", href: first.url, target: "_blank", rel: "noopener noreferrer", text: t(`افتح ${first.name}`, `Open ${window.SarhUI.nameOf(first)}`) }));
     });
   });
 

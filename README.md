@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://sarh-site.vercel.app"><img src="docs/readme/hero.webp" alt="منصة صَرح: لكل شأن باب، وخلف كل باب نظام" width="100%"></a>
+<a href="https://sarh-site.vercel.app"><img src="docs/readme/hero.webp" alt="صَرح: استخدمه قبل أن تشتريه" width="100%"></a>
 
 # Sarh
 
@@ -10,7 +10,7 @@
 
 <div dir="rtl">
 
-الصَّرح في العربية هو القصر، وكل بناء عالٍ. وهذه منصة أنظمة عربية: لكل شأن في يومك باب، تدفع مرة واحدة ويبقى لك.
+الصَّرح في العربية هو القصر، وكل بناء عالٍ. وهذه منصة أنظمة عربية لمالك ودراستك ويومك. تجرّب التطبيق نفسه داخل الموقع، ثم تدفع مرة واحدة ويبقى لك.
 
 ## الأنظمة
 
@@ -41,7 +41,7 @@
 
 <table>
 <tr>
-<td width="50%"><img src="docs/readme/contact.webp" alt="صفحة التواصل بخمسة أبواب"></td>
+<td width="50%"><img src="docs/readme/contact.webp" alt="صفحة التواصل بخمسة مواضيع"></td>
 <td width="50%"><img src="docs/readme/help.webp" alt="مركز المساعدة والبحث في أدلة الأنظمة"></td>
 </tr>
 </table>
@@ -62,7 +62,7 @@ flowchart RL
   E --> F["كود تفعيل"]
   E2 --> F
   F --> G["بطاقة على بريده"]
-  F --> H["يفتح الباب في مكتبته"]
+  F --> H["يُفتح في حسابه وفي التطبيق"]
 ```
 
 <div dir="rtl">

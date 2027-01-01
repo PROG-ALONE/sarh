@@ -37,7 +37,7 @@ const page = (item, b) => {
     </div></section>
   ` : ""}</main>
   <footer data-footer></footer>
-${["assets/vendor/supabase.js", "supabase-config.js", "store-backend.js", "catalog.js", "sarh-track.js", "site.js", "store-cart.js", "account-support.js", "assistant-agent.js", "assistant.js", "product-page.js"].map((s) => `  <script src="${b}${s}" defer></script>`).join("\n")}
+${["assets/vendor/supabase.js", "supabase-config.js", "store-backend.js", "catalog.js", "sarh-track.js", "site.js", "store-cart.js", "account-support.js", "assistant-agent.js", "assistant.js", "live.js", "product-page.js"].map((s) => `  <script src="${b}${s}" defer></script>`).join("\n")}
 </body>
 </html>
 `; };

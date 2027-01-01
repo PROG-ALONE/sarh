@@ -76,7 +76,7 @@
       video: { src: "assets/video/mihwer-phone.mp4", poster: "assets/video/mihwer-phone.jpg", chapters: [[0.0, "ملخص اليوم", "نسبة إنجازك ومهام يومك"], [3.6, "المهام", "ما بقي وما أُنجز، والأولويات أولاً"], [7.2, "العادات", "تسجّل العادة بلمسة"], [10.8, "التركيز", "مؤقت مرتبط بمهمة أو عادة"], [14.4, "تقدّمي", "وقتك وإنجازك حسب الفترة"]] },
       tagline: "يومك كله في شاشة هادئة",
       description: "مهامك وعاداتك وجلسات تركيزك ويومياتك في مكان واحد، من اليوم إلى السنة.",
-      price: 17500, bundle: true, status: "published", accent: "#2b2350", glow: "#a78bfa", url: "https://naysab.vercel.app/",
+      price: 17500, bundle: true, status: "published", accent: "#0c4555", glow: "#f5b04d", url: "https://naysab.vercel.app/",
       shots: shot("mihwer", [
         ["today", "اليوم", "ملخص يومك ونسبة إنجازك."],
         ["tasks", "المهام", "ما بقي وما أُنجز، والأولويات أولاً."],
@@ -105,7 +105,7 @@
       video: { src: "assets/video/kurras-phone.mp4", poster: "assets/video/kurras-phone.jpg", chapters: [[0.0, "طريق المادة", "كل محطة تخضرّ حين تتقنها"], [11.3, "السبورة", "شرح خطوة بخطوة، تعيده كما تشاء"], [28.3, "رفّ الصفوف", "كل صف غلاف، تفتحه على طلابه"], [36.5, "الدرجات", "تُحفظ مباشرة، والمجموع يُحسب وحده"]] },
       tagline: "المعلم والطالب وولي الأمر في دفتر واحد",
       description: "للطالب منهجه مشروحاً على السبورة وأسئلته وخطة امتحانه. وللمعلم درجات صفوفه وحضورها وتقاريرها. ولولي الأمر صورة واضحة عن ابنه.",
-      price: 65000, bundle: true, status: "published", accent: "#1a2550", glow: "#d3a94e", url: "",
+      price: 65000, bundle: true, status: "published", accent: "#1a2550", glow: "#d3a94e", url: "https://kurras-rose.vercel.app/",
       shots: shot("kurras", [
         ["path", "طريق المادة", "فصول ومحطات، وكل محطة تخضرّ حين تتقنها."],
         ["board", "السبورة", "شرح خطوة بخطوة، تعيده وتبطئه كما تشاء."],
@@ -167,8 +167,17 @@
       keys: "ركبه وتر رضفي اصابه تاهيل تمارين الم رياضه rukba knee tendon",
     },
   ];
-  items.splice(2, 2, items[3], items[2]); // ترتيب الأبواب نفسه في القاعدة، فلا تتبدل أماكنها بعد التحميل
+  items.splice(2, 2, items[3], items[2]); // الترتيب نفسه في القاعدة، فلا تتبدل الأماكن بعد التحميل
   items.forEach((item, index) => { item.order = (index + 1) * 10; item.builtin = true; item.final = item.price; item.buyable = item.status === "published" && item.price > 0; });
+
+  /* ما يُجرَّب داخل الموقع: التطبيق نفسه ببيانات تجريبية، واسم مساعده، وأسئلة يجيب عنها بأرقام */
+  const LIVE = {
+    khizana: { bot: "رفيق", ask: ["أين ذهب راتبي هذا الشهر؟", "كم أستطيع أن أدخر؟", "ما أكبر مصروف عندي؟"], best: [0, 1, 3] },
+    mihwer: { bot: "رفيق نَيْسَب", ask: ["كيف كان أسبوعي؟", "ماذا بقي اليوم؟", "ما أفضل عادة عندي؟"], best: [0, 1, 2] },
+    myschool: { bot: "مرشد كُرّاس", ask: ["ما أضعف مادة عندي؟", "ماذا أدرس اليوم؟", "اشرح لي قانون نيوتن الثاني"], best: [0, 1, 3] },
+    rukhba: { bot: "مساعد رُكبة", ask: ["لماذا يؤلمني الوتر صباحاً؟", "كيف أعرف أني أتحسن؟", "متى أنتقل إلى المستوى التالي؟"], best: [0, 1, 2] },
+  };
+  for (const item of items) { if (LIVE[item.slug] && item.url) item.live = LIVE[item.slug]; if (item.slug !== "dhura") item.icon = `assets/brand/apps/${item.page || item.slug}.webp`; }
 
   const shipped = [...items]; // نظام أُخفي ثم أُعيد نشره يرجع بمحتواه
   const bundle = { slug: "bundle", name: "الباقة الكاملة", en: "Full bundle", price: 115000, final: 115000 };
@@ -219,6 +228,8 @@
   const pageOf = (item) => item.builtin ? `products/${item.page || item.slug}.html` : `product.html?p=${encodeURIComponent(item.slug)}`;
   const coverOf = (item) => item.cover || item.shots?.[0]?.src || "assets/brand/arch.webp";
 
+  const iconOf = (item) => item.icon || coverOf(item);
+
   /* حساب السلة: أنظمة الباقة معاً تُحسب بسعرها إن كانت أوفر، وأي منتج آخر يضاف بسعره. */
   function quote(slugs) {
     const chosen = [...new Set(slugs)].map(get).filter((item) => item?.buyable);
@@ -239,5 +250,5 @@
     };
   }
 
-  window.SarhCatalog = { items, bundle, categories, merge, get, pageOf, coverOf, quote, safeUrl, waiting, listed, bundleOpen };
+  window.SarhCatalog = { items, bundle, categories, merge, get, pageOf, coverOf, iconOf, quote, safeUrl, waiting, listed, bundleOpen };
 })();

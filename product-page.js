@@ -1,7 +1,7 @@
 /* صفحة المنتج: قالب واحد لكل تطبيق وكتاب، من الكتالوج. */
 (() => {
   "use strict";
-  const { el, icon, t, lang, src, base, nameOf, taglineOf, vars, priceNode, toast } = window.SarhUI;
+  const { logo, el, icon, t, lang, src, base, nameOf, taglineOf, vars, priceNode, toast } = window.SarhUI;
   const C = window.SarhCatalog, main = document.querySelector("main");
   const slug = document.body.dataset.product || new URLSearchParams(location.search).get("p") || "";
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,13 +39,15 @@
     return el("div", { class: "reel" }, el("div", { class: "phone" }, video, play), el("ol", {}, marks));
   }
 
-  /* نظام لم يُنشر بعد: بابه مغلق، واسمه، وكلمة واحدة. */
+  /* نظام لم يُنشر بعد: شعاره واسمه، وكلمة واحدة. */
   function waitingPage(item) {
     document.title = `${nameOf(item)} | Sarh`; for (const [k, v] of Object.entries(vars(item))) main.style.setProperty(k, v);
-    main.replaceChildren(el("section", { class: "ph waiting" }, el("div", { class: "wrap" }, el("div", { class: "door shut" }, el("span", { class: "arch" }, el("span", { class: "leaf r" }), el("span", { class: "leaf l" })), el("span", { class: "sill" })),
+    main.replaceChildren(el("section", { class: "ph waiting" }, el("div", { class: "wrap" }, logo(item, 120),
       el("h1", { text: nameOf(item) }), el("p", { class: "tag", text: t("قريباً", "Coming soon") }), el("a", { class: "btn light", href: `${base}index.html#systems`, text: t("شاهد الأنظمة المتاحة", "See what is ready") }))));
   }
 
+  /* التطبيق نفسه يعمل هنا. يبقى مكانه حين تصل الأسعار فلا يبدأ من جديد. */
+  let box = null; function liveBox(item) { if (!box) { box = el("div", { class: "live" }); const live = window.SarhLive.mount(box); queueMicrotask(() => live.open(item)); } return box; }
   function render() {
     clearInterval(timer);
     const item = C.get(slug);
@@ -61,10 +63,10 @@
     const others = C.listed().filter((x) => x.slug !== slug).slice(0, 4);
     main.replaceChildren(
       el("section", { class: "ph" }, el("div", { class: "wrap" },
-        el("div", { class: "copy" }, el("h1", { text: nameOf(item) }), el("p", { class: "tag", text: taglineOf(item) }), el("p", { class: "lead", text: item.description }),
+        el("div", { class: "copy" }, el("h1", { class: "with-logo" }, item.kind === "app" && logo(item, 72), nameOf(item)), el("p", { class: "tag", text: taglineOf(item) }), el("p", { class: "lead", text: item.description }),
           book && (item.author || item.pages) && el("p", { class: "note", text: [item.author, item.pages && `${item.pages} ${t("صفحة", "pages")}`].filter(Boolean).join("، ") }),
           el("div", { style: { "margin-top": "22px" } }, priceNode(item)), el("div", { class: "row" }, buy(), open), item.notice && el("p", { class: "note", text: item.notice })),
-        el("div", { class: `portal${book ? " book" : ""}` }, phone(item, book || !item.shots.length ? cover : item.shots.slice(0, 1), false)))),
+        item.live ? liveBox(item) : el("div", { class: `portal${book ? " book" : ""}` }, phone(item, book || !item.shots.length ? cover : item.shots.slice(0, 1), false)))),
       ...(item.shots.length ? [section("", el("h2", { text: book ? t("من داخل الكتاب", "Inside the book") : t("شاشاته كما هي", "Its real screens") }), el("p", { class: "lead", text: book ? "" : t("لقطات حقيقية ببيانات تجريبية.", "Real captures with sample data.") }), tour(item))] : []),
       ...(item.features.length ? [section("sunk", el("h2", { text: book ? t("ما ستجده فيه", "What you will find") : t("ما يفعله لك", "What it does for you") }), el("div", { class: "feats" }, item.features.map((f) => el("article", {}, el("h3", { text: f.title }), el("p", { text: f.text })))))] : []),
       ...(item.video ? [section("", el("h2", { text: t("شاهده يعمل", "See it work") }), item.video.chapters ? reel(item) : film(item))] : []),
@@ -74,7 +76,7 @@
       section("sunk", el("h2", { text: t(`أسئلة عن ${item.name}`, `Questions about ${nameOf(item)}`) }), el("div", { class: "faq", style: { "margin-top": "18px" } }, item.faq.map((f, i) => el("details", { open: !i }, el("summary", { text: f.q }), el("p", { text: f.a })))),
         el("div", { class: "row", style: { "margin-top": "26px" } }, el("button", { class: "btn", type: "button", "data-bot-open": "", text: t("اسأل المساعد", "Ask the assistant") }), el("a", { class: "btn line", href: `${base}contact.html?p=${encodeURIComponent(slug)}`, text: t("راسل المالك", "Message the owner") }), el("a", { class: "btn line", href: `${base}help.html`, text: t("المساعدة", "Help") }))),
       reviews(item),
-      section("", el("h2", { text: t("أبواب أخرى", "Other apps") }), el("div", { class: "shelf" }, others.map((x) => el("a", { class: "item", href: base + C.pageOf(x), style: vars(x) }, el("span", { class: "pic" }, el("img", { src: src(C.coverOf(x)), alt: "", loading: "lazy" })), el("b", { text: nameOf(x) }), el("small", { text: taglineOf(x) }))))),
+      section("", el("h2", { text: t("أنظمة أخرى", "Other apps") }), el("div", { class: "shelf" }, others.map((x) => el("a", { class: "item", href: base + C.pageOf(x), style: vars(x) }, el("span", { class: "pic" }, el("img", { src: src(C.coverOf(x)), alt: "", loading: "lazy" })), el("b", { text: nameOf(x) }), el("small", { text: taglineOf(x) }))))),
       ...(item.buyable ? [el("div", { class: "buybar" }, el("b", { class: "num", text: window.SarhUI.money(item.final) }), window.SarhCart.button(item, "btn sm"))] : []));
   }
 

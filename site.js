@@ -35,6 +35,8 @@
   const src = (path) => /^https:/.test(path) ? path : base + path;
   const nameOf = (item) => t(item.name, item.en || item.name);
   const taglineOf = (item) => t(item.tagline || "", item.enTagline || item.tagline || "");
+  /* شعار التطبيق: صورته، أو أول حرف من اسمه على لونه */
+  const logo = (item, size = 64) => item.icon ? el("img", { class: "logo", src: src(item.icon), alt: "", width: size, height: size }) : item.cover && item.kind !== "app" ? el("img", { class: "logo", src: src(item.cover), alt: "", width: size, height: size }) : el("span", { class: "logo", "aria-hidden": "true", style: { "--accent": item.accent, "--glow": item.glow || "#f2d79b" }, text: nameOf(item).replace(/[\u064B-\u0652]/g, "")[0] });
   const vars = (item) => ({ "--accent": item.accent, "--glow": item.glow || "#f2d79b" });
   let toastTimer;
   function toast(message) {
@@ -59,7 +61,7 @@
       el("div", { class: "mean-word" }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "" }), el("b", { lang: "ar", dir: "rtl", text: "صَرْح" }), el("span", { lang: "en", dir: "ltr", text: "Sarh" })),
       el("p", {}, el("b", { text: t("البناء العالي", "A towering building") }), t("الصَّرح في العربية هو القصر، وكل بناء عالٍ.", "In Arabic, a sarh is a palace, or any tall building.")),
       el("p", {}, el("b", { text: t("والوضوح", "And clarity") }), t("ومن أصله «صرّح بما في نفسه»، أي أظهره ولم يُخفِ منه شيئاً.", "The same root gives “to say it plainly”, with nothing hidden.")),
-      el("p", { class: "mean-end", text: t("لذلك هو بناء واحد، ولكل شأن في يومك باب فيه.", "So it is one building, with a door for each part of your day.") }),
+      el("p", { class: "mean-end", text: t("لذلك نريده بناءً واحداً يجمع شؤونك، واضحاً في سعره وما يفعله.", "So we want one building for everything you manage, clear about its price and what it does.") }),
       el("small", { text: t("المعنى اللغوي من معجم «الصحاح» للجوهري", "Meaning from al-Jawhari’s dictionary, as-Sihah") }));
     const mark = el("button", { class: "why", type: "button", "aria-label": t("ما معنى اسم صَرح؟", "What does Sarh mean?"), "aria-expanded": "false", "aria-controls": id, text: t("؟", "?"), onclick: () => show(card.hidden) });
     const show = (open) => { card.hidden = !open; mark.setAttribute("aria-expanded", String(open)); };
@@ -77,7 +79,7 @@
     const nav = el("nav", { id: "siteNav", "aria-label": t("التنقل", "Navigation") },
       el("a", { href: `${base}index.html#systems`, text: t("الأنظمة", "Apps") }), packLink,
       el("a", { href: `${base}index.html#how`, text: t("كيف تشتري", "How it works") }), el("a", { href: `${base}index.html#faq`, text: t("الأسئلة", "Questions") }),
-      el("a", { href: `${base}contact.html`, text: t("تواصل", "Contact") }));
+      el("a", { href: `${base}reviews.html`, text: t("الآراء", "Reviews") }), el("a", { href: `${base}contact.html`, text: t("تواصل", "Contact") }));
     const burger = el("button", { class: "ib burger", type: "button", "aria-label": t("القائمة", "Menu"), "aria-expanded": "false", "aria-controls": "siteNav",
       onclick: () => burger.setAttribute("aria-expanded", String(nav.classList.toggle("open"))) }, icon("menu"));
     nav.addEventListener("click", () => { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); });
@@ -111,8 +113,8 @@
       el("div", { class: "foot-top" },
         el("a", { class: "brand", href: `${base}index.html` }, el("img", { src: `${base}assets/brand/arch.webp`, alt: "", width: 42, height: 40 }), el("span", { lang: "en", text: "Sarh" })),
         el("div", { class: "foot-talk" }, el("a", { href: `${base}contact.html` }, icon("chat"), el("span", { text: t("راسل الإدارة", "Message us") })), el("a", { href: ig, target: "_blank", rel: "noopener noreferrer" }, icon("camera"), el("span", { dir: "ltr", text: "@sarh.1448" })))),
-      el("nav", { class: "foot-apps", "aria-label": t("الأنظمة", "Apps") }, C.listed().slice(0, 10).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, el("i", {}, el("img", { src: src(C.coverOf(item)), alt: "", loading: "lazy" })), el("span", { text: nameOf(item) })))),
-      el("div", { class: "foot-end" }, link("help.html", t("المساعدة", "Help")), link("terms.html", t("الشروط", "Terms")), link("privacy.html", t("الخصوصية", "Privacy")), link("refund.html", t("الاسترجاع", "Refunds")),
+      el("nav", { class: "foot-apps", "aria-label": t("الأنظمة", "Apps") }, C.listed().slice(0, 10).map((item) => el("a", { href: base + C.pageOf(item), style: vars(item) }, logo(item, 40), el("span", { text: nameOf(item) })))),
+      el("div", { class: "foot-end" }, link("help.html", t("المساعدة", "Help")), link("terms.html", t("الشروط", "Terms")), link("privacy.html", t("الخصوصية", "Privacy")), link("refund.html", t("الاسترجاع", "Refunds")), link("pay.html", t("كيف تدفع", "Paying")), link("reviews.html", t("الآراء", "Reviews")),
         el("a", { href: "#", text: t("English", "العربية"), onclick: (event) => { event.preventDefault(); window.SarhPrefs?.setLang(lang === "en" ? "ar" : "en"); } }))));
   }
   renderFooter();
@@ -125,7 +127,7 @@
     const video = film.querySelector("video"); event.currentTarget.remove(); video.controls = true; video.play().catch(() => {});
   }));
 
-  window.SarhUI = { el, icon, t, lang, base, src, money, nameOf, taglineOf, vars, priceNode, toast };
+  window.SarhUI = { logo, el, icon, t, lang, base, src, money, nameOf, taglineOf, vars, priceNode, toast };
 
   /* الكتالوج الحي: إن لم تصل القاعدة تبقى البيانات المدمجة. */
   if (!window.SarhStore?.isConfigured?.()) { C.live = true; document.documentElement.classList.add("priced"); } // معاينة بلا قاعدة
