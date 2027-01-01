@@ -5,7 +5,8 @@
     "build:pages": "node scripts/build-pages.cjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.119.2"
+    "@supabase/supabase-js": "2.119.2",
+    "@vercel/analytics": "^2.0.1"
   },
   "devDependencies": {
     "jsdom": "^24.1.3"
