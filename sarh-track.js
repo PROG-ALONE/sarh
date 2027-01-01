@@ -14,6 +14,7 @@
     fetch(URL_, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", apikey: KEY }, body: JSON.stringify({ p: { product, event, device, ...info, ...more } }) }).catch(() => {});
   }
   window.SarhTrack = track;
+  if (/^sarh-site\.vercel\.app$/.test(location.hostname)) setInterval(() => { if (!document.hidden) track("sarh", "beat"); }, 60000); // للمتصلين الآن
   const product = document.currentScript?.dataset.product;
   if (product) { track(product, "open"); addEventListener("appinstalled", () => track(product, "install")); if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) track(product, "install"); }
 })();

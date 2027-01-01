@@ -72,6 +72,7 @@
     tick(); waitTimer = setInterval(tick, 1000);
   }
   function showOtp() {
+    window.SarhTrack?.("sarh", "signup_start");
     shut(t("بقي الرمز وحده", "Just the code now"), t("كل رقم يضيء نجمة", "Each digit lights a star"));
     const mail = { "gmail.com": ["Gmail", "https://mail.google.com/"], "outlook.com": ["Outlook", "https://outlook.live.com/mail/"], "hotmail.com": ["Outlook", "https://outlook.live.com/mail/"], "yahoo.com": ["Yahoo", "https://mail.yahoo.com/"] }[identity.value.trim().toLowerCase().split("@")[1]];
     $("entryLead").hidden = true; $("openMail").hidden = !mail; if (mail) { $("openMail").href = mail[1]; $("openMail").textContent = t(`افتح ${mail[0]}`, `Open ${mail[0]}`); }
@@ -205,7 +206,7 @@
   addEventListener("hashchange", () => { if (currentUser) pane(true); });
   async function signedIn(user) {
     clearTimeout(slow); document.documentElement.classList.remove("arriving"); keep.set(null); if (returnTo) { location.replace(returnTo); return; }
-    currentUser = user; stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in"); pane(true);
+    currentUser = user; if (Date.now() - Date.parse(user.created_at || 0) < 600000) window.SarhTrack?.("sarh", "signup"); stopTour(); clip.pause(); greet(); document.querySelectorAll("[data-account-link] span").forEach((a) => { a.textContent = t("حسابي", "Account"); }); showName(nameNow("")); entry.hidden = true; dash.hidden = false; document.body.classList.add("in"); pane(true);
     $("accountIdentityDisplay").textContent = user.email || user.phone || ""; $("accountOrders").replaceChildren(el("p", { class: "lead", text: t("جارٍ التحميل…", "Loading…") }));
     const mine = generation + 1;
     window.SarhLicensingUI.preview();

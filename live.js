@@ -7,10 +7,10 @@
   const urlOf = (item) => LOCAL[item.slug] || item.url, wait = (ms) => new Promise((r) => setTimeout(r, calm ? Math.min(ms, 120) : ms));
 
   function mount(box, { onApp } = {}) {
-    let now = null, run = 0, ready = false, frame = null, queue = [], beat = 0;
+    let now = null, run = 0, ready = false, frame = null, queue = [];
     const screen = el("div", { class: "live-screen" }), device = el("div", { class: "live-phone" }, screen), bar = el("div", { class: "live-bar" });
     box.replaceChildren(device, bar);
-    const track = (e) => now && window.SarhTrack?.(now.slug, e);
+    const track = (e) => now && (e === "demo" ? window.SarhTrack?.("sarh", "demo", { section: now.slug }) : window.SarhTrack?.(now.slug, e));
 
     addEventListener("message", (e) => {
       if (!frame || e.source !== frame.contentWindow || e.origin !== new URL(urlOf(now), location.href).origin) return;
@@ -47,11 +47,11 @@
       if (id !== run) return;
       if (!ready) { veil?.querySelector(".live-wait")?.replaceWith(el("span", { class: "live-wait", text: t("اتصالك بطيء الآن.", "Your connection is slow.") }), el("a", { class: "btn", href: urlOf(item) + "#demo", target: "_blank", rel: "noopener", text: t("افتحه في صفحته", "Open it on its own page") })); return; }
       screen.querySelectorAll(".live-splash,.live-in").forEach((n) => { n.classList.add("out"); setTimeout(() => n.remove(), calm ? 0 : 420); });
-      frame.tabIndex = 0; device.classList.add("on"); track("demo"); clearInterval(beat); beat = setInterval(() => { if (!document.hidden && device.classList.contains("on")) track("beat"); }, 60000);
+      frame.tabIndex = 0; device.classList.add("on"); track("demo");
       if (!auto) frame.focus({ preventScroll: true });
     }
     async function open(item, start) {
-      const id = ++run; clearInterval(beat); ready = false; frame?.remove(); frame = null; queue = []; now = item; device.classList.remove("on"); onApp?.(item); chrome(item);
+      const id = ++run; ready = false; frame?.remove(); frame = null; queue = []; now = item; device.classList.remove("on"); onApp?.(item); chrome(item);
       splash(item); if (start) { load(item); frame.dataset.slug = item.slug; }
       await wait(start ? 1000 : 1500); if (id !== run) return;
       const form = signIn(item); await wait(260); await form.type(id); if (id !== run) return;

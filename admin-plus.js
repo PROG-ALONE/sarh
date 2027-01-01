@@ -115,7 +115,7 @@
         set("المساعد والآراء", null, C("أسئلة المساعدين", "asks"), C("من سألوا", "askers"), C("آراء وبلاغات", "voice")),
         el("section", { class: "sset" }, el("h2", { text: "الأجهزة" }), el("div", { class: "pgrid wide" }, split("نوع الجهاز", d.devices.kind, KN), split("نظام التشغيل", d.devices.os, KN), split("المتصفح", d.devices.browser, KN))),
         el("section", { class: "sset" }, el("h2", { text: "كل نظام" }), el("div", { class: "pgrid wide" }, d.apps.filter((a) => !R.app || a.slug === R.app).map((a) => el("a", { class: "pcard appc", href: `#app/${a.slug}` }, el("header", {}, img(a.slug, 44), el("b", { text: a.name }), a.rating && el("span", { class: "st", text: `★ ${a.rating}` })), el("dl", {}, [["مستخدمون", n(a.users)], ["نشط", n(a.active)], ["مدفوع", n(a.paid)], ["مجاناً", n(a.free)], ["في التجربة", n(a.trial)], ["انتهت", n(a.ended)], ["استخدام", mins(a.minutes)], ["إيراد", money(a.revenue_iqd)]].flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { class: "num", text: v })])), !a.connected && el("small", { text: "لم يصل نبض من التطبيق بعد" }))))),
-        d.sections.length > 0 && el("section", { class: "sset" }, el("h2", { text: "أكثر ما يُفتح" }), el("div", { class: "pgrid" }, d.sections.map((x) => card(`${nameOf(x.product_slug)}: ${x.section}`, n(x.hits), null, `${n(x.people)} شخصاً`))))];
+        d.sections.length > 0 && el("section", { class: "sset" }, el("h2", { text: "أكثر ما يُفتح" }), el("div", { class: "pgrid" }, d.sections.map((x) => card(x.product_slug === "sarh" ? `جرّبوا ${nameOf(x.section)} هنا` : `${nameOf(x.product_slug)}: ${x.section}`, n(x.hits), null, `${n(x.people)} شخصاً`))))];
     }
     return { pages: { people, voice, codelog, delegates, stats }, live, start: pulse };
   };
