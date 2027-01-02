@@ -1,7 +1,7 @@
 /* الصفحة الرئيسية: الشعارات والتجربة الحية، والباقة، والأسئلة. */
 (() => {
   "use strict";
-  const { el, t, icon, logo, money, src, base, nameOf, taglineOf, vars } = window.SarhUI;
+  const { el, t, lang, icon, logo, money, src, base, nameOf, taglineOf, vars } = window.SarhUI;
   const C = window.SarhCatalog, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
 
@@ -60,6 +60,50 @@
   }
   $("takeBundle").addEventListener("click", () => window.SarhCart.addBundle());
 
+  /* ماذا تريد؟ إجابة واحدة بسببها، ثم التجربة */
+  const NEEDS = [
+    ["راتبي يختفي قبل آخر الشهر", "My salary vanishes", "khizana", "تكتب المصروف بجملة، فترى أين ذهب الراتب وكم بقي حتى آخر الشهر.", "Type an expense as a sentence and see where the salary went and what is left."],
+    ["أدير جمعية", "I run a savings circle", "khizana", "عقد وتوقيع لكل عضو، وقرعة للترتيب، ومن دفع ومن تأخر هذا الشهر.", "A signed contract per member, a draw for the order, and who has paid."],
+    ["ابني لا يفهم الدرس", "My child is stuck", "myschool", "يد تكتب الدرس على السبورة وصوت يشرحه، ثم أسئلة قصيرة. وأنت تحدد المواد الظاهرة وعدد الألعاب.", "A hand writes the lesson while a voice explains it. You choose the subjects and how many games."],
+    ["عندي امتحان وزاري", "I have a ministerial exam", "myschool", "خطة توزع المنهج على أيامك حتى الامتحان، وأسئلة السنوات السابقة مع حلها.", "A plan across your days until the exam, with past questions and solutions."],
+    ["أسجّل درجات صفوفي", "I keep class grades", "myschool", "الدرجات والحضور والتقارير في مكان واحد، وورقة امتحان من بنك المنهج.", "Grades, attendance and reports in one place, plus exam papers from the question bank."],
+    ["يومي مبعثر", "My day is scattered", "mihwer", "مهامك وعاداتك وجلسات تركيزك في شاشة يوم واحدة.", "Tasks, habits and focus sessions on one day screen."],
+    ["ركبتي تؤلمني عند القفز", "My knee hurts when I jump", "rukhba", "برنامج متدرج للوتر الرضفي مع متابعة الألم. معلومات تعليمية لا تغني عن الطبيب.", "A graded patellar tendon programme with pain tracking. Educational; it does not replace a doctor."],
+  ];
+  const tryIt = (item) => { live.open(item, true); document.querySelector(".hero").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); if (innerWidth < 900) setTimeout(() => $("live").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" }), 60); };
+  let needAt = 2;
+  function need() {
+    const list = NEEDS.filter((n) => C.get(n[2])?.live); $("need").hidden = !list.length; if (!list.length) return; const at = Math.min(needAt, list.length - 1), [, , slug, why, whyEn] = list[at], item = C.get(slug);
+    $("needPills").replaceChildren(...list.map(([ar, en], i) => el("button", { class: "pill", type: "button", "aria-pressed": String(i === at), text: t(ar, en), onclick: () => { needAt = i; need(); $("needPills").children[i].focus(); } })));
+    $("needOut").replaceChildren(el("div", { class: "need-card", style: vars(item) }, logo(item, 64), el("div", {}, el("h3", { text: nameOf(item) }), el("p", { text: t(why, whyEn) }), el("div", { class: "row" }, el("button", { class: "btn light", type: "button", text: t("جرّبه الآن", "Try it now"), onclick: () => tryIt(item) }), el("a", { class: "btn onnight", href: base + C.pageOf(item), text: t("كل التفاصيل", "Full details") })))));
+  }
+
+  /* أبرز الشاشات، من لقطات كل نظام */
+  const BEST = [
+    ["myschool", "board", "wide", "يد تكتب وصوت يشرح", "A hand writes, a voice explains", "كل درس في كل صف، على سبورة ترى عليها الفكرة وهي تُبنى.", "Every lesson in every grade, built in front of you."],
+    ["myschool", "voice", "", "تكلّم، فينفّذ", "Speak and it acts", "«افتح الرياضيات الدرس الثالث»، فيفتحه. ويجيب عن سؤالك بصوته.", "“Open maths, lesson three”, and it does."],
+    ["khizana", "home", "", "كل مالك في نظرة", "All your money at a glance", "ما دخل وما خرج وما بقي، بالدينار أو بعملتك.", "What came in, what went out and what is left."],
+    ["myschool", "battle", "", "التاريخ على خريطة حقيقية", "History on a real map", "من خارطة العالم إلى المكان نفسه، محطة بعد محطة.", "From the world map to the very place, stop by stop."],
+    ["khizana", "jam", "", "الجمعية بلا خلاف", "Savings circles, settled", "من دفع، ومن يستلم هذا الشهر.", "Who paid, and whose turn it is."],
+    ["mihwer", "today", "", "يوم واحد، شاشة واحدة", "One day, one screen", "مهامك وعاداتك ونسبة إنجازك.", "Tasks, habits and progress."],
+    ["rukhba", "lab", "", "المس الركبة لتعرفها", "Touch the knee to learn it", "مجسم يشرح كل جزء ووظيفته.", "A 3D model explains every part."],
+  ];
+  function best() {
+    const list = BEST.map((b) => [C.get(b[0]), b]).filter(([item]) => item?.live); $("best").hidden = list.length < 3;
+    $("bento").replaceChildren(...list.map(([item, [, file, cls, ar, en, text, textEn]]) => { const shot = item.shots.find((s) => s.src.endsWith(`/${file}.webp`)); return shot && el("button", { class: `tile ${cls}`, type: "button", style: vars(item), onclick: () => tryIt(item) }, el("span", { class: "tile-say" }, el("small", { text: nameOf(item) }), el("b", { text: t(ar, en) }), el("span", { text: t(text, textEn) })), el("span", { class: "tile-pic" }, el("img", { src: src(shot.src), alt: "", loading: "lazy", width: 660, height: 1430 }))); }).filter(Boolean));
+  }
+
+  function compare() {
+    const apps = C.items.filter((item) => item.kind === "app" && item.live); $("compare").hidden = apps.length < 2; if (apps.length < 2) return;
+    const row = (label, cell) => el("tr", {}, el("th", { scope: "row", text: label }), apps.map((item) => el("td", { "data-app": nameOf(item) }, cell(item))));
+    $("cmp").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, el("td", {}), apps.map((item) => el("th", { scope: "col" }, logo(item, 52), el("span", { text: nameOf(item) }))))), el("tbody", {},
+      row(t("يفيدك في", "Helps you with"), (item) => taglineOf(item)),
+      row(t("يناسب", "Made for"), (item) => lang === "en" ? "—" : item.audience[0] || "—"),
+      row(t("التجربة", "Trial"), () => t("48 ساعة بكل المزايا", "48 hours, everything open")),
+      row(t("الدفع", "Payment"), (item) => item.buyable ? window.SarhUI.priceNode(item) : "—"),
+      row("", (item) => el("a", { class: "link", href: base + C.pageOf(item), text: t("التفاصيل", "Details") })))));
+  }
+
   const TOPICS = [
     ["الشراء والدفع", "Buying", [
       ["هل أدفع كل شهر؟", "لا. تدفع مرة واحدة لكل نظام، بلا اشتراك. الاستثناء الوحيد ميزة تطلبها أنت وتحتاج خدمة مدفوعة من غيرنا، ونخبرك بتكلفتها قبل تشغيلها.", "Do I pay every month?", "No. One payment per app. The only exception is an optional feature you request that needs a paid outside service; you see its cost before it starts."],
@@ -88,7 +132,7 @@
     $("faqList").replaceChildren(...groups[key][1].map(([q, a]) => el("button", { type: "button", "aria-haspopup": "dialog", text: q, onclick: () => answer(q, a) })));
   }
 
-  const all = () => { dock(); shelf(); bundle(); faq(); };
+  const all = () => { dock(); need(); best(); compare(); shelf(); bundle(); faq(); };
   all();
   document.addEventListener("sarh:catalog", () => { all(); });
 
