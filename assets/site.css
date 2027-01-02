@@ -310,3 +310,4 @@ html:not(.priced) :is(.price b,.price s,#bundlePrice,#bundleSave,#sum .num,.cart
 .cmp{overflow:visible}.cmp table,.cmp tbody{display:block;min-width:0}.cmp thead{display:none}.cmp tr{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:12px 0;border-bottom:1px solid var(--line)}.cmp tbody th{grid-column:1/-1;border:0;padding:4px 0;color:var(--act);font-weight:700}.cmp td{border:0;padding:8px 0}.cmp td::before{content:attr(data-app);display:block;font-weight:700;font-family:var(--display)}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 .need .pills{flex-wrap:wrap;overflow:visible;mask:none;-webkit-mask:none}
+.live-panel>*{min-width:0;grid-template-columns:minmax(0,1fr)}.live-panel form{min-width:0}.live-panel form input{min-width:0;flex:1}
