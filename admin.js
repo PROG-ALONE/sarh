@@ -110,13 +110,13 @@
   }
 
   /* ---- أكواد الخصم ---- */
-  function couponForm(c, slug) {
+  function couponForm(c, slug, pre = {}) {
     const picked = new Set(c?.products || (slug ? [slug] : []));
     form(c ? `تعديل ${c.code}` : "كود خصم جديد", [
-      el("div", { class: "g2" }, field("الكود", input("code", { id: "couponCode", value: c?.code || "", required: true, maxLength: 40, dir: "ltr", readOnly: !!c, pattern: "[A-Za-z0-9][A-Za-z0-9_\\-]{2,39}", placeholder: "EID10" }), "أحرف إنجليزية وأرقام. كود 100% بلا بريد: 10 أحرف على الأقل"), el("div", { class: "g2" }, field("نوع الخصم", select("type", [["percent", "نسبة %"], ["fixed", "مبلغ د.ع"]], c?.discount_type)), field("القيمة", input("value", { type: "number", min: 1, max: 1000000, value: c?.discount_value || 10, required: true })))),
+      el("div", { class: "g2" }, field("الكود", input("code", { id: "couponCode", value: c?.code || pre.code || "", required: true, maxLength: 40, dir: "ltr", readOnly: !!c, pattern: "[A-Za-z0-9][A-Za-z0-9_\\-]{2,39}", placeholder: "EID10" }), "أحرف إنجليزية وأرقام. كود 100% بلا بريد: 10 أحرف على الأقل"), el("div", { class: "g2" }, field("نوع الخصم", select("type", [["percent", "نسبة %"], ["fixed", "مبلغ د.ع"]], c?.discount_type)), field("القيمة", input("value", { type: "number", min: 1, max: 1000000, value: c?.discount_value || pre.value || 10, required: true })))),
       el("div", { class: "g2" }, field("أقل قيمة للسلة (د.ع)", input("min", { type: "number", min: 0, value: c?.min_subtotal_iqd || 0 })), field("أقصى عدد استخدامات", input("max", { type: "number", min: 1, value: c?.max_redemptions ?? "" }), "اتركه فارغاً بلا حد")),
       el("div", { class: "g2" }, field("يبدأ", input("from", { type: "datetime-local", value: local(c?.valid_from) })), field("ينتهي", input("until", { type: "datetime-local", value: local(c?.valid_until) }))),
-      field("لشخص واحد (اختياري)", input("only", { type: "email", dir: "ltr", value: c?.only_email || "", placeholder: "name@example.com" }), "لا يعمل الكود إلا في حساب هذا البريد"),
+      field("لشخص واحد (اختياري)", input("only", { type: "email", dir: "ltr", value: c?.only_email || pre.email || "", placeholder: "name@example.com" }), "لا يعمل الكود إلا في حساب هذا البريد"),
       !c && btn("ولّد كوداً يصعب تخمينه", () => { const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; $("couponCode").value = `SR-${[...crypto.getRandomValues(new Uint8Array(10))].map((x) => A[x % A.length]).join("")}`; }, "link"),
       el("p", { class: "sub", text: "خصم 100% لا يمر على Wayl. يأخذ المشتري سلته مجاناً، ويُحسب عميلاً في الأرقام." }),
       el("fieldset", {}, el("legend", { text: "ينطبق على" }), el("div", { class: "checks" }, slugOptions().map(([s, text]) => el("label", {}, input("products", { type: "checkbox", value: s, checked: picked.has(s) }), text))), el("small", { text: "إن لم تختر شيئاً شمل الكود كل الأنظمة." })),
@@ -367,7 +367,9 @@
           ["codes", "أكواد التفعيل", () => codesPanel(codes, slug), codes.filter((c) => c.state === "ready").length], ["coupons", "الخصومات", () => [salePanel(p), couponsPanel(coupons, slug)]], ["orders", "الطلبات", () => ordersPanel(orders, "طلبات هذا النظام", slug), orders.length], ["messages", "الرسائل", () => panel("رسائل عن هذا النظام", null, messageList(messages)), messages.filter((m) => m.status !== "done").length], ["link", "الربط", () => trackHelp(slug, s)]], tabFor === slug ? tabNow : (tabFor = slug, "sum"))];
     },
     async codes() { return [head("أكواد التفعيل", "كود التفعيل يفتح النظام لصاحبه. كود الخصم شيء آخر، وله صفحته."), codesPanel(await S.adminCodes())]; },
-    async coupons() {
+    async coupons(arg = "") {
+      // رابط من إدارة كُرّاس: #coupons/الكود~النسبة~البريد يفتح النموذج مملوءاً، والحفظ بيد المدير
+      if (arg.includes("~")) { const [code, value, email] = arg.split("~"); history.replaceState(null, "", "#coupons"); setTimeout(() => couponForm(null, "myschool", { code: /^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(code) ? code : "", value: Math.min(100, Math.max(1, Number(value) || 10)), email: /^\S+@\S+$/.test(email || "") ? email : "" }), 300); }
       const [list, events] = await Promise.all([S.getAdminCoupons(), S.getCouponEvents()]), act = { created: "أُنشئ", updated: "عُدّل", enabled: "فُعّل", disabled: "عُطّل" };
       return [head("الخصومات", "خصم على السعر يراه كل زائر، أو كود يكتبه المشتري في السلة."), el("div", { class: "stack" }, panel("خصم مباشر على السعر", null, table(["النظام", "السعر", "بعد الخصم", "ينتهي", ""], catalog.filter((p) => (p.store_price_iqd || p.price_iqd) > 0).map((p) => el("tr", {}, td(el("b", { text: p.name })), td(money(p.store_price_iqd || p.price_iqd), "n"), td(saleOn(p) ? money(p.final_price_iqd) : "بلا خصم", "n"), td(saleOn(p) && p.sale.ends_at ? day(p.sale.ends_at) : ""), td(btn(p.sale?.active ? "عدّل" : "حدد خصماً", () => saleForm(p), "link")))), "حدد سعراً لنظام أولاً.")), couponsPanel(list), panel("سجل أكواد الخصم", null, el("p", { class: "sub", text: "أكواد الخصم لا تمنح تراخيص، وتُنقص السعر فقط." }), table(["الكود", "العملية", "الوقت"], events.slice(0, 40).map((e) => el("tr", {}, td(el("b", { text: e.code })), td(act[e.action] || e.action), td(moment(e.created_at)))), "لا توجد تغييرات بعد.")))];
     },

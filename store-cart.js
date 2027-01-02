@@ -125,6 +125,7 @@
     sync(); document.addEventListener("sarh:cart", sync); return node;
   }
 
+  const given = (new URLSearchParams(location.search).get("coupon") || "").toUpperCase(); if (/^[A-Z0-9][A-Z0-9_-]{2,39}$/.test(given)) keep(given);
   if (new URLSearchParams(location.search).get("payment") === "return") {
     slugs = []; save(); sessionStorage.removeItem("sarh-checkout-request");
     toast(t("رجعت من صفحة الدفع. تابع حالة طلبك من حسابك.", "Back from payment. Track the order in your account."));
